@@ -1,18 +1,20 @@
 # Language Prep
 
-Live site: _not deployed yet_
+Live site: https://language-prep.vercel.app
 Language pair: English → German
 
 Bite-sized German lessons with a learning path, XP, a daily streak, hearts, a daily goal, a review queue and an AI "Explain my mistake" button. The architecture is described in [DECISIONS.md](DECISIONS.md).
 
 ## Features
 
-Built so far (milestone M1):
+Built so far (milestones M1–M2):
 
 - Sign up, log in and log out with email and password. Pages and APIs are closed to logged-out users.
 - Onboarding on first login: pick a course (German; Spanish and French are shown as "coming soon") and a daily XP goal. Your time zone is saved from the browser. Returning users skip onboarding.
+- A learning path of 2 units and 5 lessons (40 exercises), loaded from JSON files in `content/de/`. Each lesson card shows its exercise count and types.
+- Lessons unlock one at a time. The server enforces it: a locked lesson can't be started from its URL or through the API, and neither can any lesson when you have 0 hearts.
 
-Coming in later milestones: the learning path, the lesson player, XP, streak, hearts, the daily goal, the review queue and the AI feature.
+Coming in later milestones: the lesson player, XP, streak, hearts, the daily goal, the review queue and the AI feature.
 
 ## Test login
 
@@ -34,7 +36,7 @@ You need Node.js 22 or newer (developed on Node 24) and a Postgres database. The
    ```bash
    npm run db:deploy
    ```
-4. Load the courses and the demo account:
+4. Load the courses, lesson content and the demo account:
    ```bash
    npm run db:seed
    ```
@@ -70,3 +72,5 @@ Every Claude Code session used to build this project is in ai-chat-history/.
 
 - Sessions are stateless signed tokens: logging out clears the cookie in that browser, but a copied token stays valid until it expires (7 days).
 - There is no password reset or email verification.
+- Listening exercises send their German text to the browser, because the browser's own voice reads it aloud (and shows it when the device has no German voice). Someone reading the page source in devtools could see those answers. XP is still checked on the server, and every other exercise type keeps its answer on the server.
+- Opening a lesson URL that doesn't exist (for example `/lesson/nope`) shows the "could not be found" page, but with HTTP status 200 instead of 404. The page checks the lesson while it is already streaming, after the status has been sent.

@@ -1,0 +1,5 @@
+[
+  { "id": "de", "languageCode": "de", "name": "German", "isAvailable": true },
+  { "id": "es", "languageCode": "es", "name": "Spanish", "isAvailable": false },
+  { "id": "fr", "languageCode": "fr", "name": "French", "isAvailable": false }
+]

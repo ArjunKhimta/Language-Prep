@@ -72,11 +72,14 @@ Why: The brief makes auth my decision, so I build it myself instead of handing i
 ## 7. Where answers are checked
 Choice: On the server, one request per answer
 Why: Correct answers never reach the browser, so XP can't be faked, and one request per answer is still fast enough to feel instant.
+Exception: listening exercises. The browser needs the German text to read it aloud (and to show it when the device has no German voice), so that text, which is also the answer, is sent with the exercise. XP is still checked and awarded on the server. Listed in the README's known limitations.
 
 Answer matching rules (typed answers):
 - Ignore extra spaces and final punctuation.
+- Treat curly and straight apostrophes (’ and ') as the same, since phone keyboards type the curly one.
 - Accept ae/oe/ue/ss for ä/ö/ü/ß, but count it as correct with a note showing the proper spelling.
-- Accept a lower-case noun with a note that German nouns are capitalised. Nouns are listed in the exercise data. Any other difference in capitals counts as wrong.
+- Accept a lower-case noun with a note that German nouns are capitalised. Nouns are listed in the exercise data.
+- Accept a wrong capital on the first letter of the answer (for example "guten Tag" for "Guten Tag"), with a note showing the proper spelling. Any other difference in capitals counts as wrong.
 - When the answer includes an article (der/die/das), it must be the right one.
 
 ## 8. Game rules

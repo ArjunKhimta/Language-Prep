@@ -1,0 +1,57 @@
+{
+  "id": "de-u2-l1",
+  "unitId": "de-u2",
+  "order": 1,
+  "title": "Food and drinks",
+  "xpReward": 10,
+  "exercises": [
+    {
+      "id": "de-u2-l1-e1",
+      "type": "MULTIPLE_CHOICE",
+      "prompt": "How do you say “the bread”?",
+      "data": { "options": ["das Brot", "der Brot", "die Brot", "den Brot"], "answer": "das Brot" }
+    },
+    {
+      "id": "de-u2-l1-e2",
+      "type": "MULTIPLE_CHOICE",
+      "prompt": "What does “der Kaffee” mean?",
+      "data": { "options": ["the coffee", "the tea", "the water", "the cake"], "answer": "the coffee" }
+    },
+    {
+      "id": "de-u2-l1-e3",
+      "type": "FILL_BLANK",
+      "prompt": "Fill in the article: “the water”",
+      "data": { "sentence": "___ Wasser", "answer": "das" }
+    },
+    {
+      "id": "de-u2-l1-e4",
+      "type": "WORD_BANK",
+      "prompt": "Translate: “I would like a coffee, please.”",
+      "data": { "words": ["Ich", "möchte", "einen", "Kaffee", "bitte", "eine", "Tee"], "answer": ["Ich", "möchte", "einen", "Kaffee", "bitte"] }
+    },
+    {
+      "id": "de-u2-l1-e5",
+      "type": "MULTIPLE_CHOICE",
+      "prompt": "Which article fills the gap? “___ Apfel ist rot.” (The apple is red.)",
+      "data": { "options": ["der", "die", "das", "den"], "answer": "der" }
+    },
+    {
+      "id": "de-u2-l1-e6",
+      "type": "LISTENING",
+      "prompt": "Type what you hear.",
+      "data": { "text": "Ich trinke Wasser.", "nouns": ["Wasser"] }
+    },
+    {
+      "id": "de-u2-l1-e7",
+      "type": "FILL_BLANK",
+      "prompt": "Fill the gap: “I’m eating an apple.”",
+      "data": { "sentence": "Ich esse ___ Apfel.", "answer": "einen" }
+    },
+    {
+      "id": "de-u2-l1-e8",
+      "type": "WORD_BANK",
+      "prompt": "Translate: “The tea is hot.”",
+      "data": { "words": ["Der", "Tee", "ist", "heiß", "Die", "kalt"], "answer": ["Der", "Tee", "ist", "heiß"] }
+    }
+  ]
+}

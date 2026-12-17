@@ -1,0 +1,57 @@
+{
+  "id": "de-u2-l2",
+  "unitId": "de-u2",
+  "order": 2,
+  "title": "Family",
+  "xpReward": 10,
+  "exercises": [
+    {
+      "id": "de-u2-l2-e1",
+      "type": "MULTIPLE_CHOICE",
+      "prompt": "How do you say “the mother”?",
+      "data": { "options": ["die Mutter", "der Vater", "die Schwester", "der Bruder"], "answer": "die Mutter" }
+    },
+    {
+      "id": "de-u2-l2-e2",
+      "type": "MULTIPLE_CHOICE",
+      "prompt": "What does “der Bruder” mean?",
+      "data": { "options": ["the brother", "the sister", "the father", "the son"], "answer": "the brother" }
+    },
+    {
+      "id": "de-u2-l2-e3",
+      "type": "FILL_BLANK",
+      "prompt": "Fill the gap: “This is my father.”",
+      "data": { "sentence": "Das ist ___ Vater.", "answer": "mein" }
+    },
+    {
+      "id": "de-u2-l2-e4",
+      "type": "WORD_BANK",
+      "prompt": "Translate: “My sister is called Lena.”",
+      "data": { "words": ["Meine", "Schwester", "heißt", "Lena", "Mein", "Bruder"], "answer": ["Meine", "Schwester", "heißt", "Lena"] }
+    },
+    {
+      "id": "de-u2-l2-e5",
+      "type": "MULTIPLE_CHOICE",
+      "prompt": "Which article fills the gap? “___ Schwester heißt Lena.” (The sister is called Lena.)",
+      "data": { "options": ["die", "der", "das", "den"], "answer": "die" }
+    },
+    {
+      "id": "de-u2-l2-e6",
+      "type": "LISTENING",
+      "prompt": "Type what you hear.",
+      "data": { "text": "Das ist meine Mutter.", "nouns": ["Mutter"] }
+    },
+    {
+      "id": "de-u2-l2-e7",
+      "type": "FILL_BLANK",
+      "prompt": "Fill the gap: “I have two brothers.”",
+      "data": { "sentence": "Ich habe zwei ___.", "answer": "Brüder", "nouns": ["Brüder"] }
+    },
+    {
+      "id": "de-u2-l2-e8",
+      "type": "WORD_BANK",
+      "prompt": "Translate: “Do you have siblings?”",
+      "data": { "words": ["Hast", "du", "Geschwister", "Bist", "ich"], "answer": ["Hast", "du", "Geschwister"] }
+    }
+  ]
+}

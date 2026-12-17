@@ -1,0 +1,57 @@
+{
+  "id": "de-u1-l1",
+  "unitId": "de-u1",
+  "order": 1,
+  "title": "Greetings and introductions",
+  "xpReward": 10,
+  "exercises": [
+    {
+      "id": "de-u1-l1-e1",
+      "type": "MULTIPLE_CHOICE",
+      "prompt": "How do you say “Good morning”?",
+      "data": { "options": ["Guten Morgen", "Gute Nacht", "Guten Abend", "Guten Tag"], "answer": "Guten Morgen" }
+    },
+    {
+      "id": "de-u1-l1-e2",
+      "type": "MULTIPLE_CHOICE",
+      "prompt": "What does “Tschüss” mean?",
+      "data": { "options": ["Bye", "Hello", "Thank you", "Please"], "answer": "Bye" }
+    },
+    {
+      "id": "de-u1-l1-e3",
+      "type": "WORD_BANK",
+      "prompt": "Translate: “My name is Anna.”",
+      "data": { "words": ["Ich", "heiße", "Anna", "bin", "Name", "du"], "answer": ["Ich", "heiße", "Anna"] }
+    },
+    {
+      "id": "de-u1-l1-e4",
+      "type": "FILL_BLANK",
+      "prompt": "Fill the gap: “Where are you from?”",
+      "data": { "sentence": "Woher ___ du?", "answer": "kommst" }
+    },
+    {
+      "id": "de-u1-l1-e5",
+      "type": "MULTIPLE_CHOICE",
+      "prompt": "Which greeting do you use in the evening?",
+      "data": { "options": ["Guten Abend", "Guten Morgen", "Tschüss", "Danke"], "answer": "Guten Abend" }
+    },
+    {
+      "id": "de-u1-l1-e6",
+      "type": "WORD_BANK",
+      "prompt": "Translate: “I’m from England.”",
+      "data": { "words": ["Ich", "komme", "aus", "England", "bin", "heiße"], "answer": ["Ich", "komme", "aus", "England"] }
+    },
+    {
+      "id": "de-u1-l1-e7",
+      "type": "FILL_BLANK",
+      "prompt": "Fill the gap: “I am Tom.”",
+      "data": { "sentence": "Ich ___ Tom.", "answer": "bin" }
+    },
+    {
+      "id": "de-u1-l1-e8",
+      "type": "LISTENING",
+      "prompt": "Type what you hear.",
+      "data": { "text": "Guten Tag", "nouns": ["Tag"] }
+    }
+  ]
+}

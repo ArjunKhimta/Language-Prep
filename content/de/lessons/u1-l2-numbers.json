@@ -1,0 +1,57 @@
+{
+  "id": "de-u1-l2",
+  "unitId": "de-u1",
+  "order": 2,
+  "title": "Numbers 1–10",
+  "xpReward": 10,
+  "exercises": [
+    {
+      "id": "de-u1-l2-e1",
+      "type": "MULTIPLE_CHOICE",
+      "prompt": "What does “drei” mean?",
+      "data": { "options": ["three", "two", "eight", "ten"], "answer": "three" }
+    },
+    {
+      "id": "de-u1-l2-e2",
+      "type": "MULTIPLE_CHOICE",
+      "prompt": "How do you say “seven”?",
+      "data": { "options": ["sieben", "sechs", "zehn", "neun"], "answer": "sieben" }
+    },
+    {
+      "id": "de-u1-l2-e3",
+      "type": "FILL_BLANK",
+      "prompt": "Fill in the missing number: “one, two, three, four”",
+      "data": { "sentence": "eins, zwei, ___, vier", "answer": "drei" }
+    },
+    {
+      "id": "de-u1-l2-e4",
+      "type": "WORD_BANK",
+      "prompt": "Translate: “I am ten years old.”",
+      "data": { "words": ["Ich", "bin", "zehn", "Jahre", "alt", "habe", "neun"], "answer": ["Ich", "bin", "zehn", "Jahre", "alt"] }
+    },
+    {
+      "id": "de-u1-l2-e5",
+      "type": "MULTIPLE_CHOICE",
+      "prompt": "Which number is “fünf”?",
+      "data": { "options": ["5", "4", "9", "15"], "answer": "5" }
+    },
+    {
+      "id": "de-u1-l2-e6",
+      "type": "LISTENING",
+      "prompt": "Type what you hear.",
+      "data": { "text": "Ich bin acht Jahre alt.", "nouns": ["Jahre"] }
+    },
+    {
+      "id": "de-u1-l2-e7",
+      "type": "FILL_BLANK",
+      "prompt": "Fill the gap: “How old are you?”",
+      "data": { "sentence": "Wie alt ___ du?", "answer": "bist" }
+    },
+    {
+      "id": "de-u1-l2-e8",
+      "type": "WORD_BANK",
+      "prompt": "Translate: “Two plus three is five.”",
+      "data": { "words": ["Zwei", "plus", "drei", "ist", "fünf", "sechs", "sind"], "answer": ["Zwei", "plus", "drei", "ist", "fünf"] }
+    }
+  ]
+}

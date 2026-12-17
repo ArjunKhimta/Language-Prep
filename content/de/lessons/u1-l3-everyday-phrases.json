@@ -1,0 +1,57 @@
+{
+  "id": "de-u1-l3",
+  "unitId": "de-u1",
+  "order": 3,
+  "title": "Everyday phrases",
+  "xpReward": 10,
+  "exercises": [
+    {
+      "id": "de-u1-l3-e1",
+      "type": "MULTIPLE_CHOICE",
+      "prompt": "What does “Danke” mean?",
+      "data": { "options": ["Thank you", "Please", "Sorry", "Yes"], "answer": "Thank you" }
+    },
+    {
+      "id": "de-u1-l3-e2",
+      "type": "MULTIPLE_CHOICE",
+      "prompt": "How do you say “Excuse me”?",
+      "data": { "options": ["Entschuldigung", "Bitte", "Danke", "Tschüss"], "answer": "Entschuldigung" }
+    },
+    {
+      "id": "de-u1-l3-e3",
+      "type": "FILL_BLANK",
+      "prompt": "Fill the gap: “How are you?”",
+      "data": { "sentence": "Wie ___ es dir?", "answer": "geht" }
+    },
+    {
+      "id": "de-u1-l3-e4",
+      "type": "WORD_BANK",
+      "prompt": "Translate: “I’m fine, thanks.”",
+      "data": { "words": ["Mir", "geht", "es", "gut", "danke", "Ich", "schlecht"], "answer": ["Mir", "geht", "es", "gut", "danke"] }
+    },
+    {
+      "id": "de-u1-l3-e5",
+      "type": "MULTIPLE_CHOICE",
+      "prompt": "Someone says “Danke” to you. What do you answer?",
+      "data": { "options": ["Bitte", "Danke", "Nein", "Hallo"], "answer": "Bitte" }
+    },
+    {
+      "id": "de-u1-l3-e6",
+      "type": "LISTENING",
+      "prompt": "Type what you hear.",
+      "data": { "text": "Wie geht es dir?" }
+    },
+    {
+      "id": "de-u1-l3-e7",
+      "type": "FILL_BLANK",
+      "prompt": "Fill the gap: “Yes, please.”",
+      "data": { "sentence": "Ja, ___.", "answer": "bitte" }
+    },
+    {
+      "id": "de-u1-l3-e8",
+      "type": "WORD_BANK",
+      "prompt": "Translate: “I don’t understand that.”",
+      "data": { "words": ["Ich", "verstehe", "das", "nicht", "bin", "kein"], "answer": ["Ich", "verstehe", "das", "nicht"] }
+    }
+  ]
+}

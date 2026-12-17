@@ -68,7 +68,7 @@ The full brief and my architecture decisions are imported below. DECISIONS.md is
 
 ## Milestones
 
-- [ ] M1: Scaffold, auth, onboarding, first deploy
+- [x] M1: Scaffold, auth, onboarding, first deploy
 - [ ] M2: Lesson content as data, learning path with unlocking
 - [ ] M3: Lesson player with exercise types, instant feedback, progress bar and results screen
 - [ ] M4: XP, streak, hearts and daily goal
