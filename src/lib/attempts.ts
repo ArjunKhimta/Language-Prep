@@ -1,7 +1,10 @@
 import { db } from "@/lib/db";
 import { AnswerShapeError, answerToText, checkAnswer } from "@/lib/answers";
 import type { AnswerResponse, ApiErrorBody, AttemptStatus, CompleteResponse } from "@/lib/api-types";
+import { dailyGoal } from "@/lib/game/daily-goal";
 import { loseHeart, refillHearts } from "@/lib/game/hearts";
+import { afterLessonCompleted } from "@/lib/game/streak";
+import { fromDbDate, localDate, toDbDate } from "@/lib/game/time";
 import { accuracy, lessonXp } from "@/lib/game/xp";
 import { getNextLessonId } from "@/lib/path";
 import type { AnswerInput } from "@/lib/validation";
@@ -180,7 +183,38 @@ export async function completeAttempt(
       where: { id: attempt.id },
       data: { status: "COMPLETED", finishedAt: now, xpEarned: xp.total },
     });
-    await tx.user.update({ where: { id: userId }, data: { totalXp: { increment: xp.total } } });
+
+    // Streak and daily goal, in the user's own time zone (§8). "Today" is the
+    // day the lesson is completed, even if it was started before midnight.
+    const user = await tx.user.findUniqueOrThrow({
+      where: { id: userId },
+      select: { timeZone: true, dailyXpGoal: true, currentStreak: true, longestStreak: true, lastActiveDate: true },
+    });
+    const today = localDate(now, user.timeZone);
+    const streak = afterLessonCompleted(
+      {
+        currentStreak: user.currentStreak,
+        longestStreak: user.longestStreak,
+        lastActiveDate: user.lastActiveDate ? fromDbDate(user.lastActiveDate) : null,
+      },
+      today,
+    );
+    await tx.user.update({
+      where: { id: userId },
+      data: {
+        totalXp: { increment: xp.total },
+        currentStreak: streak.currentStreak,
+        longestStreak: streak.longestStreak,
+        lastActiveDate: streak.lastActiveDate ? toDbDate(streak.lastActiveDate) : null,
+      },
+    });
+    const activity = await tx.dailyActivity.upsert({
+      where: { userId_date: { userId, date: toDbDate(today) } },
+      create: { userId, date: toDbDate(today), xpEarned: xp.total, lessonsCompleted: 1 },
+      update: { xpEarned: { increment: xp.total }, lessonsCompleted: { increment: 1 } },
+      select: { xpEarned: true },
+    });
+    const goal = dailyGoal(activity.xpEarned, user.dailyXpGoal ?? 20, activity.xpEarned - xp.total);
 
     const progress = await tx.lessonProgress.findUnique({
       where: { userId_lessonId: { userId, lessonId: attempt.lessonId } },
@@ -205,6 +239,8 @@ export async function completeAttempt(
         accuracy: lessonAccuracy,
         correctCount: attempt.correctCount,
         totalCount: attempt.totalCount,
+        streak: { current: streak.currentStreak, longest: streak.longestStreak, extendedToday: streak.extendedToday },
+        dailyGoal: goal,
       },
     };
   }, TX_OPTIONS);

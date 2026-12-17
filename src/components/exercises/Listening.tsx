@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { findGermanVoice, speakGerman, stopSpeaking } from "@/lib/speech";
+import { tile } from "../styles";
 import { GermanKeys } from "./GermanKeys";
 
 type Props = {
@@ -38,8 +39,8 @@ export function Listening({ text, value, onChange, disabled, labelledBy }: Props
     <div className="space-y-6">
       {voice.status === "none" ? (
         // DECISIONS.md §10: no German voice on this device, so show the text instead.
-        <div className="rounded-2xl bg-amber-50 p-4 ring-1 ring-amber-200">
-          <p className="text-sm text-amber-900">This device has no German voice, so here is the sentence to type:</p>
+        <div className="rounded-2xl bg-gold-50 p-4 ring-2 ring-gold-200">
+          <p className="text-sm text-gold-900">This device has no German voice, so here is the sentence to type:</p>
           <p className="mt-2 text-2xl font-medium" lang="de">
             {text}
           </p>
@@ -50,7 +51,7 @@ export function Listening({ text, value, onChange, disabled, labelledBy }: Props
             type="button"
             onClick={() => play(1)}
             disabled={voice.status !== "ready"}
-            className="flex size-24 items-center justify-center rounded-3xl bg-teal-600 text-white shadow-md transition active:scale-95 disabled:opacity-50"
+            className="btn-3d flex size-24 items-center justify-center rounded-3xl bg-wine-600 text-white [--btn-edge:var(--color-wine-800)] hover:bg-wine-700 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-wine-600 disabled:opacity-50"
             aria-label="Play the sentence"
           >
             <SpeakerIcon className="size-12" />
@@ -59,7 +60,7 @@ export function Listening({ text, value, onChange, disabled, labelledBy }: Props
             type="button"
             onClick={() => play(0.7)}
             disabled={voice.status !== "ready"}
-            className="flex min-h-14 items-center gap-2 rounded-2xl border-2 border-slate-300 bg-white px-4 font-semibold text-slate-700 active:bg-slate-100 disabled:opacity-50"
+            className={`${tile} flex min-h-14 items-center gap-2 border-stone-200 px-4 font-display text-lg font-extrabold text-wine-700 [--btn-edge:var(--color-stone-200)] disabled:opacity-50`}
             aria-label="Play the sentence slowly"
           >
             <SpeakerIcon className="size-6" /> Slow
@@ -81,7 +82,7 @@ export function Listening({ text, value, onChange, disabled, labelledBy }: Props
           spellCheck={false}
           enterKeyHint="done"
           lang="de"
-          className="block min-h-14 w-full rounded-xl border-2 border-slate-300 bg-white px-4 text-xl placeholder:text-slate-400 focus:border-teal-600 focus:outline-none disabled:bg-slate-50"
+          className="block min-h-14 w-full rounded-xl border-2 border-stone-200 bg-white px-4 text-xl placeholder:text-stone-400 focus:border-wine-600 focus:outline-none focus:ring-3 focus:ring-wine-600/20 disabled:bg-stone-50"
         />
         <GermanKeys inputRef={inputRef} value={value} onChange={onChange} disabled={disabled} />
       </div>

@@ -36,7 +36,7 @@ export function FillBlank({ sentence, value, onChange, disabled, labelledBy }: P
           spellCheck={false}
           enterKeyHint="done"
           lang="de"
-          className="min-h-12 w-40 rounded-xl border-2 border-slate-300 bg-white px-3 text-2xl focus:border-teal-600 focus:outline-none disabled:bg-slate-50"
+          className="min-h-12 w-40 rounded-xl border-2 border-stone-200 border-b-4 bg-white px-3 text-2xl focus:border-wine-600 focus:outline-none focus:ring-3 focus:ring-wine-600/20 disabled:bg-stone-50"
         />
         {after.trim() && <span>{after.trim()}</span>}
       </p>

@@ -1,15 +1,19 @@
 import Link from "next/link";
 import { LogoutButton } from "@/components/LogoutButton";
+import { Wordmark } from "@/components/Wordmark";
 
 // Layout for logged-in, onboarded users. The proxy (src/proxy.ts) sends
 // everyone else to /login or /onboarding before this renders.
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
     <>
-      <header className="sticky top-0 z-10 border-b border-slate-200 bg-white/90 backdrop-blur">
+      <header className="sticky top-0 z-10 border-b-4 border-wine-800 bg-wine-600">
         <div className="mx-auto flex h-14 w-full max-w-2xl items-center justify-between px-4">
-          <Link href="/learn" className="flex min-h-11 items-center text-lg font-bold tracking-tight text-teal-700">
-            Language Prep
+          <Link
+            href="/learn"
+            className="flex min-h-11 items-center rounded-lg text-xl focus-visible:outline-3 focus-visible:outline-gold-400"
+          >
+            <Wordmark onDark />
           </Link>
           <LogoutButton />
         </div>

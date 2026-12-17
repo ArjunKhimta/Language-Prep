@@ -5,14 +5,17 @@
 //   matched by id, so progress and review rows keep pointing at the same rows.
 // - Content removed from the JSON is deleted, along with users' review items
 //   and attempt answers for it.
-// - Re-running it resets the demo account. Its progress and streak (M4) and
-//   review items (M5) are added in later milestones.
+// - Re-running it resets the demo account, with its history relative to today
+//   (see seedDemoAccount). Its review items are added in M5.
 
 import { existsSync } from "node:fs";
 import { PrismaNeon } from "@prisma/adapter-neon";
 import bcrypt from "bcryptjs";
 import { PrismaClient, type Prisma } from "../src/generated/prisma/client";
 import { loadContent, type CourseBundle } from "../src/lib/content/load";
+import { MAX_HEARTS } from "../src/lib/game/hearts";
+import { addDays, atLocalTime, localDate, toDbDate } from "../src/lib/game/time";
+import { accuracy, lessonXp } from "../src/lib/game/xp";
 
 if (existsSync(".env")) process.loadEnvFile(".env");
 
@@ -71,6 +74,106 @@ async function seedCourseContent(tx: Tx, { course, units, lessons }: CourseBundl
   );
 }
 
+/**
+ * The demo account (DECISIONS.md §6), with dates relative to the day the seed
+ * runs, in the time zone of the machine running it:
+ * - Lesson 1 completed yesterday at 18:00 (7 of 8), Lesson 2 completed just now
+ *   (8 of 8), so Lesson 3 is unlocked and the streak is 2.
+ * - Daily goal 30 with 23 XP today, so one more lesson reaches it.
+ * - 4 hearts with the refill timer running, so "next heart in …" shows.
+ * Re-running it deletes the demo's progress and starts again.
+ */
+async function seedDemoAccount(db: PrismaClient) {
+  const now = new Date();
+  const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const today = localDate(now, timeZone);
+  const yesterday = addDays(today, -1);
+
+  const [first, second] = await db.lesson.findMany({
+    where: { unit: { courseId: "de" } },
+    orderBy: [{ unit: { order: "asc" } }, { order: "asc" }],
+    take: 2,
+    select: { id: true, title: true, xpReward: true, _count: { select: { exercises: true } } },
+  });
+  if (!first || !second) throw new Error("The demo needs at least two German lessons");
+
+  const history = [
+    { lesson: first, correct: first._count.exercises - 1, finishedAt: atLocalTime(yesterday, 18, timeZone), date: yesterday },
+    { lesson: second, correct: second._count.exercises, finishedAt: now, date: today },
+  ].map((entry) => {
+    const total = entry.lesson._count.exercises;
+    const xp = lessonXp({ correctCount: entry.correct, totalCount: total, xpReward: entry.lesson.xpReward }).total;
+    return { ...entry, total, xp, accuracy: accuracy(entry.correct, total) };
+  });
+  const totalXp = history.reduce((sum, entry) => sum + entry.xp, 0);
+
+  const demo = {
+    name: "Demo Learner",
+    passwordHash: await bcrypt.hash(DEMO_PASSWORD, 10),
+    courseId: "de",
+    dailyXpGoal: 30,
+    timeZone,
+    totalXp,
+    hearts: MAX_HEARTS - 1,
+    heartsUpdatedAt: new Date(now.getTime() - 60 * 60 * 1000), // next heart in 3 hours
+    currentStreak: 2,
+    longestStreak: 2,
+    lastActiveDate: toDbDate(today),
+  };
+
+  await db.$transaction(
+    async (tx) => {
+      // Upsert by email keeps the same user id, so an open demo session stays valid.
+      const user = await tx.user.upsert({
+        where: { email: DEMO_EMAIL },
+        create: { email: DEMO_EMAIL, ...demo },
+        update: demo,
+        select: { id: true },
+      });
+      const userId = user.id;
+
+      await tx.lessonAttempt.deleteMany({ where: { userId } }); // cascades to AttemptAnswer
+      await tx.lessonProgress.deleteMany({ where: { userId } });
+      await tx.dailyActivity.deleteMany({ where: { userId } });
+      await tx.reviewItem.deleteMany({ where: { userId } });
+
+      for (const entry of history) {
+        await tx.lessonAttempt.create({
+          data: {
+            userId,
+            lessonId: entry.lesson.id,
+            status: "COMPLETED",
+            startedAt: new Date(entry.finishedAt.getTime() - 4 * 60 * 1000),
+            finishedAt: entry.finishedAt,
+            correctCount: entry.correct,
+            totalCount: entry.total,
+            xpEarned: entry.xp,
+          },
+        });
+        await tx.lessonProgress.create({
+          data: {
+            userId,
+            lessonId: entry.lesson.id,
+            completedAt: entry.finishedAt,
+            bestAccuracy: entry.accuracy,
+            timesCompleted: 1,
+          },
+        });
+        await tx.dailyActivity.create({
+          data: { userId, date: toDbDate(entry.date), xpEarned: entry.xp, lessonsCompleted: 1 },
+        });
+      }
+    },
+    { maxWait: 20_000, timeout: 60_000 },
+  );
+
+  console.log(`Demo account: ${DEMO_EMAIL} (time zone ${timeZone}, today ${today})`);
+  for (const entry of history) {
+    console.log(`  ${entry.date}: “${entry.lesson.title}” ${entry.correct}/${entry.total}, ${entry.xp} XP`);
+  }
+  console.log(`  streak 2, ${totalXp} XP total, ${history[1].xp}/${demo.dailyXpGoal} XP today, ${demo.hearts} hearts`);
+}
+
 async function main() {
   const connectionString = process.env.DATABASE_URL;
   if (!connectionString) throw new Error("DATABASE_URL is not set");
@@ -94,29 +197,7 @@ async function main() {
       { maxWait: 20_000, timeout: 120_000 },
     );
 
-    // The demo user's "today" is worked out in the time zone of the machine
-    // running the seed (DECISIONS.md §6).
-    const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-    const demo = {
-      name: "Demo Learner",
-      passwordHash: await bcrypt.hash(DEMO_PASSWORD, 10),
-      courseId: "de",
-      dailyXpGoal: 20,
-      timeZone,
-      totalXp: 0,
-      hearts: 5,
-      heartsUpdatedAt: new Date(),
-      currentStreak: 0,
-      longestStreak: 0,
-      lastActiveDate: null,
-    };
-    // Upsert by email keeps the same user id, so an open demo session stays valid.
-    await db.user.upsert({
-      where: { email: DEMO_EMAIL },
-      create: { email: DEMO_EMAIL, ...demo },
-      update: demo,
-    });
-    console.log(`Demo account: ${DEMO_EMAIL} (time zone ${timeZone})`);
+    await seedDemoAccount(db);
   } finally {
     await db.$disconnect();
   }

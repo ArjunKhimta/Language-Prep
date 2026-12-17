@@ -1,15 +1,17 @@
 import { db } from "@/lib/db";
 import { requireUser } from "@/lib/api";
+import { getProgressSummary } from "@/lib/me";
 
-// M1 returns the stored values. M4 adds the hearts refill, the displayed
-// streak and today's XP against the daily goal.
+// The current user (DECISIONS.md §5): XP, hearts after refill, the streak as
+// shown today, today's XP against the daily goal, and onboarding status.
 export async function GET() {
   const user = await requireUser();
   if (user instanceof Response) return user;
 
-  const course = user.courseId
-    ? await db.course.findUnique({ where: { id: user.courseId }, select: { id: true, name: true } })
-    : null;
+  const [course, summary] = await Promise.all([
+    user.courseId ? db.course.findUnique({ where: { id: user.courseId }, select: { id: true, name: true } }) : null,
+    getProgressSummary(user),
+  ]);
 
   return Response.json({
     id: user.id,
@@ -17,10 +19,10 @@ export async function GET() {
     email: user.email,
     onboarded: user.courseId !== null,
     course,
-    dailyXpGoal: user.dailyXpGoal,
     timeZone: user.timeZone,
-    totalXp: user.totalXp,
-    hearts: user.hearts,
-    currentStreak: user.currentStreak,
+    totalXp: summary.totalXp,
+    hearts: summary.hearts,
+    streak: summary.streak,
+    dailyGoal: summary.dailyGoal,
   });
 }

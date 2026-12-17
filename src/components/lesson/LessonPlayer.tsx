@@ -40,6 +40,8 @@ export function LessonPlayer({ start, onExit }: Props) {
   const [text, setText] = useState(""); // multiple choice, fill in the blank, listening
   const [words, setWords] = useState<number[]>([]); // word bank: positions of the chosen words
   const [quitting, setQuitting] = useState(false);
+  // Counts hearts lost so far; each new number replays the heart's wobble.
+  const [heartLosses, setHeartLosses] = useState(0);
 
   const exercise = exercises[index];
   const isLast = index === exercises.length - 1;
@@ -57,6 +59,7 @@ export function LessonPlayer({ start, onExit }: Props) {
       answer: givenAnswer(exercise),
     });
     if (response.ok) {
+      if (response.data.hearts < hearts) setHeartLosses((n) => n + 1);
       setHearts(response.data.hearts);
       setAnswered(response.data.answeredCount);
       setPhase({ name: "feedback", result: response.data });
@@ -126,7 +129,7 @@ export function LessonPlayer({ start, onExit }: Props) {
     return (
       <Screen>
         <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-5 text-center">
-          <h1 className="text-2xl font-bold">{phase.message}</h1>
+          <h1 className="text-2xl">{phase.message}</h1>
           <button type="button" onClick={onExit} className={`${primaryButton} mt-8`}>
             Back to path
           </button>
@@ -141,29 +144,39 @@ export function LessonPlayer({ start, onExit }: Props) {
   return (
     <Screen>
       <form onSubmit={onSubmit} className="flex min-h-0 flex-1 flex-col">
-        <TopBar answered={answered} total={exercises.length} hearts={hearts} onQuit={() => setQuitting(true)} />
+        <TopBar
+          answered={answered}
+          total={exercises.length}
+          hearts={hearts}
+          heartLosses={heartLosses}
+          onQuit={() => setQuitting(true)}
+        />
 
         <main className="mx-auto w-full max-w-2xl flex-1 overflow-y-auto px-4 py-6">
-          <h1 id={promptId} className="mb-6 text-xl font-bold sm:text-2xl">
+          <h1 id={promptId} className="mb-6 text-2xl text-stone-900 sm:text-3xl">
             {exercise.prompt}
           </h1>
-          {/* Keyed on the exercise, so each one starts with fresh internal state. */}
-          <ExerciseView
-            key={exercise.id}
-            exercise={exercise}
-            text={text}
-            onText={setText}
-            words={words}
-            onWords={setWords}
-            disabled={inputDisabled}
-            promptId={promptId}
-          />
+          {/* Pops on a right answer and shakes on a wrong one (globals.css; off with reduced motion). */}
+          <div className={phase.name === "feedback" ? (phase.result.correct ? "anim-pop" : "anim-shake") : undefined}>
+            {/* Keyed on the exercise, so each one starts with fresh internal state. */}
+            <ExerciseView
+              key={exercise.id}
+              exercise={exercise}
+              text={text}
+              onText={setText}
+              words={words}
+              onWords={setWords}
+              disabled={inputDisabled}
+              promptId={promptId}
+              correctAnswer={phase.name === "feedback" ? phase.result.correctAnswer : null}
+            />
+          </div>
         </main>
 
         {phase.name === "feedback" ? (
           <FeedbackSheet result={phase.result} continueLabel={isLast && phase.result.status !== "FAILED" ? "See results" : "Continue"} />
         ) : (
-          <div className="border-t border-slate-200 bg-white px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4">
+          <div className="border-t-2 border-stone-200 bg-white px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4">
             <div className="mx-auto w-full max-w-2xl">
               {(phase.name === "answering" || phase.name === "completing") && phase.error && (
                 <p role="alert" className="mb-3 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">
@@ -191,7 +204,8 @@ export function LessonPlayer({ start, onExit }: Props) {
 
 /** Full-screen layer over the app header, like an app's lesson screen. */
 function Screen({ children }: { children: React.ReactNode }) {
-  return <div className="fixed inset-0 z-20 flex flex-col bg-slate-50">{children}</div>;
+  // Scrolls when a screen (e.g. results on a short phone) is taller than the viewport.
+  return <div className="fixed inset-0 z-20 flex flex-col overflow-y-auto bg-cream">{children}</div>;
 }
 
 type ExerciseViewProps = {
@@ -202,10 +216,12 @@ type ExerciseViewProps = {
   onWords: (value: number[]) => void;
   disabled: boolean;
   promptId: string;
+  /** Set after checking, so the exercise can show the right answer in place. */
+  correctAnswer: string | null;
 };
 
 /** Picks the component for the exercise type. Each one renders only from its own data. */
-function ExerciseView({ exercise, text, onText, words, onWords, disabled, promptId }: ExerciseViewProps) {
+function ExerciseView({ exercise, text, onText, words, onWords, disabled, promptId, correctAnswer }: ExerciseViewProps) {
   switch (exercise.type) {
     case "MULTIPLE_CHOICE":
       return (
@@ -215,6 +231,7 @@ function ExerciseView({ exercise, text, onText, words, onWords, disabled, prompt
           onChange={onText}
           disabled={disabled}
           labelledBy={promptId}
+          correctAnswer={correctAnswer}
         />
       );
     case "WORD_BANK":

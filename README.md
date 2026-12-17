@@ -7,25 +7,42 @@ Bite-sized German lessons with a learning path, XP, a daily streak, hearts, a da
 
 ## Features
 
-Built so far (milestones M1–M3):
+Built so far (milestones M1–M4):
 
 - Sign up, log in and log out with email and password. Pages and APIs are closed to logged-out users.
 - Onboarding on first login: pick a course (German; Spanish and French are shown as "coming soon") and a daily XP goal. Your time zone is saved from the browser. Returning users skip onboarding.
 - A learning path of 2 units and 5 lessons (40 exercises), loaded from JSON files in `content/de/`. Each lesson card shows its exercise count and types.
 - Lessons unlock one at a time. The server enforces it: a locked lesson can't be started from its URL or through the API, and neither can any lesson when you have 0 hearts.
 - A full-screen lesson player with four exercise types: multiple choice, build a sentence from a word bank, fill in the blank, and listening (read aloud by the browser's German voice, with a slow option).
-- Every answer is checked on the server, with instant feedback: correct or not, the right answer when wrong, and a note when a typed answer was accepted with a small slip (ae for ä, a lower-case noun, a wrong first capital). ä ö ü ß buttons sit under typed answers.
-- A progress bar, hearts (a wrong answer costs one; at zero the lesson ends), and a results screen with XP earned and accuracy. XP is added to your total.
+- Every answer is checked on the server, with instant feedback: correct or not, and the right answer when wrong (a wrong multiple-choice pick turns red and the right one green). A typed answer with a small slip still counts, with a note such as `No capital here: “bin”` (also for ae instead of ä, or a lower-case noun). ä ö ü ß buttons sit under typed answers.
+- A progress bar, and a results screen with XP earned, accuracy, your streak and today's progress towards the daily goal.
+- XP total, daily streak, hearts and daily goal on the path and lesson pages, all worked out on the server in your own time zone:
+  - **Streak:** a day with at least one completed lesson. It shows 0 once a full day is missed.
+  - **Hearts:** 5 at most. A wrong answer costs one, and one comes back every 4 hours. At zero the lesson ends with no XP, and new lessons wait until a heart is back.
+  - **Daily goal:** marked as met when today's XP reaches it. Replays count.
 - Wrong answers are saved to your review queue (practice comes in M5).
+- A game-like look in warm gold and deep red, with Nunito headings:
+  - chunky buttons that press down;
+  - a pop on a right answer and a shake on a wrong one;
+  - a wobbling heart when you lose one;
+  - XP that counts up on the results screen;
+  - German feedback words with an English gloss ("Super! · Great!", "Fast perfekt! · Almost perfect!").
 
-Coming in later milestones: the daily streak, the daily goal, review practice and the AI feature.
+  With the device's "reduce motion" setting on, nothing moves, and right and wrong still show through colour, ✓ / ✕ and the words.
+
+Coming in later milestones: review practice and the AI feature.
 
 ## Test login
 
 Email: `demo@langprep.app`
 Password: `GermanDemo123`
 
-The demo account is created by `npm run db:seed`, already onboarded (German, 20 XP daily goal).
+The demo account is created by `npm run db:seed`, already onboarded, with some history so every feature shows straight away. Dates are relative to the day the seed runs, in the time zone of the machine running it:
+
+- "Greetings and introductions" completed yesterday and "Numbers 1–10" completed today, so "Everyday phrases" is unlocked.
+- A 2-day streak and 40 XP.
+- 23 of a 30 XP daily goal today, so one more lesson reaches it.
+- 4 of 5 hearts, with the next one on its way.
 
 ## Run locally
 
@@ -51,7 +68,7 @@ You need Node.js 22 or newer (developed on Node 24) and a Postgres database. The
 
 Other commands: `npm test` (unit tests), `npm run lint`, `npm run build`.
 
-The seed is only ever run by hand. Running it again resets the demo account. It is not part of the build or deploy.
+The seed is only ever run by hand. Running it again resets the demo account. It is not part of the build or deploy. Re-run it just before handing the app to a reviewer, so the demo's "yesterday" and "today" are current.
 
 ## Environment variables
 
@@ -76,5 +93,7 @@ Every Claude Code session used to build this project is in ai-chat-history/.
 
 - Sessions are stateless signed tokens: logging out clears the cookie in that browser, but a copied token stays valid until it expires (7 days).
 - There is no password reset or email verification.
+- The demo account's history is set when the seed runs. If nobody completes a lesson on it for a full day, its streak shows 0. Re-running the seed restores the 2-day streak, and resets everything else on the account too.
+- The time zone is saved once, at onboarding, and can't be changed in the app. Someone who travels keeps their streak and daily goal in their original time zone.
 - Listening exercises send their German text to the browser, because the browser's own voice reads it aloud (and shows it when the device has no German voice). Someone reading the page source in devtools could see those answers. XP is still checked on the server, and every other exercise type keeps its answer on the server.
 - Opening a lesson URL that doesn't exist (for example `/lesson/nope`) shows the "could not be found" page, but with HTTP status 200 instead of 404. The page checks the lesson while it is already streaming, after the status has been sent.

@@ -90,10 +90,25 @@ export async function getNextLessonId(lessonId: string): Promise<string | null> 
   return index >= 0 && index + 1 < ordered.length ? ordered[index + 1].id : null;
 }
 
-export function findLesson(path: LearningPath, lessonId: string): (PathLesson & { unitTitle: string }) | null {
-  for (const unit of path.units) {
-    const lesson = unit.lessons.find((l) => l.id === lessonId);
-    if (lesson) return { ...lesson, unitTitle: unit.title };
-  }
-  return null;
+export type FoundLesson = PathLesson & {
+  unitTitle: string;
+  /** The lesson before this one in course order: the one to finish to unlock it. */
+  previous: { id: string; title: string } | null;
+};
+
+export function findLesson(path: LearningPath, lessonId: string): FoundLesson | null {
+  const ordered = path.units.flatMap((unit) => unit.lessons.map((lesson) => ({ lesson, unitTitle: unit.title })));
+  const index = ordered.findIndex((entry) => entry.lesson.id === lessonId);
+  if (index === -1) return null;
+  const before = index > 0 ? ordered[index - 1].lesson : null;
+  return {
+    ...ordered[index].lesson,
+    unitTitle: ordered[index].unitTitle,
+    previous: before ? { id: before.id, title: before.title } : null,
+  };
+}
+
+/** "Finish “Food and drinks” first." for a locked lesson. */
+export function lockedMessage(lesson: FoundLesson): string {
+  return lesson.previous ? `Finish “${lesson.previous.title}” first.` : "Finish the lesson before it first.";
 }

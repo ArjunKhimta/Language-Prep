@@ -2,6 +2,8 @@
 
 import { useEffect, useRef } from "react";
 import type { AnswerResponse } from "@/lib/api-types";
+import { feedbackWord } from "@/lib/feedback-words";
+import { correctButton, wrongButton } from "../styles";
 
 type Props = {
   result: AnswerResponse;
@@ -9,8 +11,9 @@ type Props = {
   continueLabel: string;
 };
 
-// Shown in place of the Check button after each answer. The Continue button
-// submits the lesson form, so Enter also moves on.
+// Slides up in place of the Check button after each answer, with a German
+// word (Super!, Fast perfekt!, Leider nicht) and its English gloss. The
+// Continue button submits the lesson form, so Enter also moves on.
 export function FeedbackSheet({ result, continueLabel }: Props) {
   const buttonRef = useRef<HTMLButtonElement>(null);
 
@@ -19,39 +22,51 @@ export function FeedbackSheet({ result, continueLabel }: Props) {
   }, []);
 
   const good = result.correct;
+  const word = feedbackWord(result, result.answeredCount - 1);
+
   return (
     <div
       role="status"
       aria-live="assertive"
-      className={`border-t-2 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4 ${
-        good ? "border-emerald-200 bg-emerald-50" : "border-rose-200 bg-rose-50"
+      className={`anim-slide-up border-t-2 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4 ${
+        good ? "border-green-200 bg-green-50" : "border-red-200 bg-red-50"
       }`}
     >
       <div className="mx-auto w-full max-w-2xl">
-        <p className={`text-xl font-bold ${good ? "text-emerald-700" : "text-rose-700"}`}>
-          {good ? "Correct!" : "Not quite"}
+        <p className="flex items-center gap-3">
+          <span
+            className={`flex size-10 shrink-0 items-center justify-center rounded-full text-white ${good ? "bg-green-600" : "bg-red-600"}`}
+            aria-hidden="true"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={3.5} strokeLinecap="round" strokeLinejoin="round" className="size-6">
+              {good ? <path d="M5 12.5l4.5 4.5L19 7.5" /> : <path d="M6 6l12 12M18 6L6 18" />}
+            </svg>
+          </span>
+          <span>
+            <span lang="de" className={`block font-display text-2xl font-black ${good ? "text-green-700" : "text-red-700"}`}>
+              {word.de}
+            </span>
+            <span className={`block text-sm ${good ? "text-green-800" : "text-red-800"}`}>
+              {word.en}
+              <span className="sr-only">{good ? " Your answer is correct." : " Your answer is wrong."}</span>
+            </span>
+          </span>
         </p>
 
         {!good && (
-          <p className="mt-2 text-rose-900">
-            <span className="block text-sm font-semibold uppercase tracking-wide">Correct answer</span>
+          <p className="mt-3 text-red-900">
+            <span className="block font-display text-sm font-extrabold uppercase tracking-wide">Correct answer</span>
             <span className="text-lg" lang="de">
               {result.correctAnswer}
             </span>
           </p>
         )}
 
-        {result.note && <p className="mt-2 text-emerald-900">{result.note}</p>}
+        {result.note && <p className="mt-3 text-green-900">{result.note}</p>}
 
         {/* M6 adds the "Why?" button here. */}
 
-        <button
-          ref={buttonRef}
-          type="submit"
-          className={`mt-4 inline-flex min-h-12 w-full items-center justify-center rounded-xl px-5 text-base font-semibold text-white shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 ${
-            good ? "bg-emerald-600 hover:bg-emerald-700 focus-visible:outline-emerald-600" : "bg-rose-600 hover:bg-rose-700 focus-visible:outline-rose-600"
-          }`}
-        >
+        <button ref={buttonRef} type="submit" className={`${good ? correctButton : wrongButton} mt-4`}>
           {continueLabel}
         </button>
       </div>

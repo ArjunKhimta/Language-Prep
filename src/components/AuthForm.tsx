@@ -51,16 +51,16 @@ export function AuthForm({ mode }: { mode: Mode }) {
     <form onSubmit={onSubmit} className="space-y-4" noValidate>
       {isSignup && (
         <label className="block space-y-1.5">
-          <span className="text-sm font-medium text-slate-700">Name</span>
+          <span className="text-sm font-medium text-stone-700">Name</span>
           <input name="name" type="text" autoComplete="name" required maxLength={50} className={textInput} />
         </label>
       )}
       <label className="block space-y-1.5">
-        <span className="text-sm font-medium text-slate-700">Email</span>
+        <span className="text-sm font-medium text-stone-700">Email</span>
         <input name="email" type="email" autoComplete="email" inputMode="email" required className={textInput} />
       </label>
       <label className="block space-y-1.5">
-        <span className="text-sm font-medium text-slate-700">Password</span>
+        <span className="text-sm font-medium text-stone-700">Password</span>
         <input
           name="password"
           type="password"
@@ -69,7 +69,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
           minLength={isSignup ? 8 : undefined}
           className={textInput}
         />
-        {isSignup && <span className="block text-sm text-slate-500">At least 8 characters.</span>}
+        {isSignup && <span className="block text-sm text-stone-500">At least 8 characters.</span>}
       </label>
 
       {error && (
@@ -82,11 +82,11 @@ export function AuthForm({ mode }: { mode: Mode }) {
         {pending ? "Please wait…" : isSignup ? "Create account" : "Log in"}
       </button>
 
-      <p className="text-center text-sm text-slate-600">
+      <p className="text-center text-sm text-stone-600">
         {isSignup ? "Already have an account? " : "New here? "}
         <Link
           href={isSignup ? "/login" : "/signup"}
-          className="inline-block py-2 font-semibold text-teal-700 underline-offset-2 hover:underline"
+          className="inline-block py-2 font-bold text-wine-600 underline-offset-2 hover:underline"
         >
           {isSignup ? "Log in" : "Create an account"}
         </Link>

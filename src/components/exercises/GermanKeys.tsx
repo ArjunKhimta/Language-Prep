@@ -1,6 +1,7 @@
 "use client";
 
 import type { RefObject } from "react";
+import { tile } from "../styles";
 
 const KEYS = ["ä", "ö", "ü", "ß"] as const;
 
@@ -38,7 +39,7 @@ export function GermanKeys({ inputRef, value, onChange, disabled }: Props) {
           // Keep focus in the input, so the phone keyboard doesn't close.
           onPointerDown={(event) => event.preventDefault()}
           onClick={() => insert(char)}
-          className="min-h-12 min-w-12 rounded-xl border border-slate-300 bg-white text-lg font-semibold text-slate-700 shadow-sm active:bg-slate-100 disabled:opacity-50"
+          className={`${tile} min-h-12 min-w-12 border-stone-200 font-display text-xl font-extrabold text-wine-700 [--btn-edge:var(--color-stone-200)] disabled:opacity-50`}
           aria-label={`Type ${char}`}
         >
           {char}

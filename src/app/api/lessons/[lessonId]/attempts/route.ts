@@ -2,7 +2,7 @@ import { db } from "@/lib/db";
 import { jsonError, requireUser } from "@/lib/api";
 import { toClientExercise } from "@/lib/exercises";
 import { refreshHearts } from "@/lib/hearts-db";
-import { findLesson, getPath } from "@/lib/path";
+import { findLesson, getPath, lockedMessage } from "@/lib/path";
 
 // Start a lesson. Refused if the lesson is locked or the user has 0 hearts
 // (DECISIONS.md §5). Returns the exercises without their answers.
@@ -17,10 +17,7 @@ export async function POST(_request: Request, ctx: RouteContext<"/api/lessons/[l
   if (!lesson) return jsonError(404, "Lesson not found");
 
   if (lesson.status === "locked") {
-    return Response.json(
-      { error: "This lesson is locked. Finish the lesson before it first.", code: "LOCKED" },
-      { status: 403 },
-    );
+    return Response.json({ error: `This lesson is locked. ${lockedMessage(lesson)}`, code: "LOCKED" }, { status: 403 });
   }
 
   const hearts = await refreshHearts(user);

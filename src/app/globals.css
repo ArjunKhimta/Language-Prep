@@ -1,8 +1,45 @@
 @import "tailwindcss";
 
+/* The exported chat logs quote old code; don't turn their class names into CSS. */
+@source not "../../ai-chat-history";
+
+/*
+ * Palette: warm gold for actions and rewards, deep red ("wine") for the brand,
+ * on cream with warm stone greys. Correct answers stay green and wrong ones a
+ * brighter red, so right and wrong never blur into the brand colours.
+ * Text contrast: wine-900 on gold-500 8.3:1, white on wine-600 7.8:1,
+ * wine-600 on cream 7.4:1. White on gold is 1.85:1, so gold buttons use wine text.
+ */
+@theme {
+  --color-gold-50: #fffaeb;
+  --color-gold-100: #fef0c3;
+  --color-gold-200: #fde38a;
+  --color-gold-300: #fbd14b;
+  --color-gold-400: #f8c21e;
+  --color-gold-500: #f5b301;
+  --color-gold-600: #c98f00;
+  --color-gold-700: #9e6e00;
+  --color-gold-800: #7a5400;
+  --color-gold-900: #5c3f00;
+
+  --color-wine-50: #fdf2f3;
+  --color-wine-100: #fbe3e5;
+  --color-wine-200: #f5c2c7;
+  --color-wine-300: #ec939b;
+  --color-wine-400: #d85a67;
+  --color-wine-500: #be3242;
+  --color-wine-600: #9f1d2b;
+  --color-wine-700: #861a27;
+  --color-wine-800: #6b1420;
+  --color-wine-900: #4a0d14;
+
+  --color-cream: #fff8ec;
+}
+
 @theme inline {
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-nunito);
 }
 
 :root {
@@ -10,6 +47,217 @@
 }
 
 body {
-  background: #f8fafc; /* slate-50 */
-  color: #0f172a; /* slate-900 */
+  background: var(--color-cream);
+  color: var(--color-stone-900);
+}
+
+/* Nunito for headings; body text, inputs and exercise text stay in Geist. */
+@layer base {
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 800;
+  }
+}
+
+/*
+ * Chunky buttons: a solid darker edge under the button. Pressing moves the
+ * button down onto its edge. Set the edge colour with --btn-edge.
+ */
+.btn-3d {
+  --btn-edge: var(--color-stone-300);
+  box-shadow: 0 4px 0 var(--btn-edge);
+  transition:
+    transform 70ms ease-out,
+    box-shadow 70ms ease-out,
+    background-color 150ms,
+    border-color 150ms;
+}
+.btn-3d:active:not(:disabled) {
+  transform: translateY(4px);
+  box-shadow: 0 0 0 var(--btn-edge);
+}
+.btn-3d:disabled {
+  box-shadow: 0 4px 0 var(--color-stone-200);
+}
+
+/* Daily goal bar (src/components/hud/GoalBar.tsx): fills from --goal-from to --goal-to. */
+.goal-fill {
+  width: var(--goal-to);
+}
+
+@keyframes goal-fill {
+  from {
+    width: var(--goal-from);
+  }
+  to {
+    width: var(--goal-to);
+  }
+}
+@keyframes pop {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.06);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-10px);
+  }
+  40% {
+    transform: translateX(9px);
+  }
+  60% {
+    transform: translateX(-6px);
+  }
+  80% {
+    transform: translateX(4px);
+  }
+}
+@keyframes wobble {
+  0% {
+    transform: rotate(0) scale(1);
+  }
+  20% {
+    transform: rotate(-18deg) scale(0.8);
+  }
+  45% {
+    transform: rotate(14deg) scale(0.9);
+  }
+  70% {
+    transform: rotate(-8deg) scale(1);
+  }
+  100% {
+    transform: rotate(0) scale(1);
+  }
+}
+@keyframes float-up {
+  0% {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-22px);
+  }
+}
+@keyframes slide-up {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+@keyframes tile-in {
+  0% {
+    transform: scale(0.7);
+    opacity: 0.4;
+  }
+  70% {
+    transform: scale(1.08);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes shine {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(250%);
+  }
+}
+@keyframes flicker {
+  0%,
+  100% {
+    transform: scale(1) rotate(0);
+  }
+  25% {
+    transform: scale(1.15) rotate(-6deg);
+  }
+  50% {
+    transform: scale(0.95) rotate(4deg);
+  }
+  75% {
+    transform: scale(1.1) rotate(-2deg);
+  }
+}
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/*
+ * Motion only runs for people who haven't asked for less of it. With reduced
+ * motion, right and wrong still show through colour, the ✓ / ✕ marks and the
+ * German feedback word, and pressed buttons darken instead of moving.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .goal-fill-animate {
+    animation: goal-fill 900ms ease-out var(--goal-delay, 400ms) both;
+  }
+  .anim-pop {
+    animation: pop 320ms ease-out;
+  }
+  .anim-shake {
+    animation: shake 420ms ease-in-out;
+  }
+  .anim-wobble {
+    animation: wobble 600ms ease-in-out;
+  }
+  .anim-float-up {
+    animation: float-up 900ms ease-out forwards;
+  }
+  .anim-slide-up {
+    animation: slide-up 220ms ease-out;
+  }
+  .anim-tile-in {
+    animation: tile-in 220ms ease-out;
+  }
+  .anim-shine {
+    animation: shine 700ms ease-out;
+  }
+  .anim-flicker {
+    animation: flicker 900ms ease-in-out 2;
+  }
+  .anim-rise-in {
+    animation: rise-in 400ms ease-out both;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-3d {
+    transition: background-color 150ms;
+  }
+  .btn-3d:active:not(:disabled) {
+    transform: none;
+    box-shadow: 0 4px 0 var(--btn-edge);
+    filter: brightness(0.92);
+  }
+  /* The "-1" that floats off a lost heart is decoration; hide it outright. */
+  .anim-float-up {
+    display: none;
+  }
 }

@@ -104,11 +104,15 @@ describe("matchTyped: capitals", () => {
     expect([...result.notes].sort()).toEqual(["NOUN_CAPITAL", "SPELLING"]);
   });
 
-  it("accepts a wrong capital on the first letter, either way round", () => {
-    expect(typed("guten Tag", "Guten Tag", { nouns: ["Tag"] })).toMatchObject({ correct: true, notes: ["FIRST_CAPITAL"] });
-    expect(typed("wie geht es dir?", "Wie geht es dir?")).toMatchObject({ correct: true, notes: ["FIRST_CAPITAL"] });
-    // Phones often capitalise the first letter of a one-word answer.
-    expect(typed("Bin", "bin")).toMatchObject({ correct: true, notes: ["FIRST_CAPITAL"] });
+  it("accepts a missing capital on the first letter, with a 'start with a capital' note", () => {
+    expect(typed("guten Tag", "Guten Tag", { nouns: ["Tag"] })).toMatchObject({ correct: true, notes: ["MISSING_CAPITAL"] });
+    expect(typed("wie geht es dir?", "Wie geht es dir?")).toMatchObject({ correct: true, notes: ["MISSING_CAPITAL"] });
+  });
+
+  it("accepts an extra capital on the first letter, with a 'no capital here' note", () => {
+    // Phones often capitalise the first letter of a one-word answer, even mid-sentence.
+    expect(typed("Bin", "bin")).toMatchObject({ correct: true, notes: ["EXTRA_CAPITAL"] });
+    expect(typed("Kommst", "kommst")).toMatchObject({ correct: true, notes: ["EXTRA_CAPITAL"] });
   });
 
   it("rejects a lower-case word that isn't a listed noun", () => {
@@ -169,12 +173,18 @@ describe("formatNote", () => {
     expect(formatNote(typed("sind", "bin"))).toBeNull();
   });
 
-  it("explains the note and shows the proper spelling", () => {
-    expect(formatNote(typed("brueder", "Brüder", { nouns: ["Brüder"] }))).toBe(
-      "German nouns always start with a capital letter. Try typing ä, ö, ü and ß instead of ae, oe, ue and ss. Spelled properly: “Brüder”",
+  it("names the slip and ends with the proper spelling", () => {
+    expect(formatNote(typed("Bin", "bin"))).toBe("No capital here: “bin”");
+    expect(formatNote(typed("guten Tag", "Guten Tag"))).toBe("Start with a capital letter: “Guten Tag”");
+    expect(formatNote(typed("heisse", "heiße"))).toBe("Use ä, ö, ü and ß instead of ae, oe, ue and ss: “heiße”");
+    expect(formatNote(typed("wasser", "Wasser", { nouns: ["Wasser"] }))).toBe(
+      "German nouns start with a capital letter: “Wasser”",
     );
-    expect(formatNote(typed("guten Tag", "Guten Tag"))).toBe(
-      "Watch the capital letter at the start. Spelled properly: “Guten Tag”",
+  });
+
+  it("lists every slip when there is more than one", () => {
+    expect(formatNote(typed("brueder", "Brüder", { nouns: ["Brüder"] }))).toBe(
+      "German nouns start with a capital letter. Use ä, ö, ü and ß instead of ae, oe, ue and ss: “Brüder”",
     );
   });
 });

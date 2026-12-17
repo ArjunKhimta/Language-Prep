@@ -1,5 +1,7 @@
 "use client";
 
+import { tile } from "../styles";
+
 type Props = {
   words: string[];
   /** Positions in `words` of the chosen words, in answer order. Positions, so a repeated word works. */
@@ -8,8 +10,8 @@ type Props = {
   disabled: boolean;
 };
 
-const chip =
-  "min-h-12 rounded-xl border-2 border-b-4 px-4 text-lg font-medium transition disabled:cursor-default";
+const size = "min-h-12 px-4 text-lg font-semibold";
+const chip = `${tile} ${size} border-stone-200 [--btn-edge:var(--color-stone-200)] hover:border-stone-300`;
 
 export function WordBank({ words, value, onChange, disabled }: Props) {
   const chosen = new Set(value);
@@ -17,18 +19,19 @@ export function WordBank({ words, value, onChange, disabled }: Props) {
   return (
     <div className="space-y-6">
       <div
-        className="flex min-h-28 flex-wrap content-start gap-2 border-b-2 border-slate-200 pb-3"
+        className="flex min-h-28 flex-wrap content-start gap-2 border-b-2 border-stone-200 pb-4"
         aria-label="Your answer"
         aria-live="polite"
       >
-        {value.length === 0 && <p className="self-center text-slate-400">Tap the words below in order.</p>}
+        {value.length === 0 && <p className="self-center text-stone-400">Tap the words below in order.</p>}
         {value.map((wordIndex, position) => (
+          // A newly placed word mounts here, so it plays its pop once.
           <button
             key={`${wordIndex}`}
             type="button"
             disabled={disabled}
             onClick={() => onChange(value.filter((_, i) => i !== position))}
-            className={`${chip} border-slate-300 bg-white`}
+            className={`${chip} anim-tile-in`}
             aria-label={`${words[wordIndex]}, tap to remove`}
             lang="de"
           >
@@ -41,7 +44,11 @@ export function WordBank({ words, value, onChange, disabled }: Props) {
         {words.map((word, index) =>
           chosen.has(index) ? (
             // Keep the space, so the other words don't jump around.
-            <span key={index} className={`${chip} border-slate-200 bg-slate-200 text-transparent`} aria-hidden="true">
+            <span
+              key={index}
+              className={`${size} inline-flex items-center rounded-2xl border-2 border-stone-200 bg-stone-200 text-transparent`}
+              aria-hidden="true"
+            >
               {word}
             </span>
           ) : (
@@ -50,7 +57,7 @@ export function WordBank({ words, value, onChange, disabled }: Props) {
               type="button"
               disabled={disabled}
               onClick={() => onChange([...value, index])}
-              className={`${chip} border-slate-300 bg-white active:bg-slate-100`}
+              className={chip}
               lang="de"
             >
               {word}

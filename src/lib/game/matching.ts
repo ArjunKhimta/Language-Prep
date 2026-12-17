@@ -5,11 +5,13 @@
 //   part of words, and ’ counts the same as '.
 // - ae/oe/ue/ss for ä/ö/ü/ß is correct, with a spelling note.
 // - A listed noun typed in lower case is correct, with a note.
-// - A wrong capital on the first letter of the answer is correct, with a note.
+// - A wrong capital on the first letter of the answer is correct, with a note:
+//   MISSING_CAPITAL when it needed one ("guten Tag"), EXTRA_CAPITAL when it
+//   didn't ("Bin" in "Ich ___ Tom.").
 // - Any other difference in capitals, a wrong word (articles included), or a
 //   missing or extra word is wrong.
 
-export type NoteKind = "SPELLING" | "NOUN_CAPITAL" | "FIRST_CAPITAL";
+export type NoteKind = "SPELLING" | "NOUN_CAPITAL" | "MISSING_CAPITAL" | "EXTRA_CAPITAL";
 
 export type MatchResult = {
   correct: boolean;
@@ -66,7 +68,10 @@ function matchWord(expected: string, given: string, isFirstWord: boolean, nouns:
       return [...notes, "NOUN_CAPITAL"];
     }
     // The first letter of the answer in the wrong case, either way round.
-    if (isFirstWord && given === swapFirstCase(form)) return [...notes, "FIRST_CAPITAL"];
+    if (isFirstWord && given === swapFirstCase(form)) {
+      const neededCapital = form.charAt(0) !== form.charAt(0).toLowerCase();
+      return [...notes, neededCapital ? "MISSING_CAPITAL" : "EXTRA_CAPITAL"];
+    }
   }
   return null;
 }
@@ -117,15 +122,21 @@ export function matchWordOrder(given: readonly string[], answer: readonly string
 }
 
 const NOTE_TEXT: Record<NoteKind, string> = {
-  NOUN_CAPITAL: "German nouns always start with a capital letter.",
-  FIRST_CAPITAL: "Watch the capital letter at the start.",
-  SPELLING: "Try typing ä, ö, ü and ß instead of ae, oe, ue and ss.",
+  NOUN_CAPITAL: "German nouns start with a capital letter",
+  MISSING_CAPITAL: "Start with a capital letter",
+  EXTRA_CAPITAL: "No capital here",
+  SPELLING: "Use ä, ö, ü and ß instead of ae, oe, ue and ss",
 };
+const NOTE_ORDER: NoteKind[] = ["NOUN_CAPITAL", "MISSING_CAPITAL", "EXTRA_CAPITAL", "SPELLING"];
 
-/** The note shown with a correct answer, or null if there's nothing to say. */
+/**
+ * The note shown with a correct answer, or null if there's nothing to say.
+ * It ends with the answer spelled properly, e.g. No capital here: “bin”
+ */
 export function formatNote(result: MatchResult): string | null {
   if (!result.correct || result.notes.length === 0 || result.matched === null) return null;
-  const order: NoteKind[] = ["NOUN_CAPITAL", "FIRST_CAPITAL", "SPELLING"];
-  const sentences = order.filter((kind) => result.notes.includes(kind)).map((kind) => NOTE_TEXT[kind]);
-  return `${sentences.join(" ")} Spelled properly: “${result.matched}”`;
+  const reasons = NOTE_ORDER.filter((kind) => result.notes.includes(kind)).map((kind) => NOTE_TEXT[kind]);
+  const last = reasons.pop();
+  const lead = reasons.map((reason) => `${reason}. `).join("");
+  return `${lead}${last}: “${result.matched}”`;
 }

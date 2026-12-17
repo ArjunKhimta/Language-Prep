@@ -35,6 +35,10 @@ export type CompleteResponse = {
   correctCount: number;
   totalCount: number;
   nextLessonId: string | null;
+  /** The streak after this lesson. `extendedToday` is true if this was today's first lesson. */
+  streak: { current: number; longest: number; extendedToday: boolean };
+  /** Today's XP (this lesson included) against the goal. `justMet` is true if this lesson reached it. */
+  dailyGoal: { goal: number; todayXp: number; met: boolean; justMet: boolean; percent: number };
 };
 
 /** Every error response. `code` is set where the client needs to react differently. */

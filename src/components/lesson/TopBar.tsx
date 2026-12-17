@@ -4,10 +4,12 @@ type Props = {
   answered: number;
   total: number;
   hearts: number;
+  /** How many hearts have been lost so far. Each change replays the wobble. */
+  heartLosses: number;
   onQuit: () => void;
 };
 
-export function TopBar({ answered, total, hearts, onQuit }: Props) {
+export function TopBar({ answered, total, hearts, heartLosses, onQuit }: Props) {
   const percent = total > 0 ? Math.round((answered / total) * 100) : 0;
 
   return (
@@ -15,10 +17,10 @@ export function TopBar({ answered, total, hearts, onQuit }: Props) {
       <button
         type="button"
         onClick={onQuit}
-        className="flex size-12 shrink-0 items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100 hover:text-slate-800"
+        className="flex size-12 shrink-0 items-center justify-center rounded-xl text-stone-400 hover:bg-stone-100 hover:text-wine-700 focus-visible:outline-3 focus-visible:outline-wine-600"
         aria-label="Quit lesson"
       >
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" aria-hidden="true" className="size-6">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={3} strokeLinecap="round" aria-hidden="true" className="size-6">
           <path d="M6 6l12 12M18 6L6 18" />
         </svg>
       </button>
@@ -30,14 +32,39 @@ export function TopBar({ answered, total, hearts, onQuit }: Props) {
         aria-valuemax={total}
         aria-valuenow={answered}
         aria-valuetext={`${answered} of ${total} exercises answered`}
-        className="h-4 flex-1 overflow-hidden rounded-full bg-slate-200"
+        className="h-5 flex-1 overflow-hidden rounded-full bg-stone-200"
       >
-        <div className="h-full rounded-full bg-teal-500 transition-[width] duration-500 ease-out" style={{ width: `${percent}%` }} />
+        <div
+          className="relative h-full overflow-hidden rounded-full bg-gold-500 transition-[width] duration-500 ease-out"
+          style={{ width: `${percent}%` }}
+        >
+          {/* A highlight along the top, and a shine that sweeps across on each step. */}
+          <span className="absolute inset-x-2 top-1 h-1.5 rounded-full bg-white/40" aria-hidden="true" />
+          {answered > 0 && (
+            <span
+              key={answered}
+              className="anim-shine absolute inset-y-0 left-0 w-1/3 -translate-x-full bg-gradient-to-r from-transparent via-white/60 to-transparent"
+              aria-hidden="true"
+            />
+          )}
+        </div>
       </div>
 
-      <div className="flex shrink-0 items-center gap-1 font-bold text-rose-600" aria-label={`${hearts} hearts left`}>
-        <HeartIcon className="size-6" />
+      <div className="relative flex shrink-0 items-center gap-1 font-display text-xl font-black text-wine-600" aria-label={`${hearts} hearts left`}>
+        {/* Keyed on the loss count: a new key remounts it, which replays the wobble. */}
+        <span key={heartLosses} className={heartLosses > 0 ? "anim-wobble inline-block" : "inline-block"}>
+          <HeartIcon className={`size-7 ${hearts > 0 ? "" : "text-stone-300"}`} />
+        </span>
         <span aria-hidden="true">{hearts}</span>
+        {heartLosses > 0 && (
+          <span
+            key={`minus-${heartLosses}`}
+            className="anim-float-up pointer-events-none absolute -top-3 right-0 text-base font-black text-red-600 opacity-0"
+            aria-hidden="true"
+          >
+            −1
+          </span>
+        )}
       </div>
     </div>
   );

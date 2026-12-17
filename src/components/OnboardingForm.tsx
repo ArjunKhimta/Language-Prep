@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { DAILY_XP_GOALS, GOAL_LABELS, type DailyXpGoal } from "@/lib/goals";
-import { primaryButton, secondaryButton } from "./styles";
+import { primaryButton, secondaryButton, tile } from "./styles";
 
 type Course = { id: string; name: string; languageCode: string; isAvailable: boolean };
 
@@ -44,14 +44,14 @@ export function OnboardingForm({ courses }: { courses: Course[] }) {
 
   return (
     <div>
-      <p className="mb-2 text-sm font-medium text-slate-500">Step {step} of 2</p>
+      <p className="mb-2 text-sm font-medium text-stone-500">Step {step} of 2</p>
 
       {step === 1 ? (
         <section aria-labelledby="course-heading">
-          <h1 id="course-heading" className="mb-1 text-2xl font-bold">
+          <h1 id="course-heading" className="mb-1 text-3xl text-wine-700">
             What do you want to learn?
           </h1>
-          <p className="mb-6 text-slate-600">Lessons are taught in English.</p>
+          <p className="mb-6 text-stone-600">Lessons are taught in English.</p>
           <ul className="space-y-3" role="radiogroup" aria-labelledby="course-heading">
             {courses.map((course) => {
               const selected = course.id === courseId;
@@ -63,16 +63,18 @@ export function OnboardingForm({ courses }: { courses: Course[] }) {
                     aria-checked={selected}
                     disabled={!course.isAvailable}
                     onClick={() => setCourseId(course.id)}
-                    className={`flex min-h-16 w-full items-center gap-4 rounded-2xl border-2 bg-white px-4 text-left transition ${
-                      selected ? "border-teal-600 ring-2 ring-teal-600/20" : "border-slate-200 hover:border-slate-300"
-                    } disabled:cursor-not-allowed disabled:bg-slate-100 disabled:opacity-60`}
+                    className={`${tile} flex min-h-16 w-full items-center gap-4 px-4 text-left ${
+                      selected
+                        ? "border-wine-500 bg-wine-50 [--btn-edge:var(--color-wine-500)]"
+                        : "border-stone-200 [--btn-edge:var(--color-stone-200)] hover:border-stone-300"
+                    } disabled:cursor-not-allowed disabled:bg-stone-100 disabled:opacity-60`}
                   >
-                    <span className="flex size-10 items-center justify-center rounded-lg bg-slate-900 text-sm font-bold uppercase text-white">
+                    <span className="flex size-10 items-center justify-center rounded-xl bg-wine-600 font-display text-sm font-black uppercase text-white">
                       {course.languageCode}
                     </span>
-                    <span className="flex-1 text-lg font-semibold">{course.name}</span>
+                    <span className="flex-1 font-display text-xl font-extrabold">{course.name}</span>
                     {!course.isAvailable && (
-                      <span className="rounded-full bg-slate-200 px-2.5 py-1 text-xs font-semibold text-slate-600">
+                      <span className="rounded-full bg-stone-200 px-2.5 py-1 text-xs font-semibold text-stone-600">
                         Coming soon
                       </span>
                     )}
@@ -87,10 +89,10 @@ export function OnboardingForm({ courses }: { courses: Course[] }) {
         </section>
       ) : (
         <section aria-labelledby="goal-heading">
-          <h1 id="goal-heading" className="mb-1 text-2xl font-bold">
+          <h1 id="goal-heading" className="mb-1 text-3xl text-wine-700">
             Pick a daily goal
           </h1>
-          <p className="mb-6 text-slate-600">Correct answers and finished lessons earn XP. You can keep going past your goal.</p>
+          <p className="mb-6 text-stone-600">Correct answers and finished lessons earn XP. You can keep going past your goal.</p>
           <ul className="grid grid-cols-2 gap-3" role="radiogroup" aria-labelledby="goal-heading">
             {DAILY_XP_GOALS.map((value) => {
               const selected = value === goal;
@@ -101,12 +103,14 @@ export function OnboardingForm({ courses }: { courses: Course[] }) {
                     role="radio"
                     aria-checked={selected}
                     onClick={() => setGoal(value)}
-                    className={`flex min-h-20 w-full flex-col items-start justify-center rounded-2xl border-2 bg-white px-4 text-left transition ${
-                      selected ? "border-teal-600 ring-2 ring-teal-600/20" : "border-slate-200 hover:border-slate-300"
+                    className={`${tile} flex min-h-20 w-full flex-col items-start justify-center px-4 text-left ${
+                      selected
+                        ? "border-wine-500 bg-wine-50 [--btn-edge:var(--color-wine-500)]"
+                        : "border-stone-200 [--btn-edge:var(--color-stone-200)] hover:border-stone-300"
                     }`}
                   >
-                    <span className="text-lg font-semibold">{GOAL_LABELS[value]}</span>
-                    <span className="text-sm text-slate-600">{value} XP a day</span>
+                    <span className="font-display text-xl font-extrabold">{GOAL_LABELS[value]}</span>
+                    <span className="text-sm text-stone-600">{value} XP a day</span>
                   </button>
                 </li>
               );

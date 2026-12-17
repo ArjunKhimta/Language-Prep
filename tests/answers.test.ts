@@ -60,14 +60,20 @@ describe("forgiving matches on the real content", () => {
   it("accepts a lower-case noun with a note", () => {
     const result = checkAnswer(byId("de-u2-l2-e7"), "brüder");
     expect(result.correct).toBe(true);
-    expect(result.note).toContain("German nouns always start with a capital letter");
+    expect(result.note).toBe("German nouns start with a capital letter: “Brüder”");
     expect(result.correctAnswer).toBe("Ich habe zwei Brüder.");
   });
 
   it("accepts a listening answer with no capital and no full stop, with a note", () => {
     const result = checkAnswer(byId("de-u2-l2-e6"), "das ist meine Mutter");
     expect(result).toMatchObject({ correct: true });
-    expect(result.note).toContain("Spelled properly: “Das ist meine Mutter.”");
+    expect(result.note).toBe("Start with a capital letter: “Das ist meine Mutter.”");
+  });
+
+  it("says 'no capital here' for a capitalised word in the middle of a sentence", () => {
+    // The case from testing M3 on a phone: "Ich ___ Tom." answered "Bin".
+    const result = checkAnswer(byId("de-u1-l1-e7"), "Bin");
+    expect(result).toEqual({ correct: true, correctAnswer: "Ich bin Tom.", note: "No capital here: “bin”" });
   });
 
   it("accepts a curly apostrophe typed on a phone", () => {

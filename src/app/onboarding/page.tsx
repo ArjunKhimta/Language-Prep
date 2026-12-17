@@ -3,6 +3,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { db } from "@/lib/db";
 import { OnboardingForm } from "@/components/OnboardingForm";
+import { Wordmark } from "@/components/Wordmark";
 
 export const metadata: Metadata = { title: "Get started · Language Prep" };
 
@@ -10,8 +11,10 @@ export const metadata: Metadata = { title: "Get started · Language Prep" };
 export default function OnboardingPage() {
   return (
     <main className="mx-auto w-full max-w-lg flex-1 px-5 py-8 sm:py-12">
-      <p className="mb-6 text-center text-lg font-bold tracking-tight text-teal-700">Language Prep</p>
-      <Suspense fallback={<p className="text-center text-slate-500">Loading courses…</p>}>
+      <p className="mb-6 text-center text-2xl">
+        <Wordmark />
+      </p>
+      <Suspense fallback={<p className="text-center text-stone-500">Loading courses…</p>}>
         <CourseStep />
       </Suspense>
     </main>
