@@ -7,14 +7,18 @@ Bite-sized German lessons with a learning path, XP, a daily streak, hearts, a da
 
 ## Features
 
-Built so far (milestones M1–M2):
+Built so far (milestones M1–M3):
 
 - Sign up, log in and log out with email and password. Pages and APIs are closed to logged-out users.
 - Onboarding on first login: pick a course (German; Spanish and French are shown as "coming soon") and a daily XP goal. Your time zone is saved from the browser. Returning users skip onboarding.
 - A learning path of 2 units and 5 lessons (40 exercises), loaded from JSON files in `content/de/`. Each lesson card shows its exercise count and types.
 - Lessons unlock one at a time. The server enforces it: a locked lesson can't be started from its URL or through the API, and neither can any lesson when you have 0 hearts.
+- A full-screen lesson player with four exercise types: multiple choice, build a sentence from a word bank, fill in the blank, and listening (read aloud by the browser's German voice, with a slow option).
+- Every answer is checked on the server, with instant feedback: correct or not, the right answer when wrong, and a note when a typed answer was accepted with a small slip (ae for ä, a lower-case noun, a wrong first capital). ä ö ü ß buttons sit under typed answers.
+- A progress bar, hearts (a wrong answer costs one; at zero the lesson ends), and a results screen with XP earned and accuracy. XP is added to your total.
+- Wrong answers are saved to your review queue (practice comes in M5).
 
-Coming in later milestones: the lesson player, XP, streak, hearts, the daily goal, the review queue and the AI feature.
+Coming in later milestones: the daily streak, the daily goal, review practice and the AI feature.
 
 ## Test login
 

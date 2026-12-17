@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { HEART_REFILL_MS, MAX_HEARTS, refillHearts } from "@/lib/game/hearts";
+import { HEART_REFILL_MS, MAX_HEARTS, loseHeart, refillHearts } from "@/lib/game/hearts";
 
 const HOUR = 60 * 60 * 1000;
 const start = new Date("2026-03-01T08:00:00Z");
@@ -57,5 +57,46 @@ describe("heart refill", () => {
   it("corrects out-of-range values", () => {
     expect(refillHearts({ hearts: 7, heartsUpdatedAt: start }, start)).toMatchObject({ hearts: 5, changed: true });
     expect(refillHearts({ hearts: -1, heartsUpdatedAt: start }, start)).toMatchObject({ hearts: 0, changed: true });
+  });
+});
+
+describe("losing a heart", () => {
+  it("starts the refill timer when dropping from full", () => {
+    const now = at(10 * HOUR);
+    const result = loseHeart({ hearts: 5, heartsUpdatedAt: start }, now);
+    expect(result.hearts).toBe(4);
+    expect(result.heartsUpdatedAt).toEqual(now);
+    expect(result.nextHeartAt).toEqual(at(14 * HOUR));
+  });
+
+  it("keeps a running timer going", () => {
+    const result = loseHeart({ hearts: 3, heartsUpdatedAt: start }, at(1 * HOUR));
+    expect(result.hearts).toBe(2);
+    expect(result.heartsUpdatedAt).toEqual(start);
+    expect(result.nextHeartAt).toEqual(at(4 * HOUR));
+  });
+
+  it("applies any refill first", () => {
+    // 3 hearts, 5 hours later: refill to 4 (timer moves to +4h), then lose one.
+    const result = loseHeart({ hearts: 3, heartsUpdatedAt: start }, at(5 * HOUR));
+    expect(result.hearts).toBe(3);
+    expect(result.heartsUpdatedAt).toEqual(at(4 * HOUR));
+  });
+
+  it("restarts the timer if the refill had filled hearts back up", () => {
+    const now = at(30 * HOUR);
+    const result = loseHeart({ hearts: 1, heartsUpdatedAt: start }, now);
+    expect(result.hearts).toBe(4);
+    expect(result.heartsUpdatedAt).toEqual(now);
+  });
+
+  it("never goes below zero", () => {
+    const result = loseHeart({ hearts: 0, heartsUpdatedAt: start }, at(1 * HOUR));
+    expect(result.hearts).toBe(0);
+    expect(result.heartsUpdatedAt).toEqual(start);
+  });
+
+  it("takes the last heart", () => {
+    expect(loseHeart({ hearts: 1, heartsUpdatedAt: start }, at(1 * HOUR)).hearts).toBe(0);
   });
 });

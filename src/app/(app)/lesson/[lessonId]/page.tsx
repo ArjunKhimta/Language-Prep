@@ -4,13 +4,14 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { findLesson, getPath } from "@/lib/path";
+import { LessonStart } from "@/components/lesson/LessonStart";
 import { EXERCISE_TYPE_LABELS, LockIcon } from "@/components/path/icons";
-import { primaryButton, secondaryButton } from "@/components/styles";
+import { secondaryButton } from "@/components/styles";
 
 export const metadata: Metadata = { title: "Lesson · Language Prep" };
 
 // Checks the lesson on the server. A locked lesson shows a message instead of
-// the lesson, and the start endpoint refuses it too. The lesson player comes in M3.
+// the lesson, and the start endpoint refuses it too. Start opens the player.
 export default function LessonPage({ params }: PageProps<"/lesson/[lessonId]">) {
   return (
     <Suspense fallback={<div className="h-48 animate-pulse rounded-2xl bg-slate-200" aria-busy="true" />}>
@@ -53,9 +54,10 @@ async function LessonIntro({ params }: { params: PageProps<"/lesson/[lessonId]">
       <p className="mt-2 text-slate-600">
         {lesson.exerciseCount} exercises: {lesson.exerciseTypes.map((t) => EXERCISE_TYPE_LABELS[t].toLowerCase()).join(", ")}.
       </p>
-      <button type="button" disabled className={`${primaryButton} mt-6`}>
-        Lesson player arrives in M3
-      </button>
+      {lesson.status === "completed" && (
+        <p className="mt-2 text-sm text-slate-500">You&apos;ve completed this lesson. Play it again for more XP.</p>
+      )}
+      <LessonStart lessonId={lesson.id} />
       <Link href="/learn" className={`${secondaryButton} mt-3 w-full`}>
         Back to path
       </Link>

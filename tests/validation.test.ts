@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { loginSchema, onboardingSchema, signupSchema } from "@/lib/validation";
+import { answerSchema, loginSchema, onboardingSchema, signupSchema } from "@/lib/validation";
 
 describe("signup input", () => {
   const valid = { email: "  Anna@Example.COM ", password: "password1", name: " Anna " };
@@ -57,5 +57,21 @@ describe("onboarding error messages", () => {
     const result = onboardingSchema.safeParse({ courseId: "de", dailyXpGoal: 15, timeZone: "Europe/Berlin" });
     expect(result.success).toBe(false);
     expect(result.error?.issues[0]?.message).toBe("Daily goal must be one of 10, 20, 30, 50 XP");
+  });
+});
+
+describe("answer input", () => {
+  it("accepts text or a list of words", () => {
+    expect(answerSchema.safeParse({ exerciseId: "de-u1-l1-e1", answer: "Guten Morgen" }).success).toBe(true);
+    expect(answerSchema.safeParse({ exerciseId: "de-u1-l1-e3", answer: ["Ich", "heiße", "Anna"] }).success).toBe(true);
+  });
+
+  it("rejects empty, too long or wrongly shaped answers", () => {
+    expect(answerSchema.safeParse({ exerciseId: "x", answer: "   " }).success).toBe(false);
+    expect(answerSchema.safeParse({ exerciseId: "x", answer: "a".repeat(201) }).success).toBe(false);
+    expect(answerSchema.safeParse({ exerciseId: "x", answer: [] }).success).toBe(false);
+    expect(answerSchema.safeParse({ exerciseId: "x", answer: Array(21).fill("ja") }).success).toBe(false);
+    expect(answerSchema.safeParse({ exerciseId: "x", answer: 5 }).success).toBe(false);
+    expect(answerSchema.safeParse({ answer: "ja" }).success).toBe(false);
   });
 });

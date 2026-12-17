@@ -43,6 +43,20 @@ export const onboardingSchema = z.object({
   timeZone: z.string().min(1).max(64).refine(isValidTimeZone, { message: "Unknown time zone" }),
 });
 
+// One answer: a string for multiple choice, fill in the blank and listening,
+// or the chosen words in order for a word bank.
+export const answerSchema = z.object({
+  exerciseId: z.string().min(1).max(100),
+  answer: z.union(
+    [
+      z.string().trim().min(1, "Type or choose an answer first").max(200, "That answer is too long"),
+      z.array(z.string().min(1).max(40)).min(1, "Choose some words first").max(20, "That answer is too long"),
+    ],
+    { error: "Answer must be text or a list of words" },
+  ),
+});
+
 export type SignupInput = z.infer<typeof signupSchema>;
 export type LoginInput = z.infer<typeof loginSchema>;
 export type OnboardingInput = z.infer<typeof onboardingSchema>;
+export type AnswerInput = z.infer<typeof answerSchema>;

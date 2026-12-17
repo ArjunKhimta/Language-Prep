@@ -77,6 +77,19 @@ export async function getPath(user: { id: string; courseId: string }): Promise<L
   };
 }
 
+/** The lesson after this one in course order (unit, then lesson), or null if it's the last. */
+export async function getNextLessonId(lessonId: string): Promise<string | null> {
+  const lesson = await db.lesson.findUnique({ where: { id: lessonId }, select: { unit: { select: { courseId: true } } } });
+  if (!lesson) return null;
+  const ordered = await db.lesson.findMany({
+    where: { unit: { courseId: lesson.unit.courseId } },
+    orderBy: [{ unit: { order: "asc" } }, { order: "asc" }],
+    select: { id: true },
+  });
+  const index = ordered.findIndex((l) => l.id === lessonId);
+  return index >= 0 && index + 1 < ordered.length ? ordered[index + 1].id : null;
+}
+
 export function findLesson(path: LearningPath, lessonId: string): (PathLesson & { unitTitle: string }) | null {
   for (const unit of path.units) {
     const lesson = unit.lessons.find((l) => l.id === lessonId);

@@ -38,3 +38,21 @@ export function refillHearts(state: HeartState, now: Date): RefilledHearts {
     changed: hearts !== state.hearts,
   };
 }
+
+/**
+ * A wrong answer in a lesson: refill first, then take one heart (never below 0).
+ * Dropping from full starts the refill timer now; otherwise the running timer
+ * carries on.
+ */
+export function loseHeart(state: HeartState, now: Date): Omit<RefilledHearts, "changed"> {
+  const refilled = refillHearts(state, now);
+  if (refilled.hearts <= 0) {
+    return { hearts: 0, heartsUpdatedAt: refilled.heartsUpdatedAt, nextHeartAt: refilled.nextHeartAt };
+  }
+  const heartsUpdatedAt = refilled.hearts >= MAX_HEARTS ? now : refilled.heartsUpdatedAt;
+  return {
+    hearts: refilled.hearts - 1,
+    heartsUpdatedAt,
+    nextHeartAt: new Date(heartsUpdatedAt.getTime() + HEART_REFILL_MS),
+  };
+}

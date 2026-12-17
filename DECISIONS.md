@@ -32,7 +32,7 @@ Users and progress:
 - User: id, email (unique), passwordHash, name, courseId (empty until onboarding is done), dailyXpGoal, timeZone, totalXp, hearts, heartsUpdatedAt, currentStreak, longestStreak, lastActiveDate (user's local date), createdAt
 - LessonProgress: userId + lessonId (unique together), completedAt, bestAccuracy, timesCompleted. A lesson is unlocked when the lesson before it has a progress row.
 - LessonAttempt: id, userId, lessonId, startedAt, finishedAt, correctCount, totalCount, xpEarned, status (IN_PROGRESS, COMPLETED, FAILED). Feeds the results screen and stops the same lesson being submitted twice.
-- AttemptAnswer: attemptId + exerciseId (unique together), answer, correct, answeredAt. Records each answer in an attempt, so the same exercise can't be answered twice to inflate XP, and a lesson can only be completed once every exercise has an answer.
+- AttemptAnswer: attemptId + exerciseId (unique together), answer, correct, answeredAt. Records each answer in an attempt, so the same exercise can't be answered twice to inflate XP (sending an answer again, for example a retry on a bad connection, returns the first result without changing anything), and a lesson can only be completed once every exercise has an answer.
 - DailyActivity: userId + date (unique together, user's local date), xpEarned, lessonsCompleted. Drives the daily goal and the streak.
 - ReviewItem: userId + exerciseId (unique together), box (1–5), dueAt, timesWrong, lastWrongAnswer
 - AiExplanation: exerciseId + normalisedWrongAnswer (unique together), explanation. Caches AI answers so repeated mistakes don't use up the free quota.
@@ -75,8 +75,8 @@ Why: Correct answers never reach the browser, so XP can't be faked, and one requ
 Exception: listening exercises. The browser needs the German text to read it aloud (and to show it when the device has no German voice), so that text, which is also the answer, is sent with the exercise. XP is still checked and awarded on the server. Listed in the README's known limitations.
 
 Answer matching rules (typed answers):
-- Ignore extra spaces and final punctuation.
-- Treat curly and straight apostrophes (’ and ') as the same, since phone keyboards type the curly one.
+- Ignore extra spaces and all punctuation (. , ! ? ; : … and quotation marks), wherever it is in the answer.
+- Apostrophes and hyphens are part of words (geht's), so they are kept, but curly and straight apostrophes (’ and ') count as the same, since phone keyboards type the curly one.
 - Accept ae/oe/ue/ss for ä/ö/ü/ß, but count it as correct with a note showing the proper spelling.
 - Accept a lower-case noun with a note that German nouns are capitalised. Nouns are listed in the exercise data.
 - Accept a wrong capital on the first letter of the answer (for example "guten Tag" for "Guten Tag"), with a note showing the proper spelling. Any other difference in capitals counts as wrong.
