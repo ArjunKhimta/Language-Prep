@@ -1,0 +1,119 @@
+# Architecture decisions
+
+## 1. Language pair
+Choice: English → German
+How onboarding handles "pick a target language": The picker lists German as available, with Spanish and French shown as "coming soon" (Course.isAvailable = false). Only German can be selected.
+Why:
+- It's the example in the brief.
+- German grammar (der/die/das, capitalised nouns, umlauts) produces mistakes that are worth explaining, which suits the AI feature.
+- Browsers and phones have a built-in German voice (de-DE), so listening exercises need no API.
+
+## 2. Stack and hosting
+Frontend: Next.js (App Router) with TypeScript and Tailwind CSS
+Backend: Next.js API routes in the same project
+Database: Postgres, accessed through Prisma (schema, migrations and seed script)
+Hosting for the app: Vercel (free Hobby plan)
+Hosting for the database: Neon (free plan)
+Why:
+- One project and one deploy on one domain: no CORS and no cross-domain cookies for browsers to block.
+- No sleeping server: the reviewer's first visit doesn't wait for a cold start, and Neon wakes in a fraction of a second.
+- The data is relational (units, lessons, exercises, per-user progress, one review item per user per exercise), so Postgres can enforce it with foreign keys and unique constraints.
+- Builds on React and Vercel, which I've used before.
+
+## 3. Data model
+
+Content:
+- Course: id, languageCode, name, isAvailable (false shows as "coming soon")
+- Unit: id, courseId, order, title
+- Lesson: id, unitId, order, title, xpReward
+- Exercise: id, lessonId, order, type (MULTIPLE_CHOICE, WORD_BANK, FILL_BLANK, LISTENING), prompt, data (JSON with the type-specific options and the correct answer; the answer fields are never sent to the browser, and only what's needed to render the exercise is)
+
+Users and progress:
+- User: id, email (unique), passwordHash, name, courseId (empty until onboarding is done), dailyXpGoal, timeZone, totalXp, hearts, heartsUpdatedAt, currentStreak, longestStreak, lastActiveDate (user's local date), createdAt
+- LessonProgress: userId + lessonId (unique together), completedAt, bestAccuracy, timesCompleted. A lesson is unlocked when the lesson before it has a progress row.
+- LessonAttempt: id, userId, lessonId, startedAt, finishedAt, correctCount, totalCount, xpEarned, status (IN_PROGRESS, COMPLETED, FAILED). Feeds the results screen and stops the same lesson being submitted twice.
+- AttemptAnswer: attemptId + exerciseId (unique together), answer, correct, answeredAt. Records each answer in an attempt, so the same exercise can't be answered twice to inflate XP, and a lesson can only be completed once every exercise has an answer.
+- DailyActivity: userId + date (unique together, user's local date), xpEarned, lessonsCompleted. Drives the daily goal and the streak.
+- ReviewItem: userId + exerciseId (unique together), box (1–5), dueAt, timesWrong, lastWrongAnswer
+- AiExplanation: exerciseId + normalisedWrongAnswer (unique together), explanation. Caches AI answers so repeated mistakes don't use up the free quota.
+
+## 4. How lesson content is stored
+Choice: JSON files in content/de/, loaded into Postgres by a seed script
+Why: The content is readable and versioned in the repo, and the database holds it alongside user data for queries and unlocking.
+
+Content plan (at least 3 lessons):
+- Unit 1, Basics: Greetings and introductions; Numbers 1–10; Everyday phrases
+- Unit 2, Everyday life: Food and drinks; Family
+
+## 5. API
+
+| Method | Path | What it does | Login needed? |
+|--------|------|--------------|---------------|
+| POST | /api/auth/signup | Create an account (email, password, name) and log in | No |
+| POST | /api/auth/login | Log in and set the session cookie | No |
+| POST | /api/auth/logout | Clear the session cookie | Yes |
+| GET | /api/me | Current user: XP, hearts (after refill), streak, today's XP against the daily goal, onboarding status | Yes |
+| GET | /api/courses | Courses for the onboarding picker, with availability | Yes |
+| POST | /api/onboarding | Save course, daily XP goal and time zone | Yes |
+| GET | /api/path | Units and lessons with locked, unlocked and completed status | Yes |
+| POST | /api/lessons/:lessonId/attempts | Start a lesson. Refused if the lesson is locked or the user has 0 hearts. Returns exercises without answers | Yes |
+| POST | /api/attempts/:attemptId/answers | Check one answer. Returns correct or not, the correct answer, and hearts left. Wrong answers go into the review queue | Yes |
+| POST | /api/attempts/:attemptId/complete | Finish a lesson. Returns XP earned, accuracy, streak and daily goal progress | Yes |
+| GET | /api/review | Review items that are due, as exercises without answers | Yes |
+| POST | /api/review/:reviewItemId/answer | Check a review answer and move the item between boxes | Yes |
+| POST | /api/ai/explain | Explain why an answer was wrong (exerciseId, wrong answer). Served from the cache when possible | Yes |
+
+## 6. Auth
+How users sign up and log in: My own email and password sign-up and login, with passwords hashed using bcrypt
+How a login is kept (cookie or token, and where it's stored): A signed session token in an httpOnly, secure, SameSite=Lax cookie, valid for 7 days
+Test account: demo@langprep.app / GermanDemo123, created by the seed script with Lesson 1 completed yesterday, Lesson 2 completed today (so Lesson 3 is unlocked), a 2-day streak and two review items due now, so the reviewer sees every feature straight away. The dates are relative to the day the seed runs, in the time zone of the machine running it, which is also saved as the demo user's time zone. The seed is run by hand just before submitting, never on deploy; re-running it resets the demo account. If nobody uses the account for a full day, its streak shows 0 (listed in the README's known limitations). New sign-ups go through onboarding.
+Why: The brief makes auth my decision, so I build it myself instead of handing it to a hosted service. Being on one domain means the cookie works without cross-site problems.
+
+## 7. Where answers are checked
+Choice: On the server, one request per answer
+Why: Correct answers never reach the browser, so XP can't be faked, and one request per answer is still fast enough to feel instant.
+
+Answer matching rules (typed answers):
+- Ignore extra spaces and final punctuation.
+- Accept ae/oe/ue/ss for ä/ö/ü/ß, but count it as correct with a note showing the proper spelling.
+- Accept a lower-case noun with a note that German nouns are capitalised. Nouns are listed in the exercise data. Any other difference in capitals counts as wrong.
+- When the answer includes an article (der/die/das), it must be the right one.
+
+## 8. Game rules
+What counts as a streak day: A day on which at least one lesson is completed. Completing a lesson when lastActiveDate was yesterday adds 1; on the same day it changes nothing; after a missed day it resets to 1. The streak shows as 0 once a full day has been missed.
+How "today" is worked out in the user's time zone: Always the current date in the time zone saved on the user. The streak, daily goal and DailyActivity all use it.
+Hearts (starting number, when one is lost, how they refill, what happens at zero):
+- Start at 5, maximum 5.
+- Lose 1 for each wrong answer in a lesson.
+- Refill 1 every 4 hours, worked out on the server from heartsUpdatedAt whenever the user is loaded, so no scheduled job is needed.
+- Each correct answer in review practice also gives back 1 heart.
+- At zero, the current lesson ends as failed (no XP, not marked complete), and new lessons can't be started until a heart refills or is earned back in review. Review practice is always open.
+XP (per correct answer, per lesson, any bonus): 1 XP per correct answer, plus the lesson's xpReward (10) when it's completed, plus 5 for a perfect lesson. Replaying a completed lesson earns XP again. 1 XP per correct review answer.
+Daily goal options: 10 (casual), 20 (regular), 30 (serious), 50 (intense), chosen at onboarding.
+
+## 9. Review queue
+What gets added: Every exercise answered wrongly in a lesson goes in at box 1, due immediately. If it's already in the queue, it goes back to box 1 and timesWrong goes up by 1.
+When an item leaves the queue: Each correct review answer moves it up one box, and a correct answer in box 5 removes it. A wrong review answer sends it back to box 1.
+Spacing: Leitner boxes 1–5. After a correct answer the next due date is 1 day (box 2), 3 days (box 3), 7 days (box 4) and 14 days (box 5) later. This also covers the spaced-repetition stretch goal.
+Does review practice cost hearts or earn XP: It never costs hearts. Each correct answer earns 1 XP (which counts towards the daily goal) and gives back 1 heart.
+
+## 10. Exercise types
+Which ones: Multiple-choice translation, build a sentence from a word bank, fill in the blank, and listening
+How each type's data is shaped: One Exercise table with a type column and a JSON data field per type:
+- MULTIPLE_CHOICE: options (4 strings) and the answer
+- WORD_BANK: words (including a few distractors) and the answer as an ordered list of words
+- FILL_BLANK: a sentence with ___ for the gap, the answer, any other accepted answers, and the nouns in the answer
+- LISTENING: the German text the browser reads aloud with the de-DE voice; the learner types what they hear, and the text is the answer. Also lists the nouns in the text. If the device has no German voice, the text is shown instead and the exercise counts as normal.
+
+## 11. AI feature
+Feature: "Explain my mistake". After a wrong answer, a "Why?" button asks the AI to explain in simple English why the answer was wrong, using the exercise, the correct answer and the learner's answer. Explanations are also available from the review screen.
+Provider and model: Gemini API (a Flash model on the free tier), called only from the server. Answers are cached in AiExplanation per exercise and normalised wrong answer. An explanation can only be asked for an exercise the user has in their review queue (every wrong answer puts it there), so the endpoint can't be used to read answers for lessons the user hasn't reached.
+What the user sees if the AI call fails: "Explanation isn't available right now", with the correct answer still shown. The lesson carries on as normal.
+Why: It helps at the moment of the mistake, it's small enough to finish and test properly, German grammar gives it real content, and the cache keeps it within the free quota.
+
+## 12. Testing
+What gets automated tests: Vitest unit tests for answer matching (umlauts, capitals, articles), the streak across midnight and different time zones, the heart refill calculation, lesson unlocking and the review box moves. Every screen is also checked by hand on a phone and on desktop.
+
+## 13. Stretch goals (only after every must-have works)
+- Spaced repetition: already covered by the Leitner review queue.
+- Weekly leaderboard from DailyActivity, if time is left after M7.

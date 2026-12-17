@@ -1,0 +1,28 @@
+.env
+.env.local
+.env.production
+.claude/settings.local.json
+
+node_modules/
+dist/
+build/
+.next/
+.vercel/
+
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+.DS_Store
+
+# next.js (from create-next-app)
+/out/
+*.tsbuildinfo
+next-env.d.ts
+*.pem
+npm-debug.log*
+/coverage
+
+# prisma generated client
+/src/generated/

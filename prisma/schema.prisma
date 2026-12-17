@@ -1,0 +1,188 @@
+// Data model from DECISIONS.md §3.
+// Content ids are stable strings taken from the JSON files in content/de/,
+// so re-seeding keeps progress and review rows pointing at the same rows.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum ExerciseType {
+  MULTIPLE_CHOICE
+  WORD_BANK
+  FILL_BLANK
+  LISTENING
+}
+
+enum AttemptStatus {
+  IN_PROGRESS
+  COMPLETED
+  FAILED
+}
+
+// ---------- Content ----------
+
+model Course {
+  id           String  @id
+  languageCode String  @unique
+  name         String
+  isAvailable  Boolean @default(false)
+
+  units Unit[]
+  users User[]
+}
+
+model Unit {
+  id       String @id
+  courseId String
+  order    Int
+  title    String
+
+  course  Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  lessons Lesson[]
+
+  @@unique([courseId, order])
+}
+
+model Lesson {
+  id       String @id
+  unitId   String
+  order    Int
+  title    String
+  xpReward Int    @default(10)
+
+  unit      Unit             @relation(fields: [unitId], references: [id], onDelete: Cascade)
+  exercises Exercise[]
+  progress  LessonProgress[]
+  attempts  LessonAttempt[]
+
+  @@unique([unitId, order])
+}
+
+model Exercise {
+  id       String       @id
+  lessonId String
+  order    Int
+  type     ExerciseType
+  prompt   String
+  // Type-specific options plus the correct answer. Answer fields are removed
+  // before anything is sent to the browser (src/lib/exercises.ts).
+  data     Json
+
+  lesson         Lesson          @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  reviewItems    ReviewItem[]
+  attemptAnswers AttemptAnswer[]
+  aiExplanations AiExplanation[]
+
+  @@unique([lessonId, order])
+}
+
+// ---------- Users and progress ----------
+
+model User {
+  id              String    @id @default(cuid())
+  email           String    @unique
+  passwordHash    String
+  name            String
+  courseId        String? // null until onboarding is done
+  dailyXpGoal     Int?
+  timeZone        String? // IANA name, e.g. "Europe/Berlin"
+  totalXp         Int       @default(0)
+  hearts          Int       @default(5)
+  heartsUpdatedAt DateTime  @default(now())
+  currentStreak   Int       @default(0)
+  longestStreak   Int       @default(0)
+  lastActiveDate  DateTime? @db.Date // the user's local date
+  createdAt       DateTime  @default(now())
+
+  course         Course?          @relation(fields: [courseId], references: [id])
+  lessonProgress LessonProgress[]
+  attempts       LessonAttempt[]
+  dailyActivity  DailyActivity[]
+  reviewItems    ReviewItem[]
+}
+
+model LessonProgress {
+  userId         String
+  lessonId       String
+  completedAt    DateTime
+  bestAccuracy   Float
+  timesCompleted Int      @default(1)
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lesson Lesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@id([userId, lessonId])
+}
+
+model LessonAttempt {
+  id           String        @id @default(cuid())
+  userId       String
+  lessonId     String
+  startedAt    DateTime      @default(now())
+  finishedAt   DateTime?
+  correctCount Int           @default(0)
+  totalCount   Int           @default(0)
+  xpEarned     Int           @default(0)
+  status       AttemptStatus @default(IN_PROGRESS)
+
+  user    User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lesson  Lesson          @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  answers AttemptAnswer[]
+
+  @@index([userId, lessonId])
+}
+
+model AttemptAnswer {
+  attemptId  String
+  exerciseId String
+  answer     Json // string or ordered list of words
+  correct    Boolean
+  answeredAt DateTime @default(now())
+
+  attempt  LessonAttempt @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  exercise Exercise      @relation(fields: [exerciseId], references: [id], onDelete: Cascade)
+
+  @@id([attemptId, exerciseId])
+}
+
+model DailyActivity {
+  userId           String
+  date             DateTime @db.Date // the user's local date
+  xpEarned         Int      @default(0)
+  lessonsCompleted Int      @default(0)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, date])
+}
+
+model ReviewItem {
+  id              String   @id @default(cuid())
+  userId          String
+  exerciseId      String
+  box             Int      @default(1) // Leitner box 1–5
+  dueAt           DateTime @default(now())
+  timesWrong      Int      @default(1)
+  lastWrongAnswer String
+
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  exercise Exercise @relation(fields: [exerciseId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, exerciseId])
+  @@index([userId, dueAt])
+}
+
+model AiExplanation {
+  exerciseId            String
+  normalisedWrongAnswer String
+  explanation           String
+
+  exercise Exercise @relation(fields: [exerciseId], references: [id], onDelete: Cascade)
+
+  @@id([exerciseId, normalisedWrongAnswer])
+}
