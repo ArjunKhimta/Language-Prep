@@ -6,6 +6,7 @@ import { OUT_OF_HEARTS_WORD } from "@/lib/feedback-words";
 import { MAX_HEARTS } from "@/lib/game/hearts";
 import { PaperShapes } from "../decor/PaperShapes";
 import { primaryButton, secondaryButton } from "../styles";
+import { useFocusOnMount } from "../useFocusOnMount";
 import { HeartIcon } from "./TopBar";
 
 type Props = { nextHeartAt: string | null; onReview: () => void; onBack: () => void };
@@ -15,11 +16,12 @@ type Props = { nextHeartAt: string | null; onReview: () => void; onBack: () => v
 // practice, which earns hearts back. There is always something to review here:
 // the wrong answer that cost the last heart has just gone in, due now.
 export function FailedScreen({ nextHeartAt, onReview, onBack }: Props) {
+  const reviewRef = useFocusOnMount<HTMLButtonElement>();
   const now = useNow(30_000);
   const wait = nextHeartAt ? formatWait(nextHeartAt, now) : null;
 
   return (
-    <div className="relative isolate flex flex-1 flex-col overflow-hidden">
+    <div className="relative isolate flex flex-1 flex-col overflow-clip">
       <PaperShapes placement="empty" />
       <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-4 sm:px-6 pt-16 pb-10 text-center">
         <div className="flex justify-center gap-2" role="img" aria-label={`0 of ${MAX_HEARTS} hearts left`}>
@@ -45,7 +47,7 @@ export function FailedScreen({ nextHeartAt, onReview, onBack }: Props) {
             </p>
           )}
         </div>
-        <button type="button" onClick={onReview} className={`${primaryButton} mt-8`} autoFocus>
+        <button type="button" onClick={onReview} ref={reviewRef} className={`${primaryButton} mt-8`}>
           Review to earn hearts
         </button>
         <p className="mt-2 text-base text-stone-600">Each right answer in review gives back a heart.</p>

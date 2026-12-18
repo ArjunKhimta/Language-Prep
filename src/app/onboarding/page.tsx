@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: "Get started · Language Prep" };
 // The proxy only lets logged-in users who haven't onboarded reach this page.
 export default function OnboardingPage() {
   return (
-    <div className="relative isolate flex flex-1 flex-col overflow-hidden">
+    <div className="relative isolate flex flex-1 flex-col overflow-clip">
       <PaperShapes placement="onboarding" />
       <main className="mx-auto w-full max-w-lg flex-1 px-4 pt-16 pb-10 sm:px-6 sm:py-16">
         <p className="mb-10 text-center text-4xl sm:text-5xl">

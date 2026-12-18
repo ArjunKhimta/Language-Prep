@@ -7,6 +7,7 @@ import { Highlight } from "../Highlight";
 import { PaperShapes } from "../decor/PaperShapes";
 import { card, primaryButton, secondaryButton } from "../styles";
 import { useCountUp } from "../useCountUp";
+import { useFocusOnMount } from "../useFocusOnMount";
 
 export type ReviewStats = { answered: number; correct: number; xp: number; heartsGained: number; cleared: number };
 
@@ -21,11 +22,12 @@ type Props = {
 export function ReviewSummary({ stats, moreDue, onAgain, onDone }: Props) {
   const allRight = stats.answered > 0 && stats.correct === stats.answered;
   const headline = allRight ? PERFECT_LESSON_WORD : LESSON_DONE_WORD;
+  const mainRef = useFocusOnMount<HTMLButtonElement>();
   const shownXp = useCountUp(stats.xp, 900, 300);
   const shownHearts = useCountUp(stats.heartsGained, 700, 600);
 
   return (
-    <div className="relative isolate flex flex-1 flex-col overflow-hidden">
+    <div className="relative isolate flex flex-1 flex-col overflow-clip">
       <PaperShapes placement="celebrate" />
       <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-4 sm:px-6 pt-16 pb-10 text-center">
         <p className="font-display text-sm font-extrabold uppercase tracking-wider text-wine-600">Review done</p>
@@ -65,7 +67,7 @@ export function ReviewSummary({ stats, moreDue, onAgain, onDone }: Props) {
 
         {moreDue > 0 ? (
           <>
-            <button type="button" onClick={onAgain} className={`${primaryButton} mt-8`} autoFocus>
+            <button type="button" onClick={onAgain} ref={mainRef} className={`${primaryButton} mt-8`}>
               Practise again ({moreDue} left)
             </button>
             <button type="button" onClick={onDone} className={`${secondaryButton} mt-4 w-full`}>
@@ -73,7 +75,7 @@ export function ReviewSummary({ stats, moreDue, onAgain, onDone }: Props) {
             </button>
           </>
         ) : (
-          <button type="button" onClick={onDone} className={`${primaryButton} mt-8`} autoFocus>
+          <button type="button" onClick={onDone} ref={mainRef} className={`${primaryButton} mt-8`}>
             Back to path
           </button>
         )}

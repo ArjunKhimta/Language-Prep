@@ -2,8 +2,11 @@
 // review, out of hearts), cut off at the edges like paper cutouts. Pure
 // decoration: hidden from screen readers, can't be tapped, never move.
 //
-// Use inside a parent with `relative isolate overflow-hidden`: the shapes sit
-// at -z-10, behind everything in that parent, and can't widen the page.
+// Use inside a parent with `relative isolate overflow-clip`: the shapes sit
+// at -z-10, behind everything in that parent, and can't widen the page. Clip,
+// not hidden: an overflow-hidden parent is a scroll box of its own, so a tall
+// screen gets cut off at the phone's height and focusing a button scrolls it
+// with no way to scroll back. A clipped parent grows, and the page scrolls.
 // On a phone only two shapes show, half off-screen in the top corners (about
 // 88 px of each is visible), clear of the content. The rest appear from lg (1024 px), where
 // the content column leaves wide empty sides. "panel" is for inside a card

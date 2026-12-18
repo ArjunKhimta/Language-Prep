@@ -8,6 +8,7 @@ import { Highlight } from "../Highlight";
 import { PaperShapes } from "../decor/PaperShapes";
 import { card, primaryButton } from "../styles";
 import { useCountUp } from "../useCountUp";
+import { useFocusOnMount } from "../useFocusOnMount";
 
 // Timings for the staggered reveal (ms). With reduced motion the numbers show
 // at once and nothing moves (useCountUp and globals.css).
@@ -23,6 +24,7 @@ export function ResultsScreen({ results, onContinue }: { results: CompleteRespon
   const perfect = results.xp.perfectBonus > 0;
   const headline = perfect ? PERFECT_LESSON_WORD : LESSON_DONE_WORD;
 
+  const continueRef = useFocusOnMount<HTMLButtonElement>();
   const shownXp = useCountUp(results.xpEarned, 1000, XP_DELAY);
   const shownPercent = useCountUp(percent, 900, ACCURACY_DELAY);
 
@@ -33,7 +35,7 @@ export function ResultsScreen({ results, onContinue }: { results: CompleteRespon
   ];
 
   return (
-    <div className="relative isolate flex flex-1 flex-col overflow-hidden">
+    <div className="relative isolate flex flex-1 flex-col overflow-clip">
       <PaperShapes placement="celebrate" />
       <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-4 sm:px-6 pt-16 pb-10 text-center">
         <p className="font-display text-sm font-extrabold uppercase tracking-wider text-wine-600">Lesson complete</p>
@@ -118,7 +120,7 @@ export function ResultsScreen({ results, onContinue }: { results: CompleteRespon
           {!goal.met && <p className="mt-4 text-base text-stone-600">{goal.goal - goal.todayXp} XP to go today.</p>}
         </div>
 
-        <button type="button" onClick={onContinue} className={`${primaryButton} mt-8`} autoFocus>
+        <button type="button" onClick={onContinue} ref={continueRef} className={`${primaryButton} mt-8`}>
           Continue
         </button>
       </div>
