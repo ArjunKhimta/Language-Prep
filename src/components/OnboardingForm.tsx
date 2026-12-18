@@ -65,7 +65,7 @@ export function OnboardingForm({ courses }: { courses: Course[] }) {
                     onClick={() => setCourseId(course.id)}
                     className={`${tile} flex min-h-16 w-full items-center gap-4 px-4 text-left ${
                       selected
-                        ? "border-wine-500 bg-wine-50 [--btn-edge:var(--color-wine-500)]"
+                        ? "border-gold-500 bg-gold-50 [--btn-edge:var(--color-gold-600)]"
                         : "border-stone-200 [--btn-edge:var(--color-stone-200)] hover:border-stone-300"
                     } disabled:cursor-not-allowed disabled:bg-stone-100 disabled:opacity-60`}
                   >
@@ -105,7 +105,7 @@ export function OnboardingForm({ courses }: { courses: Course[] }) {
                     onClick={() => setGoal(value)}
                     className={`${tile} flex min-h-20 w-full flex-col items-start justify-center px-4 text-left ${
                       selected
-                        ? "border-wine-500 bg-wine-50 [--btn-edge:var(--color-wine-500)]"
+                        ? "border-gold-500 bg-gold-50 [--btn-edge:var(--color-gold-600)]"
                         : "border-stone-200 [--btn-edge:var(--color-stone-200)] hover:border-stone-300"
                     }`}
                   >

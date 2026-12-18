@@ -1,11 +1,11 @@
 import Link from "next/link";
 import type { PathLesson } from "@/lib/path";
-import { CheckIcon, EXERCISE_TYPE_LABELS, ExerciseTypeIcon, LockIcon, PlayIcon } from "./icons";
+import { CheckIcon, EXERCISE_TYPE_LABELS, EXERCISE_TYPE_TINTS, ExerciseTypeIcon, LockIcon, PlayIcon } from "./icons";
 
 const STATUS_TEXT = { completed: "Completed", unlocked: "Ready to start", locked: "Locked" } as const;
 
 // A chunky tile on the path (.btn-3d presses down when tapped). The next lesson
-// is gold, completed ones are wine, locked ones are flat grey.
+// has a gold ring, completed ones a solid gold check, locked ones are flat grey.
 export function LessonCard({ lesson, isNext }: { lesson: PathLesson; isNext: boolean }) {
   const locked = lesson.status === "locked";
 
@@ -14,9 +14,9 @@ export function LessonCard({ lesson, isNext }: { lesson: PathLesson; isNext: boo
       <span
         className={`flex size-12 shrink-0 items-center justify-center rounded-full ${
           lesson.status === "completed"
-            ? "bg-wine-600 text-white"
+            ? "bg-gold-500 text-wine-900"
             : lesson.status === "unlocked"
-              ? "bg-gold-500 text-wine-900"
+              ? "bg-white text-gold-700 ring-3 ring-gold-500"
               : "bg-stone-200 text-stone-500"
         }`}
       >
@@ -35,7 +35,7 @@ export function LessonCard({ lesson, isNext }: { lesson: PathLesson; isNext: boo
           <span>{lesson.exerciseCount} exercises</span>
           <span className="flex items-center gap-1.5" aria-label={lesson.exerciseTypes.map((t) => EXERCISE_TYPE_LABELS[t]).join(", ")}>
             {lesson.exerciseTypes.map((type) => (
-              <span key={type} title={EXERCISE_TYPE_LABELS[type]}>
+              <span key={type} title={EXERCISE_TYPE_LABELS[type]} className={`rounded-md p-1 ${EXERCISE_TYPE_TINTS[type]}`}>
                 <ExerciseTypeIcon type={type} className="size-4" />
               </span>
             ))}

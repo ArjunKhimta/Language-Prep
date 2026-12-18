@@ -48,9 +48,9 @@ export function ResultsScreen({ results, onContinue }: { results: CompleteRespon
             <span className="sr-only">{results.xpEarned} XP</span>
           </p>
         </div>
-        <div className="anim-rise-in rounded-2xl border-2 border-wine-200 bg-wine-50 p-4" style={{ animationDelay: "250ms" }}>
-          <p className="font-display text-sm font-extrabold text-wine-800">Accuracy</p>
-          <p className="mt-1 font-display text-4xl font-black text-wine-700 tabular-nums">
+        <div className="anim-rise-in rounded-2xl border-2 border-stone-200 bg-white p-4" style={{ animationDelay: "250ms" }}>
+          <p className="font-display text-sm font-extrabold text-stone-600">Accuracy</p>
+          <p className="mt-1 font-display text-4xl font-black text-stone-800 tabular-nums">
             <span aria-hidden="true">{shownPercent}%</span>
             <span className="sr-only">{percent}%</span>
           </p>

@@ -30,7 +30,7 @@ export function MultipleChoice({ options, value, onChange, disabled, labelledBy,
             : revealed
               ? "border-stone-200 text-stone-400 [--btn-edge:var(--color-stone-200)]"
               : selected
-                ? "border-wine-500 bg-wine-50 text-wine-900 [--btn-edge:var(--color-wine-500)]"
+                ? "border-gold-500 bg-gold-50 text-stone-900 [--btn-edge:var(--color-gold-600)]"
                 : "border-stone-200 hover:border-stone-300 [--btn-edge:var(--color-stone-200)]";
 
         return (

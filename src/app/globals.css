@@ -34,6 +34,10 @@
   --color-wine-900: #4a0d14;
 
   --color-cream: #fff8ec;
+
+  /* Unit 2 header strip. */
+  --color-unit-blue: #2a5caa;
+  --color-unit-blue-dark: #1d4079;
 }
 
 @theme inline {

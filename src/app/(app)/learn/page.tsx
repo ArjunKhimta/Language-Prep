@@ -6,7 +6,9 @@ import { getPath } from "@/lib/path";
 import { DailyGoalCard } from "@/components/hud/DailyGoalCard";
 import { StatsBar } from "@/components/hud/StatsBar";
 import { LessonCard } from "@/components/path/LessonCard";
-import { eyebrow } from "@/components/styles";
+
+// Header strip colour per unit, by position (white text: wine 7.8:1, blue 6.5:1).
+const UNIT_COLOURS = ["bg-wine-600 border-wine-800", "bg-unit-blue border-unit-blue-dark"];
 
 export const metadata: Metadata = { title: "Learn · Language Prep" };
 
@@ -44,8 +46,11 @@ async function LearningPath() {
 
       {path.units.map((unit) => (
         <section key={unit.id} aria-labelledby={`unit-${unit.id}`}>
-          <h2 id={`unit-${unit.id}`} className="mb-3">
-            <span className={`block ${eyebrow}`}>Unit {unit.order}</span>
+          <h2
+            id={`unit-${unit.id}`}
+            className={`mb-3 rounded-2xl border-b-4 px-4 py-3 text-white ${UNIT_COLOURS[(unit.order - 1) % UNIT_COLOURS.length]}`}
+          >
+            <span className="block font-display text-xs font-extrabold uppercase tracking-wider text-white/85">Unit {unit.order}</span>
             <span className="block font-display text-xl font-black">{unit.title}</span>
           </h2>
           <ol className="space-y-3">

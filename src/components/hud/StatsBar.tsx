@@ -21,7 +21,7 @@ export function StatsBar({ summary, now = new Date() }: { summary: ProgressSumma
         }
         icon={<FlameIcon className={`size-6 ${streak.activeToday ? "text-gold-500" : "text-stone-300"}`} />}
         value={streak.current}
-        sub={streak.activeToday ? "day streak" : streak.current > 0 ? "keep it today" : "start today"}
+        sub={streak.activeToday ? "streak" : streak.current > 0 ? "do 1 today" : "start today"}
       />
       <Pill label={`${totalXp} XP in total`} icon={<BoltIcon className="size-6 text-gold-500" />} value={totalXp} sub="total XP" />
       <Pill
@@ -32,7 +32,7 @@ export function StatsBar({ summary, now = new Date() }: { summary: ProgressSumma
         }
         icon={<HeartIcon className={`size-6 ${hearts.current > 0 ? "text-wine-600" : "text-stone-300"}`} />}
         value={hearts.current}
-        sub={heartsFull ? "hearts" : hearts.nextHeartAt ? `+1 ${formatWait(hearts.nextHeartAt, now)}` : "hearts"}
+        sub={heartsFull ? "hearts" : hearts.nextHeartAt ? formatWait(hearts.nextHeartAt, now).replace(/^in /, "") : "hearts"}
       />
     </div>
   );
@@ -40,14 +40,14 @@ export function StatsBar({ summary, now = new Date() }: { summary: ProgressSumma
 
 function Pill({ label, icon, value, sub }: { label: string; icon: React.ReactNode; value: number; sub: string }) {
   return (
-    <div className="flex min-h-16 items-center gap-2 rounded-2xl border-2 border-stone-200 bg-white px-3 py-2">
+    <div className="flex min-h-16 items-center gap-1.5 rounded-2xl border-2 border-stone-200 bg-white px-2 py-2 sm:gap-2 sm:px-3 [&>svg]:size-5 sm:[&>svg]:size-6">
       {icon}
       <p className="min-w-0">
         <span className="sr-only">{label}</span>
         <span aria-hidden="true" className="block font-display text-xl font-black leading-tight">
           {value}
         </span>
-        <span aria-hidden="true" className="block truncate text-xs text-stone-500">
+        <span aria-hidden="true" className="block text-xs leading-tight text-stone-500">
           {sub}
         </span>
       </p>
