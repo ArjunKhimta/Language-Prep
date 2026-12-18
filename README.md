@@ -56,7 +56,7 @@ Bite-sized German lessons with a learning path, a Learn step before each lesson,
 
   Every button and link is at least 48 px tall (checked by `tests/tap-targets.test.ts`), spacing follows an 8-point scale (`tests/spacing.test.ts`), long German words wrap with hyphens instead of overflowing, and on Android the on-screen keyboard shrinks the page so the Check button stays in view.
 - A **weekly leaderboard**: this week's top 10 learners by XP (lessons and review), Monday to Sunday in your time zone, with your own rank underneath if you're further down. It shows first names only (the sign-up form says so), and the path has a card with your place. Six sample learners, labelled "Sample", keep the demo company.
-- An **admin panel for lessons** at `/admin` (admins and the read-only demo admin only): every unit and lesson with completions and how each exercise is doing, the most missed exercises, each lesson's Learn step and exercises with their answers, "Preview as learner", and Export JSON. Admins and the path's Admin card are described under [Admin](#admin).
+- An **admin panel for lessons** at `/admin` (admins and the read-only demo admin only): every unit and lesson with completions and how each exercise is doing, the most missed exercises, each lesson's Learn step and exercises with their answers, "Preview as learner", and Export JSON. Admins can also edit a lesson's title and XP reward, edit any exercise's prompt and answers (not its type), and add exercises at the end. Saves go live at once and run the same content checks as the seed, with each problem shown next to its field. The Learn step isn't editable in the panel: it's edited only in the lesson's JSON file. Admins and the path's Admin card are described under [Admin](#admin).
 - Friendly 404 and error pages ("Something went wrong", with Try again), an app icon, and a web manifest so "Add to Home Screen" shows the right name and colours.
 - Basic security headers on every response (`nosniff`, no framing, a strict referrer policy, camera and location turned off, and the microphone allowed only for the site's own pages, for speaking exercises).
 
@@ -110,12 +110,12 @@ Other commands: `npm test` (all tests), `npm run lint`, `npm run build`.
 Admins are given their role by hand, like the seed. Sign up in the app first, then:
 
 ```bash
-npm run admin:grant -- you@example.com           # ADMIN: can see (and edit) lessons
+npm run admin:grant -- you@example.com           # ADMIN: can see and edit lessons
 npm run admin:grant -- you@example.com viewer    # ADMIN_VIEWER: can only look
 npm run admin:grant -- you@example.com learner   # back to a normal learner
 ```
 
-The role is checked in the database on every admin page and request. Export JSON downloads a lesson as `<lesson id>.json` in the same format as `content/de/lessons/`: save it over that lesson's file (for example `de-u1-l1.json` over `u1-l1-greetings.json`) and commit it. The JSON files are the source of truth, and `npm run db:seed` loads them again.
+The role is checked in the database on every admin page and request. Edits in the panel are saved to the database and learners see them straight away, but the JSON files in `content/de/` stay the source of truth: re-running `npm run db:seed` replaces the lessons with the files. So after editing, Export JSON downloads a lesson as `<lesson id>.json` in the same format as `content/de/lessons/`: save it over that lesson's file (for example `de-u1-l1.json` over `u1-l1-greetings.json`) and commit it. The JSON files are the source of truth, and `npm run db:seed` loads them again.
 
 ### Tests
 
@@ -125,7 +125,7 @@ The role is checked in the database on every admin page and request. Export JSON
 - **Content:** every lesson file, including the rule that Learn cards only use the lesson's own words, with the right articles.
 - **Explain my mistake:** the cache, the daily limit, failures and refusals, with Gemini mocked (tests never call the real API).
 - **Components:** the Learn step, the Hint button, the feedback sheet's focus, the speaking exercise (with a fake speech recognition), the admin views and preview, and the tall screens' focus, rendered in jsdom.
-- **Admin:** roles, exercise stats and the most missed list, and Export JSON giving back every real lesson exactly.
+- **Admin:** roles, exercise stats and the most missed list, Export JSON giving back every real lesson exactly, the content checks on edits (including ones that would break the Learn step or another exercise), the form's data round trip, and the edit forms rendered in jsdom.
 - **Guards over the whole codebase:**
   - text colours keep 4.5:1 contrast (`palette`);
   - spacing stays on the 8-point scale (`spacing`);
@@ -190,6 +190,8 @@ Every Claude Code session used to build this project is in `ai-chat-history/`, u
 - The leaderboard shows your first name to other learners in the course. There's no setting to hide it.
 - The sample learners' XP is fixed when the seed runs. When a new week starts they drop off the board, so the demo can be alone on it until the seed runs again.
 - The leaderboard counts each learner's XP by their own calendar days, so for learners in very different time zones the week's edge can be a few hours apart.
+- The admin panel can't edit the Learn step (it's JSON-only), delete or reorder exercises, change an exercise's type or add lessons. Panel edits are lost when the seed runs again unless they were exported and committed first.
+- Changing an exercise doesn't touch learners' past answers or review items for it, so its stats mix answers to the old and new version.
 - The admin panel's Export JSON writes standard two-space JSON, so a committed export changes the formatting of the hand-written files (the content is the same). Its file name is the lesson id, not the repo's file name.
 - Admin pages for someone who isn't an admin show the 404 page, but with status 200 (the same Cache Components limit as `/lesson/nope`); the admin API answers 403.
 - There's no Content-Security-Policy header. Next.js adds inline scripts, so a strict policy would need nonces on every page; the other basic security headers are set.

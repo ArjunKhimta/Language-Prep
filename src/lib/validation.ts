@@ -77,6 +77,28 @@ export const explainSchema = answerFields;
 /** A review answer: the item is in the URL, so only the answer is sent. */
 export const reviewAnswerSchema = z.object({ answer: givenAnswer });
 
+// ---------- Admin edits (DECISIONS.md §13). The content rules check the rest. ----------
+
+const exerciseFields = {
+  prompt: z.string().max(200, "Keep the prompt under 200 characters"),
+  data: z.record(z.string(), z.unknown(), { error: "data must be an object" }),
+};
+
+/** PATCH /api/admin/lessons/:lessonId */
+export const adminLessonSchema = z.object({
+  title: z.string().max(80, "Keep the title under 80 characters"),
+  xpReward: z.number({ error: "XP reward must be a whole number" }).int("XP reward must be a whole number").min(1, "XP reward is at least 1").max(100, "XP reward is at most 100"),
+});
+
+/** PUT /api/admin/exercises/:exerciseId: the type stays as it is. */
+export const adminExerciseSchema = z.object(exerciseFields).strict();
+
+/** POST /api/admin/lessons/:lessonId/exercises */
+export const adminNewExerciseSchema = z.object({
+  type: z.enum(["MULTIPLE_CHOICE", "WORD_BANK", "FILL_BLANK", "LISTENING", "SPEAKING"], { error: "Pick an exercise type" }),
+  ...exerciseFields,
+});
+
 export type SignupInput = z.infer<typeof signupSchema>;
 export type LoginInput = z.infer<typeof loginSchema>;
 export type OnboardingInput = z.infer<typeof onboardingSchema>;

@@ -8,9 +8,9 @@ export type ApiResult<T> =
   | { ok: false; status: number; error: ApiErrorBody }
   | { ok: false; status: 0; error: ApiErrorBody; offline: true };
 
-export function postJson<T>(url: string, body?: unknown): Promise<ApiResult<T>> {
+export function postJson<T>(url: string, body?: unknown, method: "POST" | "PUT" | "PATCH" = "POST"): Promise<ApiResult<T>> {
   return request<T>(url, {
-    method: "POST",
+    method,
     headers: body === undefined ? undefined : { "Content-Type": "application/json" },
     body: body === undefined ? undefined : JSON.stringify(body),
   });

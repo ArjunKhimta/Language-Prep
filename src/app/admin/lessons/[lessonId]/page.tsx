@@ -1,12 +1,15 @@
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { getAdminUser } from "@/lib/admin/access";
+import { canEditContent } from "@/lib/admin/roles";
 import { getAdminLesson } from "@/lib/admin/content";
 import { EMPTY_STATS } from "@/lib/admin/stats";
 import { learnSchema, type ExerciseTypeName } from "@/lib/content/schema";
 import { toClientExercise } from "@/lib/exercises";
 import { BackLink, statsText, ViewerNote } from "@/components/admin/AdminParts";
 import { ExerciseDetails } from "@/components/admin/ExerciseDetails";
+import { ExerciseEditor } from "@/components/admin/ExerciseEditor";
+import { LessonSettingsForm } from "@/components/admin/LessonSettingsForm";
 import { ExercisePreview } from "@/components/admin/ExercisePreview";
 import { TypeLabel } from "@/components/exercise-types";
 import { card, eyebrow, secondaryButton } from "@/components/styles";
@@ -29,6 +32,7 @@ async function LessonView({ params }: { params: PageProps<"/admin/lessons/[lesso
   if (!found) notFound();
   const { lesson, stats } = found;
   const learn = learnSchema.safeParse(lesson.learn);
+  const canEdit = canEditContent(user.role);
 
   return (
     <div className="space-y-8">
@@ -46,6 +50,16 @@ async function LessonView({ params }: { params: PageProps<"/admin/lessons/[lesso
         </div>
         {user.role === "ADMIN_VIEWER" && <ViewerNote />}
       </div>
+
+      {canEdit && (
+        <section className={`${card} p-6`} aria-labelledby="settings-title">
+          <h2 id="settings-title" className="text-xl text-stone-900">
+            Title and XP
+          </h2>
+          <p className="mt-2 text-stone-600">Saved edits go live for learners at once. Export JSON afterwards to keep them.</p>
+          <LessonSettingsForm lessonId={lesson.id} title={lesson.title} xpReward={lesson.xpReward} />
+        </section>
+      )}
 
       <section className={`${card} p-6`} aria-labelledby="export-title">
         <h2 id="export-title" className="text-xl text-stone-900">
@@ -97,6 +111,9 @@ async function LessonView({ params }: { params: PageProps<"/admin/lessons/[lesso
         ) : (
           <p className="mt-2 text-stone-600">This lesson has no Learn step, so it starts on the exercises.</p>
         )}
+        <p className="mt-4 text-base text-stone-600">
+          The Learn step is edited only in the lesson&apos;s JSON file in <code>content/de/lessons/</code>, then loaded with the seed.
+        </p>
       </section>
 
       <section aria-labelledby="exercises-title" className="space-y-4">
@@ -119,10 +136,18 @@ async function LessonView({ params }: { params: PageProps<"/admin/lessons/[lesso
                 </div>
                 <p className="mt-4 text-base text-stone-600">{statsText(stats.get(exercise.id) ?? EMPTY_STATS)}</p>
                 <ExercisePreview exercise={toClientExercise(stored)} />
+                {canEdit && <ExerciseEditor mode="edit" exerciseId={exercise.id} type={type} prompt={exercise.prompt} data={exercise.data} />}
               </li>
             );
           })}
         </ol>
+        {canEdit && (
+          <div className={`${card} p-6`}>
+            <h3 className="text-xl text-stone-900">New exercise</h3>
+            <p className="mt-2 text-stone-600">Goes at the end of the lesson. Saving runs the same content checks as the seed, and any problem shows next to its field.</p>
+            <ExerciseEditor mode="add" lessonId={lesson.id} />
+          </div>
+        )}
       </section>
     </div>
   );

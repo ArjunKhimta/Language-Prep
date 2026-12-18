@@ -72,7 +72,10 @@ export type ApiErrorBody = {
     | "NO_HINT"
     | "ALREADY_ANSWERED"
     | "TOO_MANY_ATTEMPTS"
-    | "NOT_SKIPPABLE";
+    | "NOT_SKIPPABLE"
+    | "INVALID_CONTENT";
+  /** With INVALID_CONTENT: which form field each problem belongs to ("form" for the whole form). */
+  fieldErrors?: { field: string; message: string }[];
   nextHeartAt?: string | null;
   status?: AttemptStatus;
 };

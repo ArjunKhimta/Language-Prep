@@ -60,7 +60,7 @@ async function LearningPath() {
           >
             <span className="font-display text-lg font-extrabold">Admin: lessons</span>
             <span className="text-base text-stone-600">
-              {user.role === "ADMIN" ? "See, preview and export every lesson." : "Read-only: see, preview and export every lesson."}
+              {user.role === "ADMIN" ? "See, edit, preview and export every lesson." : "Read-only: see, preview and export every lesson."}
             </span>
           </Link>
         )}
