@@ -52,7 +52,18 @@ export function AuthForm({ mode }: { mode: Mode }) {
       {isSignup && (
         <label className="block space-y-2">
           <span className="text-sm font-semibold text-stone-700">Name</span>
-          <input name="name" type="text" autoComplete="name" required maxLength={50} className={textInput} />
+          <input
+            name="name"
+            type="text"
+            autoComplete="name"
+            required
+            maxLength={50}
+            aria-describedby="name-note"
+            className={textInput}
+          />
+          <span id="name-note" className="block text-base text-stone-600">
+            Your first name appears on the weekly leaderboard.
+          </span>
         </label>
       )}
       <label className="block space-y-2">

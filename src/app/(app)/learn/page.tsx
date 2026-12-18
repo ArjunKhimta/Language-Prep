@@ -2,9 +2,11 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { getProgressSummary } from "@/lib/me";
+import { getLeaderboard } from "@/lib/leaderboard";
 import { getPath } from "@/lib/path";
 import { getReviewSummary } from "@/lib/review";
 import { DailyGoalCard } from "@/components/hud/DailyGoalCard";
+import { LeaderboardCard } from "@/components/hud/LeaderboardCard";
 import { ReviewCard } from "@/components/hud/ReviewCard";
 import { StatsBar } from "@/components/hud/StatsBar";
 import { LessonCard } from "@/components/path/LessonCard";
@@ -27,10 +29,11 @@ async function LearningPath() {
   if (!user?.courseId) {
     return <p className="text-stone-600">Your session has ended. Please log out and log in again.</p>;
   }
-  const [path, summary, review] = await Promise.all([
+  const [path, summary, review, leaderboard] = await Promise.all([
     getPath({ id: user.id, courseId: user.courseId }),
     getProgressSummary(user),
     getReviewSummary(user.id),
+    getLeaderboard(user),
   ]);
   if (!path) return <p className="text-stone-600">This course isn&apos;t available.</p>;
 
@@ -46,6 +49,7 @@ async function LearningPath() {
         <StatsBar summary={summary} />
         <DailyGoalCard goal={summary.dailyGoal} />
         <ReviewCard {...review} />
+        <LeaderboardCard you={leaderboard.you} />
       </div>
 
       {path.units.map((unit) => (

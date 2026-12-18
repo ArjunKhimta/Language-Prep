@@ -7,13 +7,16 @@
 //   and attempt answers for it.
 // - Re-running it resets the demo account, with its history relative to today
 //   (see seedDemoAccount), including two review items due now.
+// - It also resets the leaderboard's sample learners (see seedSampleLearners).
 
+import { randomBytes } from "node:crypto";
 import { existsSync } from "node:fs";
 import { PrismaNeon } from "@prisma/adapter-neon";
 import bcrypt from "bcryptjs";
 import { PrismaClient, type Prisma } from "../src/generated/prisma/client";
 import { loadContent, type CourseBundle } from "../src/lib/content/load";
 import { MAX_HEARTS } from "../src/lib/game/hearts";
+import { weekRange } from "../src/lib/game/leaderboard";
 import { addDays, atLocalTime, localDate, toDbDate } from "../src/lib/game/time";
 import { accuracy, lessonXp } from "../src/lib/game/xp";
 
@@ -97,7 +100,7 @@ async function seedCourseContent(tx: Tx, { course, units, lessons }: CourseBundl
  * - 4 hearts with the refill timer running, so "next heart in …" shows.
  * Re-running it deletes the demo's progress and starts again.
  */
-async function seedDemoAccount(db: PrismaClient) {
+async function seedDemoAccount(db: PrismaClient): Promise<{ weekXp: number; timeZone: string; today: string }> {
   const now = new Date();
   const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
   const today = localDate(now, timeZone);
@@ -194,6 +197,61 @@ async function seedDemoAccount(db: PrismaClient) {
   }
   console.log(`  streak 2, ${totalXp} XP total, ${history[1].xp}/${demo.dailyXpGoal} XP today, ${demo.hearts} hearts`);
   console.log(`  ${DEMO_MISTAKES.length} review items due now: ${DEMO_MISTAKES.map((m) => m.exerciseId).join(", ")}`);
+
+  const { start } = weekRange(today);
+  const weekXp = history.filter((entry) => entry.date >= start).reduce((sum, entry) => sum + entry.xp, 0);
+  return { weekXp, timeZone, today };
+}
+
+// The leaderboard's sample learners (DECISIONS.md §13), so the demo isn't alone
+// on the board. Their weekly XP is set around the demo's: 3 above (the nearest
+// only a few XP ahead, so one more lesson passes it) and 3 below, which puts the
+// demo 4th. The XP is fixed when the seed runs, so they drop off the board when
+// a new week starts (README, known limitations).
+const SAMPLE_LEARNERS = [
+  { name: "Lena", offset: 55 },
+  { name: "Jonas", offset: 28 },
+  { name: "Mia", offset: 6 },
+  { name: "Felix", offset: -6 },
+  { name: "Aisha", offset: -13 },
+  { name: "Tomás", offset: -19 },
+];
+
+async function seedSampleLearners(db: PrismaClient, demo: { weekXp: number; timeZone: string; today: string }) {
+  const { start } = weekRange(demo.today);
+  const days: string[] = [];
+  for (let day = start; day <= demo.today; day = addDays(day, 1)) days.push(day);
+
+  for (const [index, sample] of SAMPLE_LEARNERS.entries()) {
+    const weekXp = Math.max(1, demo.weekXp + sample.offset);
+    // Spread over this week's days so far, most recent first, at least 4 XP a day.
+    const activeDays = days.slice(-Math.max(1, Math.min(days.length, Math.floor(weekXp / 4), 4 - (index % 3))));
+    const perDay = activeDays.map((_, i) => Math.floor(weekXp / activeDays.length) + (i < weekXp % activeDays.length ? 1 : 0));
+
+    const data = {
+      name: sample.name,
+      // A random password nobody knows, thrown away at once: sample learners can't log in.
+      passwordHash: await bcrypt.hash(randomBytes(32).toString("base64"), 10),
+      courseId: "de",
+      dailyXpGoal: 20,
+      timeZone: demo.timeZone,
+      totalXp: weekXp,
+      isSample: true,
+      lastActiveDate: toDbDate(activeDays[activeDays.length - 1]),
+    };
+    const email = `sample+${sample.name.normalize("NFD").replace(/[^a-z]/gi, "").toLowerCase()}@langprep.app`;
+
+    await db.$transaction(async (tx) => {
+      const user = await tx.user.upsert({ where: { email }, create: { email, ...data }, update: data, select: { id: true } });
+      await tx.dailyActivity.deleteMany({ where: { userId: user.id } });
+      await tx.dailyActivity.createMany({
+        data: activeDays.map((day, i) => ({ userId: user.id, date: toDbDate(day), xpEarned: perDay[i], lessonsCompleted: 1 })),
+      });
+    });
+  }
+  console.log(
+    `Sample learners this week (demo has ${demo.weekXp} XP): ${SAMPLE_LEARNERS.map((s) => `${s.name} ${Math.max(1, demo.weekXp + s.offset)}`).join(", ")}`,
+  );
 }
 
 async function main() {
@@ -219,7 +277,8 @@ async function main() {
       { maxWait: 20_000, timeout: 120_000 },
     );
 
-    await seedDemoAccount(db);
+    const demo = await seedDemoAccount(db);
+    await seedSampleLearners(db, demo);
   } finally {
     await db.$disconnect();
   }

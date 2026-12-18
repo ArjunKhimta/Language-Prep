@@ -81,6 +81,15 @@ export type ReviewItemForClient = {
 };
 
 /** GET /api/review */
+/** GET /api/leaderboard: this week's top 10 (first names only) and your own place. */
+export type LeaderboardResponse = {
+  weekStart: string; // Monday, "2026-12-14"
+  weekEnd: string; // Sunday
+  entries: { rank: number; firstName: string; xp: number; isYou: boolean; isSample: boolean }[];
+  /** null when you have no XP this week. */
+  you: { rank: number; xp: number } | null;
+};
+
 export type ReviewListResponse = {
   items: ReviewItemForClient[];
   /** All due items, which can be more than the session's `items`. */

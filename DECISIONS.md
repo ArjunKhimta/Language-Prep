@@ -29,11 +29,11 @@ Content:
 - Exercise: id, lessonId, order, type (MULTIPLE_CHOICE, WORD_BANK, FILL_BLANK, LISTENING), prompt, data (JSON with the type-specific options and the correct answer; the answer fields are never sent to the browser, and only what's needed to render the exercise is)
 
 Users and progress:
-- User: id, email (unique), passwordHash, name, courseId (empty until onboarding is done), dailyXpGoal, timeZone, totalXp, hearts, heartsUpdatedAt, currentStreak, longestStreak, lastActiveDate (user's local date), createdAt
+- User: id, email (unique), passwordHash, name, courseId (empty until onboarding is done), dailyXpGoal, timeZone, totalXp, hearts, heartsUpdatedAt, currentStreak, longestStreak, lastActiveDate (user's local date), isSample (a sample learner made by the seed for the leaderboard, §13), createdAt
 - LessonProgress: userId + lessonId (unique together), completedAt, bestAccuracy, timesCompleted. A lesson is unlocked when the lesson before it has a progress row.
 - LessonAttempt: id, userId, lessonId, startedAt, finishedAt, correctCount, totalCount, xpEarned, status (IN_PROGRESS, COMPLETED, FAILED), hintedExerciseIds (the exercises a hint was shown for; any hint cancels the perfect bonus, §8). Feeds the results screen and stops the same lesson being submitted twice.
 - AttemptAnswer: attemptId + exerciseId (unique together), answer, correct, answeredAt. Records each answer in an attempt, so the same exercise can't be answered twice to inflate XP (sending an answer again, for example a retry on a bad connection, returns the first result without changing anything), and a lesson can only be completed once every exercise has an answer.
-- DailyActivity: userId + date (unique together, user's local date), xpEarned, lessonsCompleted, aiExplanations. Drives the daily goal and the streak; aiExplanations counts today's new AI explanations for the daily limit (§11).
+- DailyActivity: userId + date (unique together, user's local date), xpEarned, lessonsCompleted, aiExplanations. Drives the daily goal and the streak; aiExplanations counts today's new AI explanations for the daily limit (§11). Indexed by date for the weekly leaderboard (§13).
 - ReviewItem: userId + exerciseId (unique together), box (1–5), dueAt, timesWrong, lastWrongAnswer
 - AiExplanation: exerciseId + normalisedWrongAnswer (unique together), explanation. Caches AI answers so repeated mistakes don't use up the free quota.
 - LoginThrottle: key (an HMAC of client IP + email), failures, windowStart. Counts failed logins for the rate limit (§6).
@@ -64,6 +64,7 @@ Each lesson file also has a `learn` block for the Learn step (§10): 3–5 cards
 | POST | /api/attempts/:attemptId/answers | Check one answer. Returns correct or not, the correct answer, and hearts left. Wrong answers go into the review queue | Yes |
 | POST | /api/attempts/:attemptId/complete | Finish a lesson. Returns XP earned, accuracy, streak and daily goal progress | Yes |
 | GET | /api/review | Review items that are due, as exercises without answers | Yes |
+| GET | /api/leaderboard | This week's top 10 learners in your course by XP (first names only), and your own rank (§13) | Yes |
 | POST | /api/review/:reviewItemId/answer | Check a review answer and move the item between boxes | Yes |
 | POST | /api/ai/explain | Explain why an answer was wrong (exerciseId, wrong answer). Served from the cache when possible. Refused (400) if the answer is actually right, 404 if the exercise isn't in the user's review queue, 429 after the daily limit, 503 if the AI can't answer | Yes |
 
@@ -136,8 +137,12 @@ What the user sees if the AI call fails (no key, a 10 s timeout, an error or a r
 Why: It helps at the moment of the mistake, it's small enough to finish and test properly, German grammar gives it real content, and the cache keeps it within the free quota.
 
 ## 12. Testing
-What gets automated tests: Vitest unit tests for answer matching (umlauts, capitals, articles), the streak across midnight and different time zones, the heart refill calculation, lesson unlocking, the review box moves, Explain my mistake (cache, daily limit, failure fallback, refusing right answers) with Gemini mocked, so tests never call the real API, the Learn content rules, hints and the hint's effect on XP, the match check, the Learn step, hint and feedback components rendered in jsdom, and login rate limiting. Guard tests over the whole codebase keep text contrast at 4.5:1, spacing on the 8-point scale and every tap target at least 48px. Every screen is also checked by hand on a phone and on desktop.
+What gets automated tests: Vitest unit tests for answer matching (umlauts, capitals, articles), the streak across midnight and different time zones, the heart refill calculation, lesson unlocking, the review box moves, Explain my mistake (cache, daily limit, failure fallback, refusing right answers) with Gemini mocked, so tests never call the real API, the Learn content rules, hints and the hint's effect on XP, the match check, the Learn step, hint and feedback components rendered in jsdom, login rate limiting, and the weekly leaderboard (week range across time zones, ties, first names, your own row). Guard tests over the whole codebase keep text contrast at 4.5:1, spacing on the 8-point scale and every tap target at least 48px. Every screen is also checked by hand on a phone and on desktop.
 
 ## 13. Stretch goals (only after every must-have works)
 - Spaced repetition: already covered by the Leitner review queue.
-- Weekly leaderboard from DailyActivity, if time is left after M7.
+- Weekly leaderboard (built after M7):
+  - The week runs Monday to Sunday in the viewer's own time zone, and the board resets on Monday. Each learner's XP is the sum of their DailyActivity.xpEarned (lessons and review) on those dates. Dates are each learner's own calendar days, so two learners in very different time zones can be a few hours apart at the week's edge.
+  - It shows learners in the viewer's course with more than 0 XP this week: the top 10, and the viewer's own row underneath with their real rank when they're further down. Equal XP shares a rank (1, 2, 2, 4).
+  - Only first names are shown: the first word of the name given at sign-up, at most 20 characters. The sign-up form says so under the name field. Emails and full names never leave the server.
+  - The seed adds 6 sample learners (User.isSample), labelled "Sample" on the board, with a random unknown password so nobody can log in as them. Their weekly XP is set around the demo account's, so the demo is 4th and one more lesson moves it up a place. Their XP is fixed when the seed runs, so they drop off the board when a new week starts until the seed runs again.

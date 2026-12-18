@@ -54,6 +54,7 @@ Bite-sized German lessons with a learning path, a Learn step before each lesson,
   With the device's "reduce motion" setting on, nothing moves, and right and wrong still show through colour, ✓ / ✕ and the words.
 
   Every button and link is at least 48 px tall (checked by `tests/tap-targets.test.ts`), spacing follows an 8-point scale (`tests/spacing.test.ts`), long German words wrap with hyphens instead of overflowing, and on Android the on-screen keyboard shrinks the page so the Check button stays in view.
+- A **weekly leaderboard**: this week's top 10 learners by XP (lessons and review), Monday to Sunday in your time zone, with your own rank underneath if you're further down. It shows first names only (the sign-up form says so), and the path has a card with your place. Six sample learners, labelled "Sample", keep the demo company.
 - Friendly 404 and error pages ("Something went wrong", with Try again), an app icon, and a web manifest so "Add to Home Screen" shows the right name and colours.
 - Basic security headers on every response (`nosniff`, no framing, a strict referrer policy, and camera, microphone and location turned off).
 
@@ -69,6 +70,7 @@ The demo account is created by `npm run db:seed`, already onboarded, with some h
 - 23 of a 30 XP daily goal today, so one more lesson reaches it.
 - 4 of 5 hearts, with the next one on its way.
 - Two mistakes from "Greetings and introductions" in the review queue, due now. One right review answer fills the hearts back up to 5.
+- 4th on this week's leaderboard, behind three sample learners; the nearest is a few XP ahead, so one more lesson moves the demo up a place.
 
 ## Run locally
 
@@ -98,7 +100,7 @@ Other commands: `npm test` (all tests), `npm run lint`, `npm run build`.
 
 `npm test` runs Vitest. It covers:
 
-- **Game rules and logic:** answer matching (umlauts, capitals, articles), the streak across midnight and time zones, hearts, XP and hints, unlocking, the review boxes, the match check and login rate limiting.
+- **Game rules and logic:** answer matching (umlauts, capitals, articles), the streak across midnight and time zones, hearts, XP and hints, unlocking, the review boxes, the match check, the leaderboard (weeks, ties, first names) and login rate limiting.
 - **Content:** every lesson file, including the rule that Learn cards only use the lesson's own words, with the right articles.
 - **Explain my mistake:** the cache, the daily limit, failures and refusals, with Gemini mocked (tests never call the real API).
 - **Components:** the Learn step, the Hint button and the feedback sheet's focus, rendered in jsdom.
@@ -116,7 +118,7 @@ The live site runs on Vercel's free plan with the database on Neon's free plan.
 3. Apply the migrations to the database, from your machine with the same `.env`: `npm run db:deploy`. Do this before deploying code that needs a new migration. Every migration so far only adds things, so the live site keeps working in between.
 4. Load the content and the demo account: `npm run db:seed`. This is by hand only, never part of a deploy.
 
-The seed is only ever run by hand. Running it again resets the demo account. It is not part of the build or deploy. It also loads the lesson content, so after changing anything in `content/` (such as the Learn cards), run it again; until then, lessons without cards in the database simply start on the exercises. Re-run it just before handing the app to a reviewer, so the demo's "yesterday" and "today" are current.
+The seed also creates six sample learners for the leaderboard (`sample+…@langprep.app`, marked as samples, with a random password nobody knows, so they can't log in). The seed is only ever run by hand. Running it again resets the demo account. It is not part of the build or deploy. It also loads the lesson content, so after changing anything in `content/` (such as the Learn cards), run it again; until then, lessons without cards in the database simply start on the exercises. Re-run it just before handing the app to a reviewer, so the demo's "yesterday" and "today" are current.
 
 ## Environment variables
 
@@ -160,4 +162,7 @@ Every Claude Code session used to build this project is in `ai-chat-history/`, u
 - The model is `gemini-3.5-flash-lite`, not the newer `gemini-3.8-flash`: on the free tier 3.8 Flash took 35–60 s or more per answer in testing, too slow for a tap-and-wait button. The model name is one constant (`GEMINI_MODEL` in `src/lib/ai/gemini.ts`).
 - Opening a lesson URL that doesn't exist (for example `/lesson/nope`) shows the "We couldn't find that page" screen, but with HTTP status 200 instead of 404. With Next.js Cache Components the page shell is sent (with its status) before the lesson is looked up; the page is marked `noindex`. The fix Next.js suggests is checking lesson ids in the proxy, which would mean keeping a second list of lessons in code, so it's left as is.
 - Login rate limiting counts per IP + email. People sharing one IP (a school or office network) share the count for the same email only, so it rarely matters; someone trying many different emails isn't slowed down by it.
+- The leaderboard shows your first name to other learners in the course. There's no setting to hide it.
+- The sample learners' XP is fixed when the seed runs. When a new week starts they drop off the board, so the demo can be alone on it until the seed runs again.
+- The leaderboard counts each learner's XP by their own calendar days, so for learners in very different time zones the week's edge can be a few hours apart.
 - There's no Content-Security-Policy header. Next.js adds inline scripts, so a strict policy would need nonces on every page; the other basic security headers are set.

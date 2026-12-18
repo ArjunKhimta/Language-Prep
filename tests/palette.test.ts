@@ -115,6 +115,10 @@ const PAIRS: [string, string, string, number?][] = [
   ["stone-600", "stone-100", "the tip example's English"],
   ["stone-800", "stone-100", "a hint that's been shown"],
   ["stone-700", "cream", "match check status"],
+  // Weekly leaderboard
+  ["stone-700", "gold-50", "'(you)' on your leaderboard row"],
+  ["stone-600", "gold-50", "'XP' on your leaderboard row"],
+  ["stone-800", "stone-100", "your rank badge on the path card"],
   // Explain my mistake: a white card inside the red sheet
   ["stone-600", "white", "'Why it's wrong' label"],
   ["stone-800", "white", "the explanation"],
