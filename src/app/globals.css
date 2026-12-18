@@ -85,6 +85,14 @@
 body {
   background: var(--color-cream);
   color: var(--color-stone-900);
+  /* A long word wraps instead of pushing the page sideways on a narrow phone. */
+  overflow-wrap: break-word;
+}
+
+/* Long German words (Entschuldigung, Geschwister) may break with a hyphen,
+   using German hyphenation rules, wherever the text is marked lang="de". */
+[lang="de"] {
+  hyphens: auto;
 }
 
 /* Nunito for headings; body text, inputs and exercise text stay in Geist. */

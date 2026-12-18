@@ -13,7 +13,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         <p className="mt-4 text-center text-4xl sm:mt-0 sm:text-5xl">
           <Wordmark />
         </p>
-        <p className="mt-8 text-center font-display text-[1.75rem] leading-snug font-black text-wine-700 sm:text-3xl" lang="de">
+        <p className="mt-8 text-center font-display text-2xl leading-snug font-black text-wine-700 min-[360px]:text-[1.75rem] sm:text-3xl" lang="de">
           {TAGLINE.de[0]}{" "}
           <span className="mt-2 inline-block whitespace-nowrap">
             <Highlight>{TAGLINE.de[1]}</Highlight>

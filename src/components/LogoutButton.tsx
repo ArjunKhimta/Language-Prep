@@ -23,7 +23,7 @@ export function LogoutButton() {
       type="button"
       onClick={logout}
       disabled={pending}
-      className="min-h-11 rounded-xl px-4 font-display text-sm font-extrabold text-wine-100 hover:bg-wine-700 hover:text-white focus-visible:outline-3 focus-visible:outline-gold-400 disabled:opacity-50"
+      className="min-h-12 rounded-xl px-4 font-display text-sm font-extrabold text-wine-100 hover:bg-wine-700 hover:text-white focus-visible:outline-3 focus-visible:outline-gold-400 disabled:opacity-50"
     >
       {pending ? "Logging out…" : "Log out"}
     </button>

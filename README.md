@@ -3,13 +3,13 @@
 Live site: https://language-prep.vercel.app
 Language pair: English → German
 
-Bite-sized German lessons with a learning path, XP, a daily streak, hearts, a daily goal, a review queue and an AI "Explain my mistake" button. The architecture is described in [DECISIONS.md](DECISIONS.md).
+Bite-sized German lessons with a learning path, a Learn step before each lesson, XP, a daily streak, hearts, a daily goal, a review queue and an AI "Explain my mistake" button. Built for phones first (375 px and up) and works on desktop. The architecture is described in [DECISIONS.md](DECISIONS.md).
+
+**Tech stack:** Next.js 16 (App Router, TypeScript) with Tailwind CSS 4, API routes in the same project, Postgres on Neon through Prisma 7, hosted on Vercel. Own email and password auth (bcrypt, signed httpOnly session cookie). Gemini (`gemini-3.5-flash-lite`) for "Explain my mistake", called only from the server. Vitest for tests.
 
 ## Features
 
-Built so far (milestones M1–M6):
-
-- Sign up, log in and log out with email and password. Pages and APIs are closed to logged-out users.
+- Sign up, log in and log out with email and password. Pages and APIs are closed to logged-out users. Logins are rate limited: after 10 failed tries in 15 minutes from the same IP for the same email, the form says "Too many attempts. Try again in X min." It's keyed on IP + email, so nobody can lock the public demo account for everyone.
 - Onboarding on first login: pick a course (German; Spanish and French are shown as "coming soon") and a daily XP goal. Your time zone is saved from the browser. Returning users skip onboarding.
 - A learning path of 2 units and 5 lessons (40 exercises), loaded from JSON files in `content/de/`. Each lesson card shows its exercise count and types.
 - Lessons unlock one at a time. The server enforces it: a locked lesson can't be started from its URL or through the API, and neither can any lesson when you have 0 hearts.
@@ -53,7 +53,9 @@ Built so far (milestones M1–M6):
 
   With the device's "reduce motion" setting on, nothing moves, and right and wrong still show through colour, ✓ / ✕ and the words.
 
-Still to come (M7): final mobile polish and checks.
+  Every button and link is at least 48 px tall (checked by `tests/tap-targets.test.ts`), spacing follows an 8-point scale (`tests/spacing.test.ts`), long German words wrap with hyphens instead of overflowing, and on Android the on-screen keyboard shrinks the page so the Check button stays in view.
+- Friendly 404 and error pages ("Something went wrong", with Try again), an app icon, and a web manifest so "Add to Home Screen" shows the right name and colours.
+- Basic security headers on every response (`nosniff`, no framing, a strict referrer policy, and camera, microphone and location turned off).
 
 ## Test login
 
@@ -90,7 +92,29 @@ You need Node.js 22 or newer (developed on Node 24) and a Postgres database. The
    npm run dev
    ```
 
-Other commands: `npm test` (unit tests), `npm run lint`, `npm run build`.
+Other commands: `npm test` (all tests), `npm run lint`, `npm run build`.
+
+### Tests
+
+`npm test` runs Vitest. It covers:
+
+- **Game rules and logic:** answer matching (umlauts, capitals, articles), the streak across midnight and time zones, hearts, XP and hints, unlocking, the review boxes, the match check and login rate limiting.
+- **Content:** every lesson file, including the rule that Learn cards only use the lesson's own words, with the right articles.
+- **Explain my mistake:** the cache, the daily limit, failures and refusals, with Gemini mocked (tests never call the real API).
+- **Components:** the Learn step, the Hint button and the feedback sheet's focus, rendered in jsdom.
+- **Guards over the whole codebase:**
+  - text colours keep 4.5:1 contrast (`palette`);
+  - spacing stays on the 8-point scale (`spacing`);
+  - every tap target is at least 48 px (`tap-targets`).
+
+## Deploy
+
+The live site runs on Vercel's free plan with the database on Neon's free plan.
+
+1. Create a Neon database, and copy its pooled and direct connection strings.
+2. Import the GitHub repo into Vercel and set the four environment variables below. The build command is the default `npm run build` (`prisma generate && next build`).
+3. Apply the migrations to the database, from your machine with the same `.env`: `npm run db:deploy`. Do this before deploying code that needs a new migration. Every migration so far only adds things, so the live site keeps working in between.
+4. Load the content and the demo account: `npm run db:seed`. This is by hand only, never part of a deploy.
 
 The seed is only ever run by hand. Running it again resets the demo account. It is not part of the build or deploy. It also loads the lesson content, so after changing anything in `content/` (such as the Learn cards), run it again; until then, lessons without cards in the database simply start on the exercises. Re-run it just before handing the app to a reviewer, so the demo's "yesterday" and "today" are current.
 
@@ -105,13 +129,21 @@ The seed is only ever run by hand. Running it again resets the demo account. It 
 
 On Vercel, set the same four variables in the project settings.
 
+## Project structure
+
+- `content/de/`: the lessons as JSON: exercises, Learn cards and tips. `prisma/`: the schema, migrations and the seed.
+- `src/app/`: pages (`(auth)`, `onboarding`, `(app)` for logged-in users) and the API routes in `src/app/api/`, one folder per endpoint.
+- `src/lib/`: server logic. `src/lib/game/` holds the pure game rules (no database), `src/lib/ai/` the Gemini feature, `src/lib/auth/` sessions, passwords and login rate limiting.
+- `src/components/`: React components. `src/proxy.ts`: the auth gate for pages and APIs.
+- `tests/`: Vitest tests.
+
 ## Architecture
 
-See [DECISIONS.md](DECISIONS.md).
+See [DECISIONS.md](DECISIONS.md): the stack, data model, API, auth and game rules.
 
 ## AI chat history
 
-Every Claude Code session used to build this project is in ai-chat-history/.
+Every Claude Code session used to build this project is in `ai-chat-history/`, unedited: readable `/export` files from along the way, and the complete raw session log in `ai-chat-history/raw/`. See `ai-chat-history/README.md` for what each file covers.
 
 ## Known limitations
 
@@ -126,4 +158,6 @@ Every Claude Code session used to build this project is in ai-chat-history/.
 - Explanations are cached and shared: two learners who make the same mistake on the same exercise see the same explanation.
 - On Gemini's free tier, Google may use the prompts (the exercise, the correct answer and the learner's wrong answer; never names, emails or other account details) to improve its products.
 - The model is `gemini-3.5-flash-lite`, not the newer `gemini-3.8-flash`: on the free tier 3.8 Flash took 35–60 s or more per answer in testing, too slow for a tap-and-wait button. The model name is one constant (`GEMINI_MODEL` in `src/lib/ai/gemini.ts`).
-- Opening a lesson URL that doesn't exist (for example `/lesson/nope`) shows the "could not be found" page, but with HTTP status 200 instead of 404. The page checks the lesson while it is already streaming, after the status has been sent.
+- Opening a lesson URL that doesn't exist (for example `/lesson/nope`) shows the "We couldn't find that page" screen, but with HTTP status 200 instead of 404. With Next.js Cache Components the page shell is sent (with its status) before the lesson is looked up; the page is marked `noindex`. The fix Next.js suggests is checking lesson ids in the proxy, which would mean keeping a second list of lessons in code, so it's left as is.
+- Login rate limiting counts per IP + email. People sharing one IP (a school or office network) share the count for the same email only, so it rarely matters; someone trying many different emails isn't slowed down by it.
+- There's no Content-Security-Policy header. Next.js adds inline scripts, so a strict policy would need nonces on every page; the other basic security headers are set.

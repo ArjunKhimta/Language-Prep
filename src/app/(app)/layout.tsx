@@ -11,7 +11,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         <div className="mx-auto flex h-14 w-full max-w-2xl items-center justify-between px-4 sm:px-6">
           <Link
             href="/learn"
-            className="flex min-h-11 items-center rounded-lg text-2xl focus-visible:outline-3 focus-visible:outline-gold-400"
+            className="flex min-h-12 items-center rounded-lg text-2xl focus-visible:outline-3 focus-visible:outline-gold-400"
           >
             <Wordmark onDark />
           </Link>

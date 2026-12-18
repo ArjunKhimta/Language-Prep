@@ -195,3 +195,16 @@ model AiExplanation {
 
   @@id([exerciseId, normalisedWrongAnswer])
 }
+
+// ---------- Login rate limiting (DECISIONS.md §6) ----------
+
+// Failed logins per client IP + email, in a 15-minute window. The key is an
+// HMAC of the two, so no IP addresses or emails are stored in this table.
+// Keyed on both, so nobody can lock the public demo account for everyone.
+model LoginThrottle {
+  key         String   @id
+  failures    Int      @default(0)
+  windowStart DateTime
+
+  @@index([windowStart])
+}

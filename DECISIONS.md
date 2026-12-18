@@ -36,6 +36,7 @@ Users and progress:
 - DailyActivity: userId + date (unique together, user's local date), xpEarned, lessonsCompleted, aiExplanations. Drives the daily goal and the streak; aiExplanations counts today's new AI explanations for the daily limit (§11).
 - ReviewItem: userId + exerciseId (unique together), box (1–5), dueAt, timesWrong, lastWrongAnswer
 - AiExplanation: exerciseId + normalisedWrongAnswer (unique together), explanation. Caches AI answers so repeated mistakes don't use up the free quota.
+- LoginThrottle: key (an HMAC of client IP + email), failures, windowStart. Counts failed logins for the rate limit (§6).
 
 ## 4. How lesson content is stored
 Choice: JSON files in content/de/, loaded into Postgres by a seed script
@@ -52,7 +53,7 @@ Each lesson file also has a `learn` block for the Learn step (§10): 3–5 cards
 | Method | Path | What it does | Login needed? |
 |--------|------|--------------|---------------|
 | POST | /api/auth/signup | Create an account (email, password, name) and log in | No |
-| POST | /api/auth/login | Log in and set the session cookie | No |
+| POST | /api/auth/login | Log in and set the session cookie. 429 after 10 failed tries in 15 minutes from the same IP for the same email (§6) | No |
 | POST | /api/auth/logout | Clear the session cookie | Yes |
 | GET | /api/me | Current user: XP, hearts (after refill), streak, today's XP against the daily goal, onboarding status | Yes |
 | GET | /api/courses | Courses for the onboarding picker, with availability | Yes |
@@ -70,6 +71,7 @@ Each lesson file also has a `learn` block for the Learn step (§10): 3–5 cards
 How users sign up and log in: My own email and password sign-up and login, with passwords hashed using bcrypt
 How a login is kept (cookie or token, and where it's stored): A signed session token in an httpOnly, secure, SameSite=Lax cookie, valid for 7 days
 Test account: demo@langprep.app / GermanDemo123, created by the seed script with Lesson 1 completed yesterday, Lesson 2 completed today (so Lesson 3 is unlocked), a 2-day streak, a 30 XP daily goal with 23 XP earned today (so the reviewer can watch the bar fill and the goal get met with one more lesson), 4 of 5 hearts with the refill timer running, and two review items due now, so the reviewer sees every feature straight away. The dates are relative to the day the seed runs, in the time zone of the machine running it, which is also saved as the demo user's time zone. The seed is run by hand just before submitting, never on deploy; re-running it resets the demo account. If nobody uses the account for a full day, its streak shows 0 (listed in the README's known limitations). New sign-ups go through onboarding.
+Login rate limiting: at most 10 failed logins per client IP + email in a 15-minute window (counted from the first failure). After that, that IP + email gets 429 "Too many attempts. Try again in X min." until the window ends, even with the right password; a successful login clears the count. It's keyed on IP + email, not the email alone, because the demo login is public: an email-only lockout would let anyone lock reviewers out of the demo account. The count lives in a LoginThrottle table (key, failures, windowStart), where the key is an HMAC of IP + email with AUTH_SECRET, so no IP addresses are stored. The IP is the first x-forwarded-for address, which Vercel sets.
 Why: The brief makes auth my decision, so I build it myself instead of handing it to a hosted service. Being on one domain means the cookie works without cross-site problems.
 
 ## 7. Where answers are checked
@@ -134,7 +136,7 @@ What the user sees if the AI call fails (no key, a 10 s timeout, an error or a r
 Why: It helps at the moment of the mistake, it's small enough to finish and test properly, German grammar gives it real content, and the cache keeps it within the free quota.
 
 ## 12. Testing
-What gets automated tests: Vitest unit tests for answer matching (umlauts, capitals, articles), the streak across midnight and different time zones, the heart refill calculation, lesson unlocking, the review box moves, Explain my mistake (cache, daily limit, failure fallback, refusing right answers) with Gemini mocked, so tests never call the real API, the Learn content rules, hints and the hint's effect on XP, the match check, and the Learn step, hint and feedback components rendered in jsdom. Every screen is also checked by hand on a phone and on desktop.
+What gets automated tests: Vitest unit tests for answer matching (umlauts, capitals, articles), the streak across midnight and different time zones, the heart refill calculation, lesson unlocking, the review box moves, Explain my mistake (cache, daily limit, failure fallback, refusing right answers) with Gemini mocked, so tests never call the real API, the Learn content rules, hints and the hint's effect on XP, the match check, the Learn step, hint and feedback components rendered in jsdom, and login rate limiting. Guard tests over the whole codebase keep text contrast at 4.5:1, spacing on the 8-point scale and every tap target at least 48px. Every screen is also checked by hand on a phone and on desktop.
 
 ## 13. Stretch goals (only after every must-have works)
 - Spaced repetition: already covered by the Leitner review queue.

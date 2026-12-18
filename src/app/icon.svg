@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Language Prep app icon: the logo's colours, a white L and the gold "Prep" block with its P. -->
+  <rect width="512" height="512" rx="112" fill="#9f1d2b"/>
+  <text x="96" y="356" font-family="Nunito, 'Arial Rounded MT Bold', 'Arial Black', Arial, sans-serif" font-weight="900" font-size="260" fill="#ffffff">L</text>
+  <g transform="rotate(-6 340 260)">
+    <rect x="236" y="118" width="196" height="268" rx="40" fill="#f5b301"/>
+    <text x="268" y="346" font-family="Nunito, 'Arial Rounded MT Bold', 'Arial Black', Arial, sans-serif" font-weight="900" font-size="250" fill="#4a0d14">P</text>
+  </g>
+</svg>

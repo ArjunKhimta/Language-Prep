@@ -24,47 +24,47 @@ The full brief and my architecture decisions are imported below. DECISIONS.md is
 ## Acceptance criteria
 
 ### 1. Login and onboarding
-- [ ] Sign up, log in and log out work. A logged-out user can't reach app pages or user data APIs.
-- [ ] First login leads to onboarding: pick a target language and a daily XP goal, saved to the user.
-- [ ] Returning users skip onboarding.
-- [ ] A seeded test account exists, with its login in README.md.
+- [x] Sign up, log in and log out work. A logged-out user can't reach app pages or user data APIs.
+- [x] First login leads to onboarding: pick a target language and a daily XP goal, saved to the user.
+- [x] Returning users skip onboarding.
+- [x] A seeded test account exists, with its login in README.md.
 
 ### 2. Learning path
-- [ ] The path shows units, lessons and exercises, rendered from data.
-- [ ] Each lesson stays locked until the previous one is completed, and the server enforces this too: a locked lesson can't be started through a URL or the API.
-- [ ] At least 3 lessons of real content.
+- [x] The path shows units, lessons and exercises, rendered from data.
+- [x] Each lesson stays locked until the previous one is completed, and the server enforces this too: a locked lesson can't be started through a URL or the API.
+- [x] At least 3 lessons of real content.
 
 ### 3. Exercise types
-- [ ] At least 3 exercise types, each rendered from its own data.
+- [x] At least 3 exercise types, each rendered from its own data.
 
 ### 4. Lesson flow
-- [ ] Instant feedback after each answer: correct or incorrect, and the right answer when wrong.
-- [ ] A progress bar through the lesson.
-- [ ] A results screen with XP earned and accuracy.
+- [x] Instant feedback after each answer: correct or incorrect, and the right answer when wrong.
+- [x] A progress bar through the lesson.
+- [x] A results screen with XP earned and accuracy.
 
 ### 5. Game mechanics
-- [ ] XP total.
-- [ ] Daily streak worked out in the user's own time zone, following the rules in DECISIONS.md.
-- [ ] Hearts: lost and refilled following the rules in DECISIONS.md, including what happens at zero.
-- [ ] Daily goal progress shown, and marked as met when today's XP reaches the goal.
+- [x] XP total.
+- [x] Daily streak worked out in the user's own time zone, following the rules in DECISIONS.md.
+- [x] Hearts: lost and refilled following the rules in DECISIONS.md, including what happens at zero.
+- [x] Daily goal progress shown, and marked as met when today's XP reaches the goal.
 
 ### 6. Review queue
-- [ ] Wrong answers are added to the user's review queue.
-- [ ] The learner can practise the queue, and items leave it following the rule in DECISIONS.md.
+- [x] Wrong answers are added to the user's review queue.
+- [x] The learner can practise the queue, and items leave it following the rule in DECISIONS.md.
 
 ### 7. Content as data
-- [ ] All lesson content comes from the database or JSON files, none from UI code.
+- [x] All lesson content comes from the database or JSON files, none from UI code.
 
 ### 8. Responsive
-- [ ] Every screen works in a phone browser at 375px wide and on desktop.
+- [x] Every screen works in a phone browser at 375px wide and on desktop.
 
 ### 9. AI feature
-- [ ] The AI feature described in DECISIONS.md works on the live site.
-- [ ] If the AI API fails or hits a rate limit, the user sees a clear message and the rest of the app keeps working.
+- [x] The AI feature described in DECISIONS.md works on the live site.
+- [x] If the AI API fails or hits a rate limit, the user sees a clear message and the rest of the app keeps working.
 
 ### Submission
-- [ ] Deployed on a free host, with the live URL in README.md.
-- [ ] README.md covers running locally, environment variables, the test login and known limitations.
+- [x] Deployed on a free host, with the live URL in README.md.
+- [x] README.md covers running locally, environment variables, the test login and known limitations.
 - [ ] ai-chat-history/ holds every Claude Code session, unedited.
 
 ## Milestones

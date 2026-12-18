@@ -29,6 +29,9 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   themeColor: "#9f1d2b", // wine-600
+  // When the on-screen keyboard opens, shrink the page instead of covering it,
+  // so the Check button stays in view while typing (Chrome on Android).
+  interactiveWidget: "resizes-content",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

@@ -86,7 +86,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
         {isSignup ? "Already have an account? " : "New here? "}
         <Link
           href={isSignup ? "/login" : "/signup"}
-          className={`${link} inline-block py-2`}
+          className={`${link} inline-flex min-h-12 items-center`}
         >
           {isSignup ? "Log in" : "Create an account"}
         </Link>

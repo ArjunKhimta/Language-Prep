@@ -66,7 +66,8 @@ export type ApiErrorBody = {
     | "AI_LIMIT"
     | "AI_UNAVAILABLE"
     | "NO_HINT"
-    | "ALREADY_ANSWERED";
+    | "ALREADY_ANSWERED"
+    | "TOO_MANY_ATTEMPTS";
   nextHeartAt?: string | null;
   status?: AttemptStatus;
 };
