@@ -10,8 +10,9 @@ import { findLesson, getPath, lockedMessage } from "@/lib/path";
 import { StatsBar } from "@/components/hud/StatsBar";
 import { LessonStart } from "@/components/lesson/LessonStart";
 import { HeartIcon } from "@/components/lesson/TopBar";
-import { EXERCISE_TYPE_LABELS, LockIcon } from "@/components/path/icons";
-import { eyebrow, primaryButton, secondaryButton } from "@/components/styles";
+import { TypeLabel } from "@/components/exercise-types";
+import { LockIcon } from "@/components/path/icons";
+import { card, eyebrow, primaryButton, secondaryButton } from "@/components/styles";
 
 export const metadata: Metadata = { title: "Lesson · Language Prep" };
 
@@ -42,8 +43,8 @@ async function LessonIntro({ params }: { params: PageProps<"/lesson/[lessonId]">
 
   if (lesson.status === "locked") {
     return (
-      <section className="rounded-3xl border-2 border-stone-200 bg-white p-6 text-center">
-        <span className="mx-auto mb-4 flex size-14 items-center justify-center rounded-full bg-stone-200 text-stone-500">
+      <section className={`${card} p-6 text-center sm:p-8`}>
+        <span className="mx-auto mb-4 flex size-14 items-center justify-center rounded-full bg-stone-200 text-stone-600">
           <LockIcon className="size-7" />
         </span>
         <h1 className="text-2xl">This lesson is locked</h1>
@@ -58,24 +59,29 @@ async function LessonIntro({ params }: { params: PageProps<"/lesson/[lessonId]">
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
       <StatsBar summary={summary} />
-      <section className="rounded-3xl border-2 border-stone-200 bg-white p-6">
+      <section className={`${card} p-6 sm:p-8`}>
         <p className={eyebrow}>{lesson.unitTitle}</p>
-        <h1 className="mt-1 text-3xl font-black text-wine-700">{lesson.title}</h1>
-        <p className="mt-2 text-stone-600">
-          {lesson.exerciseCount} exercises: {lesson.exerciseTypes.map((t) => EXERCISE_TYPE_LABELS[t].toLowerCase()).join(", ")}.
-        </p>
+        <h1 className="mt-2 text-3xl font-black text-wine-700">{lesson.title}</h1>
+        <p className="mt-2 text-stone-600">{lesson.exerciseCount} exercises of these types:</p>
+        <ul className="mt-4 flex flex-wrap gap-2">
+          {lesson.exerciseTypes.map((type) => (
+            <li key={type}>
+              <TypeLabel type={type} />
+            </li>
+          ))}
+        </ul>
         {lesson.status === "completed" && (
-          <p className="mt-2 text-sm text-stone-500">You&apos;ve completed this lesson. Play it again for more XP.</p>
+          <p className="mt-4 text-base text-stone-600">You&apos;ve completed this lesson. Play it again for more XP.</p>
         )}
         {outOfHearts ? (
           <>
-            <div className="mt-6 flex items-start gap-3 rounded-2xl border-2 border-wine-200 bg-wine-50 p-4">
-              <HeartIcon className="mt-0.5 size-7 shrink-0 text-wine-300" />
+            <div className="mt-6 flex items-start gap-4 rounded-3xl bg-wine-50 p-6">
+              <HeartIcon className="size-7 shrink-0 text-wine-300" />
               <div>
                 <p className="font-display text-lg font-extrabold text-wine-900">You&apos;re out of hearts</p>
-                <p className="mt-1 text-sm text-wine-800">
+                <p className="mt-2 text-base text-wine-800">
                   A heart comes back every 4 hours.
                   {summary.hearts.nextHeartAt && ` Your next one arrives ${formatWait(summary.hearts.nextHeartAt)}.`}
                 </p>
@@ -95,7 +101,7 @@ async function LessonIntro({ params }: { params: PageProps<"/lesson/[lessonId]">
         ) : (
           <LessonStart lessonId={lesson.id} />
         )}
-        <Link href="/learn" className={`${secondaryButton} mt-3 w-full`}>
+        <Link href="/learn" className={`${secondaryButton} mt-4 w-full`}>
           Back to path
         </Link>
       </section>

@@ -35,7 +35,7 @@ export function FeedbackSheet({ result, extra, continueLabel }: Props) {
       }`}
     >
       <div className="mx-auto w-full max-w-2xl">
-        <p className="flex items-center gap-3">
+        <p className="flex items-center gap-4">
           <span
             className={`flex size-10 shrink-0 items-center justify-center rounded-full text-white ${good ? "bg-green-600" : "bg-red-600"}`}
             aria-hidden="true"
@@ -56,7 +56,7 @@ export function FeedbackSheet({ result, extra, continueLabel }: Props) {
         </p>
 
         {!good && (
-          <p className="mt-3 text-red-900">
+          <p className="mt-4 text-red-900">
             <span className="block font-display text-sm font-extrabold uppercase tracking-wide">Correct answer</span>
             <span className="text-lg" lang="de">
               {result.correctAnswer}
@@ -64,7 +64,7 @@ export function FeedbackSheet({ result, extra, continueLabel }: Props) {
           </p>
         )}
 
-        {result.note && <p className="mt-3 text-green-900">{result.note}</p>}
+        {result.note && <p className="mt-4 text-green-900">{result.note}</p>}
 
         {extra}
 

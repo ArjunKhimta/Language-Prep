@@ -1,12 +1,26 @@
+import { Highlight } from "@/components/Highlight";
 import { Wordmark } from "@/components/Wordmark";
+import { PaperShapes } from "@/components/decor/PaperShapes";
+import { card } from "@/components/styles";
+import { TAGLINE } from "@/lib/feedback-words";
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
-    <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-5 py-10">
-      <p className="mb-8 text-center text-4xl">
-        <Wordmark />
-      </p>
-      <div className="rounded-3xl border-2 border-stone-200 bg-white p-6 sm:p-8">{children}</div>
-    </main>
+    <div className="relative isolate flex flex-1 flex-col overflow-hidden">
+      <PaperShapes placement="auth" />
+      <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-4 sm:px-6 py-12">
+        <p className="text-center text-4xl sm:text-5xl">
+          <Wordmark />
+        </p>
+        <p className="mt-8 text-center font-display text-[1.75rem] leading-snug font-black text-wine-700 sm:text-3xl" lang="de">
+          {TAGLINE.de[0]}{" "}
+          <span className="mt-2 inline-block whitespace-nowrap">
+            <Highlight>{TAGLINE.de[1]}</Highlight>
+          </span>
+        </p>
+        <p className="mt-2 text-center text-base text-stone-600">{TAGLINE.en}</p>
+        <div className={`${card} mt-8 p-6 sm:p-8`}>{children}</div>
+      </main>
+    </div>
   );
 }

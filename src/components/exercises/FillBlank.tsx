@@ -22,7 +22,7 @@ export function FillBlank({ sentence, value, onChange, disabled, labelledBy }: P
 
   return (
     <div className="space-y-6">
-      <p className="flex flex-wrap items-baseline gap-x-2 gap-y-3 text-2xl leading-relaxed" lang="de">
+      <p className="flex flex-wrap items-baseline gap-x-2 gap-y-4 text-2xl leading-relaxed" lang="de">
         {before.trim() && <span>{before.trim()}</span>}
         <input
           ref={inputRef}
@@ -36,7 +36,7 @@ export function FillBlank({ sentence, value, onChange, disabled, labelledBy }: P
           spellCheck={false}
           enterKeyHint="done"
           lang="de"
-          className="min-h-12 w-40 rounded-xl border-2 border-stone-200 border-b-4 bg-white px-3 text-2xl focus:border-wine-600 focus:outline-none focus:ring-3 focus:ring-wine-600/20 disabled:bg-stone-50"
+          className="min-h-12 w-40 rounded-xl border-2 border-stone-200 border-b-4 bg-white px-4 text-2xl focus:border-wine-600 focus:outline-none focus:ring-3 focus:ring-wine-600/20 disabled:bg-stone-50"
         />
         {after.trim() && <span>{after.trim()}</span>}
       </p>

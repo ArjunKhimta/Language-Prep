@@ -4,11 +4,13 @@
 @source not "../../ai-chat-history";
 
 /*
- * Palette: warm gold for actions and rewards, deep red ("wine") for the brand,
- * on cream with warm stone greys. Correct answers stay green and wrong ones a
- * brighter red, so right and wrong never blur into the brand colours.
- * Text contrast: wine-900 on gold-500 8.3:1, white on wine-600 7.8:1,
- * wine-600 on cream 7.4:1. White on gold is 1.85:1, so gold buttons use wine text.
+ * Palette: gold is the only accent, for buttons, links, the current lesson and
+ * selected choices. Everything else is calm: wine for the brand and progress,
+ * warm stone greys on cream. Correct answers stay green and wrong ones red:
+ * those are feedback, not actions. Each exercise type has its own soft tint
+ * (src/components/exercise-types.tsx). Every text pair is checked to be at
+ * least 4.5:1 in tests/palette.test.ts. White on gold is 1.85:1, so gold
+ * buttons use wine text, and gold text never sits on the cream.
  */
 @theme {
   --color-gold-50: #fffaeb;
@@ -33,11 +35,41 @@
   --color-wine-800: #6b1420;
   --color-wine-900: #4a0d14;
 
-  --color-cream: #fff8ec;
+  /* Warm page background. stone-500 text is only 4.2:1 on it: use stone-600 or darker. */
+  --color-cream: #fceeda;
+
+  /* Paper-cutout shapes (src/components/decor/PaperShapes.tsx). Decoration only, never behind text. */
+  --color-shape-gold: #fbd14b;
+  --color-shape-wine: #ec939b;
+  --color-shape-blue: #b9d3f2;
+  --color-shape-pink: #f7bfd0;
 
   /* Unit 2 header strip. */
   --color-unit-blue: #2a5caa;
   --color-unit-blue-dark: #1d4079;
+
+  /*
+   * 8-point spacing. Every padding, margin, gap and space-* uses one of these
+   * steps: p-2 is 8px, p-4 16px, p-6 24px, p-8 32px, p-10 40px, p-12 48px,
+   * p-16 64px. Step 1 (4px) is only for tiny spots: icon-to-label gaps and
+   * padding inside badges, never margins. tests/spacing.test.ts enforces it.
+   * The keys are numeric on purpose: Tailwind looks up max-w-* in --spacing-*
+   * before --container-*, so a name like --spacing-md would break max-w-md.
+   * Sizes (size-*, w-*, min-h-12 for 48px tap targets) still use the 4px base.
+   */
+  --spacing: 0.25rem;
+  --spacing-1: 0.25rem; /* 4px, tiny spots only */
+  --spacing-2: 0.5rem; /* 8px */
+  --spacing-4: 1rem; /* 16px */
+  --spacing-6: 1.5rem; /* 24px */
+  --spacing-8: 2rem; /* 32px */
+  --spacing-10: 2.5rem; /* 40px */
+  --spacing-12: 3rem; /* 48px, also the minimum tap target */
+  --spacing-16: 4rem; /* 64px */
+
+  /* Body text: 16px on a fixed 24px line. */
+  --text-base: 1rem;
+  --text-base--line-height: 1.5rem;
 }
 
 @theme inline {

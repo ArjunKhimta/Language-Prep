@@ -45,7 +45,7 @@ export function LessonStart({ lessonId }: { lessonId: string }) {
   return (
     <>
       {state.name === "idle" && state.error && (
-        <p role="alert" className="mt-6 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">
+        <p role="alert" className="mt-6 rounded-xl bg-red-50 px-4 py-4 text-base text-red-700">
           {state.error}
         </p>
       )}

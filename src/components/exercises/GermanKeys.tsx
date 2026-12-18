@@ -39,7 +39,7 @@ export function GermanKeys({ inputRef, value, onChange, disabled }: Props) {
           // Keep focus in the input, so the phone keyboard doesn't close.
           onPointerDown={(event) => event.preventDefault()}
           onClick={() => insert(char)}
-          className={`${tile} min-h-12 min-w-12 border-stone-200 font-display text-xl font-extrabold text-wine-700 [--btn-edge:var(--color-stone-200)] disabled:opacity-50`}
+          className={`${tile} min-h-12 min-w-12 border-stone-200 bg-white font-display text-xl font-extrabold text-stone-800 [--btn-edge:var(--color-stone-300)] disabled:opacity-50`}
           aria-label={`Type ${char}`}
         >
           {char}

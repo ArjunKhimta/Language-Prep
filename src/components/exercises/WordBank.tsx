@@ -11,7 +11,7 @@ type Props = {
 };
 
 const size = "min-h-12 px-4 text-lg font-semibold";
-const chip = `${tile} ${size} border-stone-200 [--btn-edge:var(--color-stone-200)] hover:border-stone-300`;
+const chip = `${tile} ${size} border-stone-200 bg-white [--btn-edge:var(--color-stone-200)] hover:border-stone-300`;
 
 export function WordBank({ words, value, onChange, disabled }: Props) {
   const chosen = new Set(value);
@@ -23,7 +23,7 @@ export function WordBank({ words, value, onChange, disabled }: Props) {
         aria-label="Your answer"
         aria-live="polite"
       >
-        {value.length === 0 && <p className="self-center text-stone-400">Tap the words below in order.</p>}
+        {value.length === 0 && <p className="self-center text-stone-600">Tap the words below in order.</p>}
         {value.map((wordIndex, position) => (
           // A newly placed word mounts here, so it plays its pop once.
           <button

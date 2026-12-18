@@ -4,7 +4,9 @@ import type { CompleteResponse } from "@/lib/api-types";
 import { LESSON_DONE_WORD, PERFECT_LESSON_WORD } from "@/lib/feedback-words";
 import { GoalBar } from "../hud/GoalBar";
 import { BoltIcon, FlameIcon } from "../hud/icons";
-import { primaryButton } from "../styles";
+import { Highlight } from "../Highlight";
+import { PaperShapes } from "../decor/PaperShapes";
+import { card, primaryButton } from "../styles";
 import { useCountUp } from "../useCountUp";
 
 // Timings for the staggered reveal (ms). With reduced motion the numbers show
@@ -31,88 +33,91 @@ export function ResultsScreen({ results, onContinue }: { results: CompleteRespon
   ];
 
   return (
-    <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-5 py-8 text-center">
-      <p className="font-display text-sm font-extrabold uppercase tracking-wider text-wine-600">Lesson complete</p>
-      <h1 className="anim-pop mt-2 text-4xl font-black text-wine-700" lang="de">
-        {headline.de}
-      </h1>
-      <p className="text-stone-500">{headline.en}</p>
+    <div className="relative isolate flex flex-1 flex-col overflow-hidden">
+      <PaperShapes placement="celebrate" />
+      <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-4 sm:px-6 pt-16 pb-10 text-center">
+        <p className="font-display text-sm font-extrabold uppercase tracking-wider text-wine-600">Lesson complete</p>
+        <h1 className="anim-pop mt-4 text-4xl font-black text-wine-700 sm:text-5xl" lang="de">
+          <Highlight>{headline.de}</Highlight>
+        </h1>
+        <p className="mt-2 text-stone-600">{headline.en}</p>
 
-      <div className="mt-8 grid grid-cols-2 gap-3">
-        <div className="anim-rise-in rounded-2xl border-2 border-gold-300 bg-gold-50 p-4" style={{ animationDelay: "100ms" }}>
-          <p className="flex items-center justify-center gap-1 font-display text-sm font-extrabold text-gold-800">
-            <BoltIcon className="size-4 text-gold-600" /> XP earned
-          </p>
-          <p className="mt-1 font-display text-4xl font-black text-gold-700 tabular-nums">
-            <span aria-hidden="true">+{shownXp}</span>
-            <span className="sr-only">{results.xpEarned} XP</span>
-          </p>
-        </div>
-        <div className="anim-rise-in rounded-2xl border-2 border-stone-200 bg-white p-4" style={{ animationDelay: "250ms" }}>
-          <p className="font-display text-sm font-extrabold text-stone-600">Accuracy</p>
-          <p className="mt-1 font-display text-4xl font-black text-stone-800 tabular-nums">
-            <span aria-hidden="true">{shownPercent}%</span>
-            <span className="sr-only">{percent}%</span>
-          </p>
-        </div>
-      </div>
-
-      <p className="mt-3 text-stone-600">
-        {results.correctCount} of {results.totalCount} correct
-      </p>
-
-      <dl
-        className="anim-rise-in mt-6 divide-y divide-stone-200 rounded-2xl border-2 border-stone-200 bg-white text-left"
-        style={{ animationDelay: "500ms" }}
-      >
-        {rows.map((row) => (
-          <div key={row.label} className="flex justify-between px-4 py-3">
-            <dt className="text-stone-600">{row.label}</dt>
-            <dd className="font-display font-extrabold text-gold-700">+{row.xp} XP</dd>
+        <div className="mt-10 grid grid-cols-2 gap-4">
+          <div className="anim-rise-in rounded-[1.75rem] bg-wine-50 p-6" style={{ animationDelay: "100ms" }}>
+            <p className="flex items-center justify-center gap-1 font-display text-sm font-extrabold text-wine-700">
+              <BoltIcon className="size-4 text-wine-600" /> XP earned
+            </p>
+            <p className="mt-2 font-display text-4xl font-black text-wine-700 tabular-nums">
+              <span aria-hidden="true">+{shownXp}</span>
+              <span className="sr-only">{results.xpEarned} XP</span>
+            </p>
           </div>
-        ))}
-      </dl>
+          <div className={`anim-rise-in ${card} p-6`} style={{ animationDelay: "250ms" }}>
+            <p className="font-display text-sm font-extrabold text-stone-600">Accuracy</p>
+            <p className="mt-2 font-display text-4xl font-black text-stone-800 tabular-nums">
+              <span aria-hidden="true">{shownPercent}%</span>
+              <span className="sr-only">{percent}%</span>
+            </p>
+          </div>
+        </div>
 
-      <div
-        className="anim-rise-in mt-4 flex items-center gap-3 rounded-2xl border-2 border-stone-200 bg-white p-4 text-left"
-        style={{ animationDelay: "800ms" }}
-      >
-        <span className={`inline-block shrink-0 ${streak.extendedToday ? "anim-flicker" : ""}`} style={{ animationDelay: "1100ms" }}>
-          <FlameIcon className="size-9 text-gold-500" />
-        </span>
-        <p>
-          <span className="block font-display text-lg font-extrabold">
-            {streak.current}-day streak{streak.extendedToday && streak.current > 1 ? "!" : ""}
-          </span>
-          <span className="block text-sm text-stone-600">
-            {streak.extendedToday
-              ? streak.current === 1
-                ? "Streak started. Come back tomorrow to keep it going."
-                : "Streak extended. See you tomorrow."
-              : "Today already counts for your streak."}
-          </span>
+        <p className="mt-4 text-stone-600">
+          {results.correctCount} of {results.totalCount} correct
         </p>
-      </div>
 
-      <div
-        className={`anim-rise-in mt-4 rounded-2xl border-2 p-4 text-left ${goal.met ? "border-green-200 bg-green-50" : "border-stone-200 bg-white"}`}
-        style={{ animationDelay: "1100ms" }}
-      >
-        <div className="mb-3 flex items-center justify-between gap-3">
-          <p className="font-display text-lg font-extrabold">
-            {goal.justMet ? "Daily goal reached!" : goal.met ? "Daily goal met" : "Daily goal"}
-          </p>
-          <p className="text-sm font-semibold text-stone-700">
-            {goal.todayXp} / {goal.goal} XP
+        <dl
+          className={`anim-rise-in mt-6 divide-y divide-stone-100 ${card} text-left`}
+          style={{ animationDelay: "500ms" }}
+        >
+          {rows.map((row) => (
+            <div key={row.label} className="flex justify-between px-6 py-4">
+              <dt className="text-stone-600">{row.label}</dt>
+              <dd className="font-display font-extrabold text-wine-700">+{row.xp} XP</dd>
+            </div>
+          ))}
+        </dl>
+
+        <div
+          className={`anim-rise-in mt-4 flex items-center gap-4 ${card} p-6 text-left`}
+          style={{ animationDelay: "800ms" }}
+        >
+          <span className={`inline-block shrink-0 ${streak.extendedToday ? "anim-flicker" : ""}`} style={{ animationDelay: "1100ms" }}>
+            <FlameIcon className="size-9 text-wine-600" />
+          </span>
+          <p>
+            <span className="block font-display text-lg font-extrabold">
+              {streak.current}-day streak{streak.extendedToday && streak.current > 1 ? "!" : ""}
+            </span>
+            <span className="block text-base text-stone-600">
+              {streak.extendedToday
+                ? streak.current === 1
+                  ? "Streak started. Come back tomorrow to keep it going."
+                  : "Streak extended. See you tomorrow."
+                : "Today already counts for your streak."}
+            </span>
           </p>
         </div>
-        <GoalBar percent={goal.percent} met={goal.met} fromPercent={goalBefore} delayMs={GOAL_DELAY} label="Daily goal progress" />
-        {!goal.met && <p className="mt-2 text-sm text-stone-600">{goal.goal - goal.todayXp} XP to go today.</p>}
-      </div>
 
-      <button type="button" onClick={onContinue} className={`${primaryButton} mt-8`} autoFocus>
-        Continue
-      </button>
+        <div
+          className={`anim-rise-in mt-4 ${card} p-6 text-left ${goal.met ? "bg-wine-50!" : ""}`}
+          style={{ animationDelay: "1100ms" }}
+        >
+          <div className="mb-4 flex items-center justify-between gap-4">
+            <p className="font-display text-lg font-extrabold">
+              {goal.justMet ? "Daily goal reached!" : goal.met ? "Daily goal met" : "Daily goal"}
+            </p>
+            <p className="text-base font-bold text-stone-700">
+              {goal.todayXp} / {goal.goal} XP
+            </p>
+          </div>
+          <GoalBar percent={goal.percent} met={goal.met} fromPercent={goalBefore} delayMs={GOAL_DELAY} label="Daily goal progress" />
+          {!goal.met && <p className="mt-4 text-base text-stone-600">{goal.goal - goal.todayXp} XP to go today.</p>}
+        </div>
+
+        <button type="button" onClick={onContinue} className={`${primaryButton} mt-8`} autoFocus>
+          Continue
+        </button>
+      </div>
     </div>
   );
 }

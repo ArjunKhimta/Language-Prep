@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { formatWait } from "@/lib/client-api";
 import { OUT_OF_HEARTS_WORD } from "@/lib/feedback-words";
 import { MAX_HEARTS } from "@/lib/game/hearts";
+import { PaperShapes } from "../decor/PaperShapes";
 import { primaryButton, secondaryButton } from "../styles";
 import { HeartIcon } from "./TopBar";
 
@@ -18,37 +19,40 @@ export function FailedScreen({ nextHeartAt, onReview, onBack }: Props) {
   const wait = nextHeartAt ? formatWait(nextHeartAt, now) : null;
 
   return (
-    <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-5 py-8 text-center">
-      <div className="flex justify-center gap-1.5" role="img" aria-label={`0 of ${MAX_HEARTS} hearts left`}>
-        {Array.from({ length: MAX_HEARTS }, (_, i) => (
-          // The empty hearts wobble in one after another.
-          <span key={i} className="anim-wobble inline-block" style={{ animationDelay: `${i * 90}ms` }}>
-            <HeartIcon className="size-9 text-stone-300" />
-          </span>
-        ))}
+    <div className="relative isolate flex flex-1 flex-col overflow-hidden">
+      <PaperShapes placement="empty" />
+      <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-4 sm:px-6 pt-16 pb-10 text-center">
+        <div className="flex justify-center gap-2" role="img" aria-label={`0 of ${MAX_HEARTS} hearts left`}>
+          {Array.from({ length: MAX_HEARTS }, (_, i) => (
+            // The empty hearts wobble in one after another.
+            <span key={i} className="anim-wobble inline-block" style={{ animationDelay: `${i * 90}ms` }}>
+              <HeartIcon className="size-9 text-stone-300" />
+            </span>
+          ))}
+        </div>
+        <h1 className="mt-6 text-3xl font-black text-wine-700" lang="de">
+          {OUT_OF_HEARTS_WORD.de}
+        </h1>
+        <p className="mt-2 text-stone-600">{OUT_OF_HEARTS_WORD.en}</p>
+        <p className="mt-4 text-stone-600">
+          This lesson has ended, so it doesn&apos;t count and earns no XP. Your mistakes are saved for review.
+        </p>
+        <div className="mt-8 rounded-[1.75rem] bg-wine-50 p-6">
+          <p className="text-base text-wine-800">A heart comes back every 4 hours.</p>
+          {wait && (
+            <p className="mt-2 font-display text-xl font-extrabold text-wine-900" aria-live="polite">
+              {wait === "now" ? "Your next heart is ready." : `Next heart ${wait}`}
+            </p>
+          )}
+        </div>
+        <button type="button" onClick={onReview} className={`${primaryButton} mt-8`} autoFocus>
+          Practise review to earn hearts
+        </button>
+        <p className="mt-2 text-base text-stone-600">Each right answer in review gives back a heart.</p>
+        <button type="button" onClick={onBack} className={`${secondaryButton} mt-4 w-full`}>
+          Back to path
+        </button>
       </div>
-      <h1 className="mt-5 text-3xl font-black text-wine-700" lang="de">
-        {OUT_OF_HEARTS_WORD.de}
-      </h1>
-      <p className="text-stone-500">{OUT_OF_HEARTS_WORD.en}</p>
-      <p className="mt-3 text-stone-600">
-        This lesson has ended, so it doesn&apos;t count and earns no XP. Your mistakes are saved for review.
-      </p>
-      <div className="mt-6 rounded-2xl border-2 border-wine-200 bg-wine-50 p-4">
-        <p className="text-sm text-wine-800">A heart comes back every 4 hours.</p>
-        {wait && (
-          <p className="mt-1 font-display text-xl font-extrabold text-wine-900" aria-live="polite">
-            {wait === "now" ? "Your next heart is ready." : `Next heart ${wait}`}
-          </p>
-        )}
-      </div>
-      <button type="button" onClick={onReview} className={`${primaryButton} mt-8`} autoFocus>
-        Practise review to earn hearts
-      </button>
-      <p className="mt-2 text-sm text-stone-600">Each right answer in review gives back a heart.</p>
-      <button type="button" onClick={onBack} className={`${secondaryButton} mt-4 w-full`}>
-        Back to path
-      </button>
     </div>
   );
 }

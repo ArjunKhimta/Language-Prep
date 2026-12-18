@@ -46,21 +46,6 @@ export function LockIcon(props: IconProps) {
   );
 }
 
-export const EXERCISE_TYPE_LABELS: Record<ExerciseTypeName, string> = {
-  MULTIPLE_CHOICE: "Multiple choice",
-  WORD_BANK: "Word bank",
-  FILL_BLANK: "Fill in the blank",
-  LISTENING: "Listening",
-};
-
-/** A soft tint per exercise type for its icon chip. Icon colour on its tint is 5.6:1 or more. */
-export const EXERCISE_TYPE_TINTS: Record<ExerciseTypeName, string> = {
-  MULTIPLE_CHOICE: "bg-violet-50 text-violet-700",
-  WORD_BANK: "bg-sky-50 text-sky-700",
-  FILL_BLANK: "bg-pink-50 text-pink-700",
-  LISTENING: "bg-cyan-50 text-cyan-800",
-};
-
 export function ExerciseTypeIcon({ type, className }: IconProps & { type: ExerciseTypeName }) {
   switch (type) {
     case "MULTIPLE_CHOICE":

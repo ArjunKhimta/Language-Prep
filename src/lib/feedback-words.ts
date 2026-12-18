@@ -22,6 +22,8 @@ export const WRONG_WORDS: readonly FeedbackWord[] = [
 ];
 
 export const PERFECT_LESSON_WORD: FeedbackWord = { de: "Perfekt!", en: "Perfect!" };
+/** The login tagline: the first part is plain, the second gets the gold highlight. */
+export const TAGLINE = { de: ["Lern Deutsch,", "Schritt für Schritt"], en: "Learn German, step by step." } as const;
 export const LESSON_DONE_WORD: FeedbackWord = { de: "Gut gemacht!", en: "Well done!" };
 export const OUT_OF_HEARTS_WORD: FeedbackWord = { de: "Keine Herzen mehr", en: "No hearts left" };
 

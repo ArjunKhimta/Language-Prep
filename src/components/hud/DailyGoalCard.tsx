@@ -1,4 +1,5 @@
 import type { ProgressSummary } from "@/lib/me";
+import { card } from "../styles";
 import { GoalBar } from "./GoalBar";
 import { CheckIcon } from "../path/icons";
 import { TargetIcon } from "./icons";
@@ -10,25 +11,25 @@ export function DailyGoalCard({ goal }: { goal: ProgressSummary["dailyGoal"] }) 
   return (
     <section
       aria-labelledby="daily-goal-title"
-      className={`rounded-2xl border-2 p-4 ${goal.met ? "border-green-200 bg-green-50" : "border-stone-200 bg-white"}`}
+      className={`${card} p-6 ${goal.met ? "bg-wine-50!" : ""}`}
     >
-      <div className="mb-3 flex items-center justify-between gap-3">
+      <div className="mb-4 flex items-center justify-between gap-4">
         <h2 id="daily-goal-title" className="flex items-center gap-2 text-lg">
           {goal.met ? (
-            <span className="flex size-6 items-center justify-center rounded-full bg-green-500 text-white">
+            <span className="flex size-6 items-center justify-center rounded-full bg-wine-600 text-white">
               <CheckIcon className="size-4" />
             </span>
           ) : (
-            <TargetIcon className="size-6 text-gold-500" />
+            <TargetIcon className="size-6 text-wine-600" />
           )}
           {goal.met ? "Daily goal met" : "Daily goal"}
         </h2>
-        <p className="text-sm font-semibold text-stone-700">
+        <p className="text-base font-bold text-stone-700">
           {goal.todayXp} / {goal.goal} XP
         </p>
       </div>
       <GoalBar percent={goal.percent} met={goal.met} label="Daily goal progress" />
-      <p className="mt-2 text-sm text-stone-600">
+      <p className="mt-4 text-base text-stone-600">
         {goal.met ? "Great work today. Extra lessons still earn XP." : `${left} XP to go today.`}
       </p>
     </section>

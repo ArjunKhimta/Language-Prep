@@ -39,8 +39,8 @@ export function Listening({ text, value, onChange, disabled, labelledBy }: Props
     <div className="space-y-6">
       {voice.status === "none" ? (
         // DECISIONS.md §10: no German voice on this device, so show the text instead.
-        <div className="rounded-2xl bg-gold-50 p-4 ring-2 ring-gold-200">
-          <p className="text-sm text-gold-900">This device has no German voice, so here is the sentence to type:</p>
+        <div className="rounded-3xl bg-stone-100 p-6">
+          <p className="text-base text-stone-700">This device has no German voice, so here is the sentence to type:</p>
           <p className="mt-2 text-2xl font-medium" lang="de">
             {text}
           </p>
@@ -51,7 +51,7 @@ export function Listening({ text, value, onChange, disabled, labelledBy }: Props
             type="button"
             onClick={() => play(1)}
             disabled={voice.status !== "ready"}
-            className="btn-3d flex size-24 items-center justify-center rounded-3xl bg-wine-600 text-white [--btn-edge:var(--color-wine-800)] hover:bg-wine-700 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-wine-600 disabled:opacity-50"
+            className="btn-3d flex size-24 items-center justify-center rounded-3xl bg-gold-500 text-wine-900 [--btn-edge:var(--color-gold-600)] hover:bg-gold-400 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-wine-600 disabled:opacity-50"
             aria-label="Play the sentence"
           >
             <SpeakerIcon className="size-12" />
@@ -60,7 +60,7 @@ export function Listening({ text, value, onChange, disabled, labelledBy }: Props
             type="button"
             onClick={() => play(0.7)}
             disabled={voice.status !== "ready"}
-            className={`${tile} flex min-h-14 items-center gap-2 border-stone-200 px-4 font-display text-lg font-extrabold text-wine-700 [--btn-edge:var(--color-stone-200)] disabled:opacity-50`}
+            className={`${tile} flex min-h-14 items-center gap-2 border-stone-200 bg-white px-4 font-display text-lg font-extrabold text-stone-800 [--btn-edge:var(--color-stone-300)] disabled:opacity-50`}
             aria-label="Play the sentence slowly"
           >
             <SpeakerIcon className="size-6" /> Slow
@@ -68,7 +68,7 @@ export function Listening({ text, value, onChange, disabled, labelledBy }: Props
         </div>
       )}
 
-      <div className="space-y-3">
+      <div className="space-y-4">
         <input
           ref={inputRef}
           value={value}

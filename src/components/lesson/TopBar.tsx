@@ -18,11 +18,11 @@ export function TopBar({ answered, total, hearts, heartLosses, heartGains = 0, q
   const lastChange = heartLosses > 0 ? "lost" : heartGains > 0 ? "gained" : null;
 
   return (
-    <div className="mx-auto flex w-full max-w-2xl items-center gap-3 px-4 pt-3">
+    <div className="mx-auto flex w-full max-w-2xl items-center gap-4 px-4 pt-4">
       <button
         type="button"
         onClick={onQuit}
-        className="flex size-12 shrink-0 items-center justify-center rounded-xl text-stone-400 hover:bg-stone-100 hover:text-wine-700 focus-visible:outline-3 focus-visible:outline-wine-600"
+        className="flex size-12 shrink-0 items-center justify-center rounded-xl text-stone-600 hover:bg-stone-100 hover:text-wine-700 focus-visible:outline-3 focus-visible:outline-wine-600"
         aria-label={quitLabel}
       >
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={3} strokeLinecap="round" aria-hidden="true" className="size-6">
@@ -37,10 +37,10 @@ export function TopBar({ answered, total, hearts, heartLosses, heartGains = 0, q
         aria-valuemax={total}
         aria-valuenow={answered}
         aria-valuetext={`${answered} of ${total} exercises answered`}
-        className="h-5 flex-1 overflow-hidden rounded-full bg-stone-200"
+        className="h-5 flex-1 overflow-hidden rounded-full bg-stone-200/80"
       >
         <div
-          className="relative h-full overflow-hidden rounded-full bg-gold-500 transition-[width] duration-500 ease-out"
+          className="relative h-full overflow-hidden rounded-full bg-wine-500 transition-[width] duration-500 ease-out"
           style={{ width: `${percent}%` }}
         >
           {/* A highlight along the top, and a shine that sweeps across on each step. */}

@@ -19,6 +19,7 @@ The full brief and my architecture decisions are imported below. DECISIONS.md is
 - Don't commit, push or deploy unless I ask.
 - Before calling a milestone done: run the build, lint and tests; list each acceptance criterion it covers and how you checked it; tell me how to check it by hand.
 - Keep README.md up to date: setup steps, environment variables, test login and known limitations.
+- Spacing follows an 8-point scale (tokens in `src/app/globals.css`). Every padding, margin, gap and space-* is 8, 16, 24, 32, 40, 48 or 64 px (Tailwind steps 2, 4, 6, 8, 10, 12, 16). 4 px (step 1) only for tiny spots: icon-to-label gaps and padding inside badges, never margins. No arbitrary spacing values unless they're multiples of 8 px. Tap targets stay at least 48 px (`min-h-12`), and body text is 16 px on a 24 px line. Page gutters are `px-4 sm:px-6`; cards use `p-6`. `tests/spacing.test.ts` fails on anything off the scale.
 
 ## Acceptance criteria
 
@@ -72,7 +73,7 @@ The full brief and my architecture decisions are imported below. DECISIONS.md is
 - [x] M2: Lesson content as data, learning path with unlocking
 - [x] M3: Lesson player with exercise types, instant feedback, progress bar and results screen
 - [x] M4: XP, streak, hearts and daily goal
-- [ ] M5: Review queue
+- [x] M5: Review queue
 - [ ] M6: AI feature
 - [ ] M7: Mobile polish, README and final checks
 

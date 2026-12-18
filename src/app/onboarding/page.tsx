@@ -4,20 +4,24 @@ import { Suspense } from "react";
 import { db } from "@/lib/db";
 import { OnboardingForm } from "@/components/OnboardingForm";
 import { Wordmark } from "@/components/Wordmark";
+import { PaperShapes } from "@/components/decor/PaperShapes";
 
 export const metadata: Metadata = { title: "Get started · Language Prep" };
 
 // The proxy only lets logged-in users who haven't onboarded reach this page.
 export default function OnboardingPage() {
   return (
-    <main className="mx-auto w-full max-w-lg flex-1 px-5 py-8 sm:py-12">
-      <p className="mb-6 text-center text-2xl">
-        <Wordmark />
-      </p>
-      <Suspense fallback={<p className="text-center text-stone-500">Loading courses…</p>}>
-        <CourseStep />
-      </Suspense>
-    </main>
+    <div className="relative isolate flex flex-1 flex-col overflow-hidden">
+      <PaperShapes placement="onboarding" />
+      <main className="mx-auto w-full max-w-lg flex-1 px-4 sm:px-6 py-10 sm:py-16">
+        <p className="mb-10 text-center text-4xl sm:text-5xl">
+          <Wordmark />
+        </p>
+        <Suspense fallback={<p className="text-center text-stone-600">Loading courses…</p>}>
+          <CourseStep />
+        </Suspense>
+      </main>
+    </div>
   );
 }
 

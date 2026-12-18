@@ -50,3 +50,13 @@ export function formatWait(until: string | Date, now: Date = new Date()): string
   if (hours === 0) return `in ${rest} min`;
   return rest === 0 ? `in ${hours} h` : `in ${hours} h ${rest} min`;
 }
+
+/** The short form for tight spaces such as the stats pill: "next 3h12m", "next 4h", "next 25m", or "next: now". */
+export function formatWaitShort(until: string | Date, now: Date = new Date()): string {
+  const minutes = Math.ceil((new Date(until).getTime() - now.getTime()) / 60_000);
+  if (minutes <= 0) return "next: now";
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  if (hours === 0) return `next ${rest}m`;
+  return rest === 0 ? `next ${hours}h` : `next ${hours}h${rest}m`;
+}

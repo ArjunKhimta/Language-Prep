@@ -5,6 +5,7 @@ import type { AnswerResponse, CompleteResponse, StartAttemptResponse } from "@/l
 import { postJson } from "@/lib/client-api";
 import type { ClientExercise } from "@/lib/exercises";
 import { ExerciseView } from "../exercises/ExerciseView";
+import { TypeLabel } from "../exercise-types";
 import { primaryButton } from "../styles";
 import { FailedScreen } from "./FailedScreen";
 import { FeedbackSheet } from "./FeedbackSheet";
@@ -130,7 +131,7 @@ export function LessonPlayer({ start, onExit }: Props) {
   if (phase.name === "ended") {
     return (
       <Screen>
-        <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-5 text-center">
+        <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-4 sm:px-6 text-center">
           <h1 className="text-2xl">{phase.message}</h1>
           <button type="button" onClick={() => onExit()} className={`${primaryButton} mt-8`}>
             Back to path
@@ -154,7 +155,8 @@ export function LessonPlayer({ start, onExit }: Props) {
           onQuit={() => setQuitting(true)}
         />
 
-        <main className="mx-auto w-full max-w-2xl flex-1 overflow-y-auto px-4 py-6">
+        <main className="mx-auto w-full max-w-2xl flex-1 overflow-y-auto px-4 sm:px-6 py-6">
+          <TypeLabel type={exercise.type} className="mb-4" />
           <h1 id={promptId} className="mb-6 text-2xl text-stone-900 sm:text-3xl">
             {exercise.prompt}
           </h1>
@@ -181,7 +183,7 @@ export function LessonPlayer({ start, onExit }: Props) {
           <div className="border-t-2 border-stone-200 bg-white px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4">
             <div className="mx-auto w-full max-w-2xl">
               {(phase.name === "answering" || phase.name === "completing") && phase.error && (
-                <p role="alert" className="mb-3 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">
+                <p role="alert" className="mb-4 rounded-xl bg-red-50 px-4 py-4 text-base text-red-700">
                   {phase.error}
                 </p>
               )}

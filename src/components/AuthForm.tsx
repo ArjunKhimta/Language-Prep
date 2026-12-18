@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useState, type FormEvent } from "react";
-import { primaryButton, textInput } from "./styles";
+import { link, primaryButton, textInput } from "./styles";
 
 type Mode = "login" | "signup";
 
@@ -48,19 +48,19 @@ export function AuthForm({ mode }: { mode: Mode }) {
   }
 
   return (
-    <form onSubmit={onSubmit} className="space-y-4" noValidate>
+    <form onSubmit={onSubmit} className="space-y-6" noValidate>
       {isSignup && (
-        <label className="block space-y-1.5">
-          <span className="text-sm font-medium text-stone-700">Name</span>
+        <label className="block space-y-2">
+          <span className="text-sm font-semibold text-stone-700">Name</span>
           <input name="name" type="text" autoComplete="name" required maxLength={50} className={textInput} />
         </label>
       )}
-      <label className="block space-y-1.5">
-        <span className="text-sm font-medium text-stone-700">Email</span>
+      <label className="block space-y-2">
+        <span className="text-sm font-semibold text-stone-700">Email</span>
         <input name="email" type="email" autoComplete="email" inputMode="email" required className={textInput} />
       </label>
-      <label className="block space-y-1.5">
-        <span className="text-sm font-medium text-stone-700">Password</span>
+      <label className="block space-y-2">
+        <span className="text-sm font-semibold text-stone-700">Password</span>
         <input
           name="password"
           type="password"
@@ -69,11 +69,11 @@ export function AuthForm({ mode }: { mode: Mode }) {
           minLength={isSignup ? 8 : undefined}
           className={textInput}
         />
-        {isSignup && <span className="block text-sm text-stone-500">At least 8 characters.</span>}
+        {isSignup && <span className="block text-base text-stone-500">At least 8 characters.</span>}
       </label>
 
       {error && (
-        <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">
+        <p role="alert" className="rounded-xl bg-red-50 px-4 py-4 text-base text-red-700">
           {error}
         </p>
       )}
@@ -82,11 +82,11 @@ export function AuthForm({ mode }: { mode: Mode }) {
         {pending ? "Please wait…" : isSignup ? "Create account" : "Log in"}
       </button>
 
-      <p className="text-center text-sm text-stone-600">
+      <p className="text-center text-base text-stone-600">
         {isSignup ? "Already have an account? " : "New here? "}
         <Link
           href={isSignup ? "/login" : "/signup"}
-          className="inline-block py-2 font-bold text-wine-600 underline-offset-2 hover:underline"
+          className={`${link} inline-block py-2`}
         >
           {isSignup ? "Log in" : "Create an account"}
         </Link>

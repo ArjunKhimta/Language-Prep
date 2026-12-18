@@ -1,5 +1,6 @@
-import { formatWait } from "@/lib/client-api";
+import { formatWait, formatWaitShort } from "@/lib/client-api";
 import type { ProgressSummary } from "@/lib/me";
+import { card } from "../styles";
 import { HeartIcon } from "../lesson/TopBar";
 import { BoltIcon, FlameIcon } from "./icons";
 
@@ -10,7 +11,7 @@ export function StatsBar({ summary, now = new Date() }: { summary: ProgressSumma
   const heartsFull = hearts.current >= hearts.max;
 
   return (
-    <div className="grid grid-cols-3 gap-2">
+    <div className="grid grid-cols-3 gap-2 sm:gap-4">
       <Pill
         label={
           streak.activeToday
@@ -19,11 +20,11 @@ export function StatsBar({ summary, now = new Date() }: { summary: ProgressSumma
               ? `${streak.current}-day streak. Do a lesson today to keep it`
               : "No streak yet. Do a lesson today to start one"
         }
-        icon={<FlameIcon className={`size-6 ${streak.activeToday ? "text-gold-500" : "text-stone-300"}`} />}
+        icon={<FlameIcon className={`size-6 ${streak.activeToday ? "text-wine-600" : "text-stone-300"}`} />}
         value={streak.current}
         sub={streak.activeToday ? "streak" : streak.current > 0 ? "do 1 today" : "start today"}
       />
-      <Pill label={`${totalXp} XP in total`} icon={<BoltIcon className="size-6 text-gold-500" />} value={totalXp} sub="total XP" />
+      <Pill label={`${totalXp} XP in total`} icon={<BoltIcon className="size-6 text-wine-600" />} value={totalXp} sub="total XP" />
       <Pill
         label={
           heartsFull
@@ -32,7 +33,7 @@ export function StatsBar({ summary, now = new Date() }: { summary: ProgressSumma
         }
         icon={<HeartIcon className={`size-6 ${hearts.current > 0 ? "text-wine-600" : "text-stone-300"}`} />}
         value={hearts.current}
-        sub={heartsFull ? "hearts" : hearts.nextHeartAt ? formatWait(hearts.nextHeartAt, now).replace(/^in /, "") : "hearts"}
+        sub={heartsFull ? "hearts" : hearts.nextHeartAt ? formatWaitShort(hearts.nextHeartAt, now) : "hearts"}
       />
     </div>
   );
@@ -40,7 +41,7 @@ export function StatsBar({ summary, now = new Date() }: { summary: ProgressSumma
 
 function Pill({ label, icon, value, sub }: { label: string; icon: React.ReactNode; value: number; sub: string }) {
   return (
-    <div className="flex min-h-16 items-center gap-1.5 rounded-2xl border-2 border-stone-200 bg-white px-2 py-2 sm:gap-2 sm:px-3 [&>svg]:size-5 sm:[&>svg]:size-6">
+    <div className={`${card} flex min-h-18 items-center gap-1 rounded-3xl px-2 py-4 sm:gap-2 sm:px-4 [&>svg]:size-5 sm:[&>svg]:size-6`}>
       {icon}
       <p className="min-w-0">
         <span className="sr-only">{label}</span>

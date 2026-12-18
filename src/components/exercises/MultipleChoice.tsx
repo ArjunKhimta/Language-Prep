@@ -16,7 +16,7 @@ export function MultipleChoice({ options, value, onChange, disabled, labelledBy,
   const revealed = correctAnswer != null;
 
   return (
-    <div role="radiogroup" aria-labelledby={labelledBy} className="grid gap-3 sm:grid-cols-2">
+    <div role="radiogroup" aria-labelledby={labelledBy} className="grid gap-4 sm:grid-cols-2">
       {options.map((option) => {
         const selected = option === value;
         const isRight = revealed && option === correctAnswer;
@@ -28,10 +28,10 @@ export function MultipleChoice({ options, value, onChange, disabled, labelledBy,
           : isWrongPick
             ? "border-red-500 bg-red-50 text-red-900 [--btn-edge:var(--color-red-500)]"
             : revealed
-              ? "border-stone-200 text-stone-400 [--btn-edge:var(--color-stone-200)]"
+              ? "border-stone-200 bg-white text-stone-500 [--btn-edge:var(--color-stone-200)]"
               : selected
                 ? "border-gold-500 bg-gold-50 text-stone-900 [--btn-edge:var(--color-gold-600)]"
-                : "border-stone-200 hover:border-stone-300 [--btn-edge:var(--color-stone-200)]";
+                : "border-stone-200 bg-white hover:border-stone-300 [--btn-edge:var(--color-stone-200)]";
 
         return (
           <button
@@ -41,7 +41,7 @@ export function MultipleChoice({ options, value, onChange, disabled, labelledBy,
             aria-checked={selected}
             disabled={disabled}
             onClick={() => onChange(option)}
-            className={`${tile} flex min-h-14 items-center justify-between gap-3 px-4 py-3 text-left text-lg font-semibold ${look}`}
+            className={`${tile} flex min-h-14 items-center justify-between gap-4 px-4 py-4 text-left text-lg font-semibold ${look}`}
           >
             <span>{option}</span>
             {isRight && (

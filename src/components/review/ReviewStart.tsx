@@ -42,13 +42,14 @@ export function ReviewStart({ dueCount }: { dueCount: number }) {
   }
 
   if (state.name === "empty") {
-    return <p className="mt-6 rounded-xl bg-green-50 px-4 py-3 text-green-800">All caught up! Nothing is due right now.</p>;
+    // The page refreshes into its "All caught up" state (start() calls router.refresh()).
+    return <p className="mt-6 rounded-2xl bg-stone-100 px-4 py-4 text-stone-700">All caught up! Nothing is due right now.</p>;
   }
 
   return (
     <>
       {state.name === "idle" && state.error && (
-        <p role="alert" className="mt-6 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">
+        <p role="alert" className="mt-6 rounded-xl bg-red-50 px-4 py-4 text-base text-red-700">
           {state.error}
         </p>
       )}

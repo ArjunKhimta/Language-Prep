@@ -45,7 +45,7 @@ export function QuitSheet({
         <p id="quit-body" className="mt-2 text-stone-600">
           {body}
         </p>
-        <div className="mt-6 flex flex-col gap-3">
+        <div className="mt-6 flex flex-col gap-4">
           <button ref={stayRef} type="button" onClick={onStay} className={primaryButton}>
             Keep learning
           </button>

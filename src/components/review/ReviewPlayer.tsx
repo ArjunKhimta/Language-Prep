@@ -10,6 +10,7 @@ import { FeedbackSheet } from "../lesson/FeedbackSheet";
 import { QuitSheet } from "../lesson/QuitSheet";
 import { Screen } from "../lesson/Screen";
 import { TopBar } from "../lesson/TopBar";
+import { TypeLabel } from "../exercise-types";
 import { primaryButton } from "../styles";
 import { ReviewSummary, type ReviewStats } from "./ReviewSummary";
 
@@ -139,9 +140,10 @@ export function ReviewPlayer({ start, onExit, onAgain }: Props) {
           onQuit={() => setQuitting(true)}
         />
 
-        <main className="mx-auto w-full max-w-2xl flex-1 overflow-y-auto px-4 py-6">
-          <p className="mb-2 font-display text-xs font-extrabold uppercase tracking-wider text-wine-600">
-            {turn.retry ? "One more try" : `Review · box ${turn.item.box}`}
+        <main className="mx-auto w-full max-w-2xl flex-1 overflow-y-auto px-4 sm:px-6 py-6">
+          <p className="mb-4 flex flex-wrap items-center gap-x-2 gap-y-1">
+            <TypeLabel type={turn.item.exercise.type} />
+            <span className="text-sm font-semibold text-stone-600">{turn.retry ? "One more try" : `Review · box ${turn.item.box}`}</span>
           </p>
           <h1 id={promptId} className="mb-6 text-2xl text-stone-900 sm:text-3xl">
             {turn.item.exercise.prompt}
@@ -171,7 +173,7 @@ export function ReviewPlayer({ start, onExit, onAgain }: Props) {
           <div className="border-t-2 border-stone-200 bg-white px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4">
             <div className="mx-auto w-full max-w-2xl">
               {phase.name === "answering" && phase.error && (
-                <p role="alert" className="mb-3 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">
+                <p role="alert" className="mb-4 rounded-xl bg-red-50 px-4 py-4 text-base text-red-700">
                   {phase.error}
                 </p>
               )}
@@ -200,7 +202,7 @@ export function ReviewPlayer({ start, onExit, onAgain }: Props) {
 function ReviewOutcome({ result, willRepeat }: { result: ReviewAnswerResponse; willRepeat: boolean }) {
   if (!result.correct) {
     return (
-      <p className="mt-3 font-semibold text-red-900">
+      <p className="mt-4 font-semibold text-red-900">
         Back to box 1. {willRepeat ? "You’ll get one more try at the end." : "It stays in your review queue."}
       </p>
     );
@@ -214,7 +216,7 @@ function ReviewOutcome({ result, willRepeat }: { result: ReviewAnswerResponse; w
       : null;
 
   return (
-    <p className="mt-3 text-green-900">
+    <p className="mt-4 text-green-900">
       <span className="font-display font-extrabold text-green-700">{rewards}</span>
       {where && <span className="block">{where}</span>}
     </p>

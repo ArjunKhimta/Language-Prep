@@ -37,10 +37,10 @@ async function LearningPath() {
   const nextLessonId = path.units.flatMap((unit) => unit.lessons).find((lesson) => lesson.status === "unlocked")?.id;
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-10">
       <div className="space-y-4">
         <div>
-          <p className="text-sm font-medium text-stone-500">Hallo, {user.name}</p>
+          <p className="text-base font-semibold text-stone-600">Hallo, {user.name}</p>
           <h1 className="text-3xl font-black text-wine-700">{path.course.name}</h1>
         </div>
         <StatsBar summary={summary} />
@@ -52,12 +52,12 @@ async function LearningPath() {
         <section key={unit.id} aria-labelledby={`unit-${unit.id}`}>
           <h2
             id={`unit-${unit.id}`}
-            className={`mb-3 rounded-2xl border-b-4 px-4 py-3 text-white ${UNIT_COLOURS[(unit.order - 1) % UNIT_COLOURS.length]}`}
+            className={`mb-4 rounded-3xl border-b-4 px-6 py-4 text-white ${UNIT_COLOURS[(unit.order - 1) % UNIT_COLOURS.length]}`}
           >
             <span className="block font-display text-xs font-extrabold uppercase tracking-wider text-white/85">Unit {unit.order}</span>
             <span className="block font-display text-xl font-black">{unit.title}</span>
           </h2>
-          <ol className="space-y-3">
+          <ol className="space-y-4">
             {unit.lessons.map((lesson) => (
               <li key={lesson.id}>
                 <LessonCard lesson={lesson} isNext={lesson.id === nextLessonId} />
@@ -72,17 +72,17 @@ async function LearningPath() {
 
 function PathSkeleton() {
   return (
-    <div className="space-y-3" aria-busy="true" aria-label="Loading your path">
+    <div className="space-y-4" aria-busy="true" aria-label="Loading your path">
       <div className="h-8 w-40 animate-pulse rounded-lg bg-stone-200" />
       <div className="grid grid-cols-3 gap-2">
         {[0, 1, 2].map((i) => (
-          <div key={i} className="h-16 animate-pulse rounded-2xl bg-stone-200" />
+          <div key={i} className="h-16 animate-pulse rounded-3xl bg-stone-200" />
         ))}
       </div>
-      <div className="h-24 animate-pulse rounded-2xl bg-stone-200" />
-      <div className="h-16 animate-pulse rounded-2xl bg-stone-200" />
+      <div className="h-28 animate-pulse rounded-3xl bg-stone-200" />
+      <div className="h-20 animate-pulse rounded-3xl bg-stone-200" />
       {[0, 1, 2, 3].map((i) => (
-        <div key={i} className="h-20 animate-pulse rounded-2xl bg-stone-200" />
+        <div key={i} className="h-24 animate-pulse rounded-3xl bg-stone-200" />
       ))}
     </div>
   );
