@@ -40,6 +40,25 @@ export function refillHearts(state: HeartState, now: Date): RefilledHearts {
 }
 
 /**
+ * A correct review answer (DECISIONS.md §8): refill first, then add one heart
+ * (never above 5). Reaching 5 stops the timer; otherwise the running timer
+ * carries on, so a review heart doesn't reset the wait for the next free one.
+ */
+export function gainHeart(state: HeartState, now: Date): Omit<RefilledHearts, "changed"> & { gained: boolean } {
+  const refilled = refillHearts(state, now);
+  if (refilled.hearts >= MAX_HEARTS) {
+    return { hearts: MAX_HEARTS, heartsUpdatedAt: refilled.heartsUpdatedAt, nextHeartAt: null, gained: false };
+  }
+  const hearts = refilled.hearts + 1;
+  return {
+    hearts,
+    heartsUpdatedAt: refilled.heartsUpdatedAt,
+    nextHeartAt: hearts >= MAX_HEARTS ? null : new Date(refilled.heartsUpdatedAt.getTime() + HEART_REFILL_MS),
+    gained: true,
+  };
+}
+
+/**
  * A wrong answer in a lesson: refill first, then take one heart (never below 0).
  * Dropping from full starts the refill timer now; otherwise the running timer
  * carries on.

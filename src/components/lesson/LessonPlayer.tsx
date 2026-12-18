@@ -4,15 +4,13 @@ import { useCallback, useState, type FormEvent } from "react";
 import type { AnswerResponse, CompleteResponse, StartAttemptResponse } from "@/lib/api-types";
 import { postJson } from "@/lib/client-api";
 import type { ClientExercise } from "@/lib/exercises";
-import { FillBlank } from "../exercises/FillBlank";
-import { Listening } from "../exercises/Listening";
-import { MultipleChoice } from "../exercises/MultipleChoice";
-import { WordBank } from "../exercises/WordBank";
+import { ExerciseView } from "../exercises/ExerciseView";
 import { primaryButton } from "../styles";
 import { FailedScreen } from "./FailedScreen";
 import { FeedbackSheet } from "./FeedbackSheet";
 import { QuitSheet } from "./QuitSheet";
 import { ResultsScreen } from "./ResultsScreen";
+import { Screen } from "./Screen";
 import { TopBar } from "./TopBar";
 
 type Phase =
@@ -24,7 +22,11 @@ type Phase =
   | { name: "failed"; nextHeartAt: string | null }
   | { name: "ended"; message: string };
 
-type Props = { start: StartAttemptResponse; onExit: () => void };
+type Props = {
+  start: StartAttemptResponse;
+  /** Leave the player: to the path, or to review practice from the out-of-hearts screen. */
+  onExit: (to?: "/learn" | "/review") => void;
+};
 
 /**
  * Plays one lesson attempt: answer, see feedback, continue, then the results.
@@ -114,14 +116,14 @@ export function LessonPlayer({ start, onExit }: Props) {
   if (phase.name === "results") {
     return (
       <Screen>
-        <ResultsScreen results={phase.results} onContinue={onExit} />
+        <ResultsScreen results={phase.results} onContinue={() => onExit()} />
       </Screen>
     );
   }
   if (phase.name === "failed") {
     return (
       <Screen>
-        <FailedScreen nextHeartAt={phase.nextHeartAt} onBack={onExit} />
+        <FailedScreen nextHeartAt={phase.nextHeartAt} onReview={() => onExit("/review")} onBack={() => onExit()} />
       </Screen>
     );
   }
@@ -130,7 +132,7 @@ export function LessonPlayer({ start, onExit }: Props) {
       <Screen>
         <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-5 text-center">
           <h1 className="text-2xl">{phase.message}</h1>
-          <button type="button" onClick={onExit} className={`${primaryButton} mt-8`}>
+          <button type="button" onClick={() => onExit()} className={`${primaryButton} mt-8`}>
             Back to path
           </button>
         </div>
@@ -197,50 +199,7 @@ export function LessonPlayer({ start, onExit }: Props) {
         )}
       </form>
 
-      {quitting && <QuitSheet onStay={stay} onQuit={onExit} />}
+      {quitting && <QuitSheet onStay={stay} onQuit={() => onExit()} />}
     </Screen>
   );
-}
-
-/** Full-screen layer over the app header, like an app's lesson screen. */
-function Screen({ children }: { children: React.ReactNode }) {
-  // Scrolls when a screen (e.g. results on a short phone) is taller than the viewport.
-  return <div className="fixed inset-0 z-20 flex flex-col overflow-y-auto bg-cream">{children}</div>;
-}
-
-type ExerciseViewProps = {
-  exercise: ClientExercise;
-  text: string;
-  onText: (value: string) => void;
-  words: number[];
-  onWords: (value: number[]) => void;
-  disabled: boolean;
-  promptId: string;
-  /** Set after checking, so the exercise can show the right answer in place. */
-  correctAnswer: string | null;
-};
-
-/** Picks the component for the exercise type. Each one renders only from its own data. */
-function ExerciseView({ exercise, text, onText, words, onWords, disabled, promptId, correctAnswer }: ExerciseViewProps) {
-  switch (exercise.type) {
-    case "MULTIPLE_CHOICE":
-      return (
-        <MultipleChoice
-          options={exercise.data.options}
-          value={text || null}
-          onChange={onText}
-          disabled={disabled}
-          labelledBy={promptId}
-          correctAnswer={correctAnswer}
-        />
-      );
-    case "WORD_BANK":
-      return <WordBank words={exercise.data.words} value={words} onChange={onWords} disabled={disabled} />;
-    case "FILL_BLANK":
-      return (
-        <FillBlank sentence={exercise.data.sentence} value={text} onChange={onText} disabled={disabled} labelledBy={promptId} />
-      );
-    case "LISTENING":
-      return <Listening text={exercise.data.text} value={text} onChange={onText} disabled={disabled} labelledBy={promptId} />;
-  }
 }

@@ -16,12 +16,13 @@ import type { Prisma } from "@/generated/prisma/client";
 
 export type Outcome<T> = { ok: true; body: T } | { ok: false; status: number; body: ApiErrorBody };
 
-const fail = (status: number, body: ApiErrorBody): Outcome<never> => ({ ok: false, status, body });
+export const fail = (status: number, body: ApiErrorBody): Outcome<never> => ({ ok: false, status, body });
 
 // Neon may be far from a developer's machine; on Vercel it's close by.
-const TX_OPTIONS = { maxWait: 10_000, timeout: 20_000 };
+export const TX_OPTIONS = { maxWait: 10_000, timeout: 20_000 };
 
-async function lockUser(tx: Prisma.TransactionClient, userId: string) {
+/** Locks the user row for the rest of the transaction, so requests for one user run one at a time. */
+export async function lockUser(tx: Prisma.TransactionClient, userId: string) {
   await tx.$queryRaw`SELECT "id" FROM "User" WHERE "id" = ${userId} FOR UPDATE`;
   return tx.user.findUniqueOrThrow({ where: { id: userId }, select: { hearts: true, heartsUpdatedAt: true } });
 }

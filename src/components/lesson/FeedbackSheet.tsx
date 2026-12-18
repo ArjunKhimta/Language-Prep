@@ -6,7 +6,9 @@ import { feedbackWord } from "@/lib/feedback-words";
 import { correctButton, wrongButton } from "../styles";
 
 type Props = {
-  result: AnswerResponse;
+  result: Pick<AnswerResponse, "correct" | "correctAnswer" | "note"> & { answeredCount: number };
+  /** An extra line under the answer, e.g. review's "+1 XP · +1 heart". */
+  extra?: React.ReactNode;
   /** Label of the button: "Continue", or "See results" on the last exercise. */
   continueLabel: string;
 };
@@ -14,7 +16,7 @@ type Props = {
 // Slides up in place of the Check button after each answer, with a German
 // word (Super!, Fast perfekt!, Leider nicht) and its English gloss. The
 // Continue button submits the lesson form, so Enter also moves on.
-export function FeedbackSheet({ result, continueLabel }: Props) {
+export function FeedbackSheet({ result, extra, continueLabel }: Props) {
   const buttonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -63,6 +65,8 @@ export function FeedbackSheet({ result, continueLabel }: Props) {
         )}
 
         {result.note && <p className="mt-3 text-green-900">{result.note}</p>}
+
+        {extra}
 
         {/* M6 adds the "Why?" button here. */}
 

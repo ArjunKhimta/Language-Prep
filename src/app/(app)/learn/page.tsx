@@ -3,7 +3,9 @@ import { Suspense } from "react";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { getProgressSummary } from "@/lib/me";
 import { getPath } from "@/lib/path";
+import { getReviewSummary } from "@/lib/review";
 import { DailyGoalCard } from "@/components/hud/DailyGoalCard";
+import { ReviewCard } from "@/components/hud/ReviewCard";
 import { StatsBar } from "@/components/hud/StatsBar";
 import { LessonCard } from "@/components/path/LessonCard";
 
@@ -25,9 +27,10 @@ async function LearningPath() {
   if (!user?.courseId) {
     return <p className="text-stone-600">Your session has ended. Please log out and log in again.</p>;
   }
-  const [path, summary] = await Promise.all([
+  const [path, summary, review] = await Promise.all([
     getPath({ id: user.id, courseId: user.courseId }),
     getProgressSummary(user),
+    getReviewSummary(user.id),
   ]);
   if (!path) return <p className="text-stone-600">This course isn&apos;t available.</p>;
 
@@ -42,6 +45,7 @@ async function LearningPath() {
         </div>
         <StatsBar summary={summary} />
         <DailyGoalCard goal={summary.dailyGoal} />
+        <ReviewCard {...review} />
       </div>
 
       {path.units.map((unit) => (
@@ -76,6 +80,7 @@ function PathSkeleton() {
         ))}
       </div>
       <div className="h-24 animate-pulse rounded-2xl bg-stone-200" />
+      <div className="h-16 animate-pulse rounded-2xl bg-stone-200" />
       {[0, 1, 2, 3].map((i) => (
         <div key={i} className="h-20 animate-pulse rounded-2xl bg-stone-200" />
       ))}

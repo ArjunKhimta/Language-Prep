@@ -6,7 +6,7 @@
 // - Content removed from the JSON is deleted, along with users' review items
 //   and attempt answers for it.
 // - Re-running it resets the demo account, with its history relative to today
-//   (see seedDemoAccount). Its review items are added in M5.
+//   (see seedDemoAccount), including two review items due now.
 
 import { existsSync } from "node:fs";
 import { PrismaNeon } from "@prisma/adapter-neon";
@@ -21,6 +21,13 @@ if (existsSync(".env")) process.loadEnvFile(".env");
 
 const DEMO_EMAIL = "demo@langprep.app";
 const DEMO_PASSWORD = "GermanDemo123";
+
+// The demo's two wrong answers in Lesson 1, which make its two review items.
+// The seed fails if these exercises are no longer in the content.
+const DEMO_MISTAKES = [
+  { exerciseId: "de-u1-l1-e4", answer: "kommen" }, // Woher ___ du? (kommst)
+  { exerciseId: "de-u1-l1-e2", answer: "Hello" }, // What does “Tschüss” mean? (Bye)
+];
 
 type Tx = Prisma.TransactionClient;
 
@@ -77,8 +84,9 @@ async function seedCourseContent(tx: Tx, { course, units, lessons }: CourseBundl
 /**
  * The demo account (DECISIONS.md §6), with dates relative to the day the seed
  * runs, in the time zone of the machine running it:
- * - Lesson 1 completed yesterday at 18:00 (7 of 8), Lesson 2 completed just now
+ * - Lesson 1 completed yesterday at 18:00 (6 of 8), Lesson 2 completed just now
  *   (8 of 8), so Lesson 3 is unlocked and the streak is 2.
+ * - Lesson 1's two mistakes are in the review queue, box 1, due now.
  * - Daily goal 30 with 23 XP today, so one more lesson reaches it.
  * - 4 hearts with the refill timer running, so "next heart in …" shows.
  * Re-running it deletes the demo's progress and starts again.
@@ -98,7 +106,7 @@ async function seedDemoAccount(db: PrismaClient) {
   if (!first || !second) throw new Error("The demo needs at least two German lessons");
 
   const history = [
-    { lesson: first, correct: first._count.exercises - 1, finishedAt: atLocalTime(yesterday, 18, timeZone), date: yesterday },
+    { lesson: first, correct: first._count.exercises - DEMO_MISTAKES.length, finishedAt: atLocalTime(yesterday, 18, timeZone), date: yesterday },
     { lesson: second, correct: second._count.exercises, finishedAt: now, date: today },
   ].map((entry) => {
     const total = entry.lesson._count.exercises;
@@ -163,6 +171,13 @@ async function seedDemoAccount(db: PrismaClient) {
           data: { userId, date: toDbDate(entry.date), xpEarned: entry.xp, lessonsCompleted: 1 },
         });
       }
+
+      // Lesson 1's mistakes, put in the queue when it was played yesterday and due now.
+      for (const mistake of DEMO_MISTAKES) {
+        await tx.reviewItem.create({
+          data: { userId, exerciseId: mistake.exerciseId, box: 1, dueAt: history[0].finishedAt, timesWrong: 1, lastWrongAnswer: mistake.answer },
+        });
+      }
     },
     { maxWait: 20_000, timeout: 60_000 },
   );
@@ -172,6 +187,7 @@ async function seedDemoAccount(db: PrismaClient) {
     console.log(`  ${entry.date}: “${entry.lesson.title}” ${entry.correct}/${entry.total}, ${entry.xp} XP`);
   }
   console.log(`  streak 2, ${totalXp} XP total, ${history[1].xp}/${demo.dailyXpGoal} XP today, ${demo.hearts} hearts`);
+  console.log(`  ${DEMO_MISTAKES.length} review items due now: ${DEMO_MISTAKES.map((m) => m.exerciseId).join(", ")}`);
 }
 
 async function main() {

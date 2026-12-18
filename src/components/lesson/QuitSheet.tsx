@@ -3,7 +3,21 @@
 import { useEffect, useRef } from "react";
 import { primaryButton, secondaryButton } from "../styles";
 
-export function QuitSheet({ onStay, onQuit }: { onStay: () => void; onQuit: () => void }) {
+type Props = {
+  onStay: () => void;
+  onQuit: () => void;
+  title?: string;
+  body?: string;
+  quitLabel?: string;
+};
+
+export function QuitSheet({
+  onStay,
+  onQuit,
+  title = "Quit this lesson?",
+  body = "Your progress in this lesson won’t be saved. Hearts you’ve lost stay lost.",
+  quitLabel = "Quit lesson",
+}: Props) {
   const stayRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -26,17 +40,17 @@ export function QuitSheet({ onStay, onQuit }: { onStay: () => void; onQuit: () =
         className="w-full max-w-md rounded-t-3xl bg-white p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-xl sm:rounded-3xl"
       >
         <h2 id="quit-title" className="text-2xl text-wine-700">
-          Quit this lesson?
+          {title}
         </h2>
         <p id="quit-body" className="mt-2 text-stone-600">
-          Your progress in this lesson won&apos;t be saved. Hearts you&apos;ve lost stay lost.
+          {body}
         </p>
         <div className="mt-6 flex flex-col gap-3">
           <button ref={stayRef} type="button" onClick={onStay} className={primaryButton}>
             Keep learning
           </button>
           <button type="button" onClick={onQuit} className={`${secondaryButton} w-full text-red-700`}>
-            Quit lesson
+            {quitLabel}
           </button>
         </div>
       </div>

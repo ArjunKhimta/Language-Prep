@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { formatWait } from "@/lib/client-api";
 import { getProgressSummary } from "@/lib/me";
+import { getReviewSummary } from "@/lib/review";
 import { findLesson, getPath, lockedMessage } from "@/lib/path";
 import { StatsBar } from "@/components/hud/StatsBar";
 import { LessonStart } from "@/components/lesson/LessonStart";
@@ -30,9 +31,10 @@ async function LessonIntro({ params }: { params: PageProps<"/lesson/[lessonId]">
   if (!user?.courseId) {
     return <p className="text-stone-600">Your session has ended. Please log out and log in again.</p>;
   }
-  const [path, summary] = await Promise.all([
+  const [path, summary, review] = await Promise.all([
     getPath({ id: user.id, courseId: user.courseId }),
     getProgressSummary(user),
+    getReviewSummary(user.id),
   ]);
   const lesson = path ? findLesson(path, lessonId) : null;
   if (!lesson) notFound();
@@ -79,9 +81,16 @@ async function LessonIntro({ params }: { params: PageProps<"/lesson/[lessonId]">
                 </p>
               </div>
             </div>
-            <button type="button" disabled className={`${primaryButton} mt-4`}>
-              Start lesson
-            </button>
+            {review.dueCount > 0 ? (
+              // Review is how hearts come back (DECISIONS.md §8), so it's the main action here.
+              <Link href="/review" className={`${primaryButton} mt-4`}>
+                Practise review to earn hearts
+              </Link>
+            ) : (
+              <button type="button" disabled className={`${primaryButton} mt-4`}>
+                Start lesson
+              </button>
+            )}
           </>
         ) : (
           <LessonStart lessonId={lesson.id} />

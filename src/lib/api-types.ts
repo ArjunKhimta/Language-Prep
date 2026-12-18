@@ -44,7 +44,48 @@ export type CompleteResponse = {
 /** Every error response. `code` is set where the client needs to react differently. */
 export type ApiErrorBody = {
   error: string;
-  code?: "LOCKED" | "NO_HEARTS" | "ATTEMPT_FINISHED" | "ALREADY_COMPLETED" | "ATTEMPT_FAILED" | "NOT_FINISHED";
+  code?:
+    | "LOCKED"
+    | "NO_HEARTS"
+    | "ATTEMPT_FINISHED"
+    | "ALREADY_COMPLETED"
+    | "ATTEMPT_FAILED"
+    | "NOT_FINISHED"
+    | "NOT_DUE";
   nextHeartAt?: string | null;
   status?: AttemptStatus;
+};
+
+/** One review item to practise: the exercise without its answer. */
+export type ReviewItemForClient = {
+  reviewItemId: string;
+  box: number;
+  timesWrong: number;
+  exercise: ClientExercise;
+};
+
+/** GET /api/review */
+export type ReviewListResponse = {
+  items: ReviewItemForClient[];
+  /** All due items, which can be more than the session's `items`. */
+  dueCount: number;
+  hearts: { current: number; max: number; nextHeartAt: string | null };
+};
+
+/** POST /api/review/:reviewItemId/answer */
+export type ReviewAnswerResponse = {
+  correct: boolean;
+  correctAnswer: string;
+  note: string | null;
+  /** True when a correct answer in box 5 took the item out of the queue. */
+  removed: boolean;
+  /** The item's box now, or null if removed. */
+  box: number | null;
+  /** When it's due again, or null if removed. Now, after a wrong answer. */
+  nextDueAt: string | null;
+  xpEarned: number;
+  hearts: number;
+  heartGained: boolean;
+  nextHeartAt: string | null;
+  dailyGoal: { goal: number; todayXp: number; met: boolean; justMet: boolean; percent: number };
 };

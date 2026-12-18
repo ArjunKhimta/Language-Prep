@@ -34,11 +34,11 @@ export function LessonStart({ lessonId }: { lessonId: string }) {
     });
   }
 
-  function exit() {
+  function exit(to: "/learn" | "/review" = "/learn") {
     // Next.js keeps visited pages alive in the background, so reset here:
     // coming back to this lesson later shows the Start button, not old results.
     setState({ name: "idle" });
-    router.push("/learn");
+    router.push(to);
     router.refresh(); // so the path shows the newly completed lesson
   }
 

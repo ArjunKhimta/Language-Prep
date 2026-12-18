@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { HEART_REFILL_MS, MAX_HEARTS, loseHeart, refillHearts } from "@/lib/game/hearts";
+import { HEART_REFILL_MS, MAX_HEARTS, gainHeart, loseHeart, refillHearts } from "@/lib/game/hearts";
 
 const HOUR = 60 * 60 * 1000;
 const start = new Date("2026-03-01T08:00:00Z");
@@ -98,5 +98,47 @@ describe("losing a heart", () => {
 
   it("takes the last heart", () => {
     expect(loseHeart({ hearts: 1, heartsUpdatedAt: start }, at(1 * HOUR)).hearts).toBe(0);
+  });
+});
+
+describe("gaining a heart in review", () => {
+  it("fills the last heart and stops the timer", () => {
+    expect(gainHeart({ hearts: 4, heartsUpdatedAt: start }, at(HOUR))).toEqual({
+      hearts: 5,
+      heartsUpdatedAt: start,
+      nextHeartAt: null,
+      gained: true,
+    });
+  });
+
+  it("keeps the running timer when hearts are still below 5", () => {
+    expect(gainHeart({ hearts: 2, heartsUpdatedAt: start }, at(HOUR))).toEqual({
+      hearts: 3,
+      heartsUpdatedAt: start,
+      nextHeartAt: at(4 * HOUR),
+      gained: true,
+    });
+  });
+
+  it("gains nothing at 5 hearts", () => {
+    expect(gainHeart({ hearts: 5, heartsUpdatedAt: start }, at(HOUR))).toMatchObject({ hearts: 5, nextHeartAt: null, gained: false });
+  });
+
+  it("works from 0, the out-of-hearts case", () => {
+    expect(gainHeart({ hearts: 0, heartsUpdatedAt: start }, at(HOUR))).toMatchObject({ hearts: 1, nextHeartAt: at(4 * HOUR), gained: true });
+  });
+
+  it("applies a due refill first, then adds the review heart", () => {
+    // 2 hearts, 4h1m later: the refill makes 3 (timer moves on 4h), review makes 4.
+    expect(gainHeart({ hearts: 2, heartsUpdatedAt: start }, at(4 * HOUR + 60_000))).toEqual({
+      hearts: 4,
+      heartsUpdatedAt: at(4 * HOUR),
+      nextHeartAt: at(8 * HOUR),
+      gained: true,
+    });
+  });
+
+  it("gains nothing when a due refill has already filled the hearts", () => {
+    expect(gainHeart({ hearts: 4, heartsUpdatedAt: start }, at(4 * HOUR))).toMatchObject({ hearts: 5, gained: false });
   });
 });

@@ -45,18 +45,24 @@ export const onboardingSchema = z.object({
 
 // One answer: a string for multiple choice, fill in the blank and listening,
 // or the chosen words in order for a word bank.
+const givenAnswer = z.union(
+  [
+    z.string().trim().min(1, "Type or choose an answer first").max(200, "That answer is too long"),
+    z.array(z.string().min(1).max(40)).min(1, "Choose some words first").max(20, "That answer is too long"),
+  ],
+  { error: "Answer must be text or a list of words" },
+);
+
 export const answerSchema = z.object({
   exerciseId: z.string().min(1).max(100),
-  answer: z.union(
-    [
-      z.string().trim().min(1, "Type or choose an answer first").max(200, "That answer is too long"),
-      z.array(z.string().min(1).max(40)).min(1, "Choose some words first").max(20, "That answer is too long"),
-    ],
-    { error: "Answer must be text or a list of words" },
-  ),
+  answer: givenAnswer,
 });
+
+/** A review answer: the item is in the URL, so only the answer is sent. */
+export const reviewAnswerSchema = z.object({ answer: givenAnswer });
 
 export type SignupInput = z.infer<typeof signupSchema>;
 export type LoginInput = z.infer<typeof loginSchema>;
 export type OnboardingInput = z.infer<typeof onboardingSchema>;
 export type AnswerInput = z.infer<typeof answerSchema>;
+export type ReviewAnswerInput = z.infer<typeof reviewAnswerSchema>;

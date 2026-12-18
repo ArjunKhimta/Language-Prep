@@ -8,14 +8,22 @@ export type ApiResult<T> =
   | { ok: false; status: number; error: ApiErrorBody }
   | { ok: false; status: 0; error: ApiErrorBody; offline: true };
 
-export async function postJson<T>(url: string, body?: unknown): Promise<ApiResult<T>> {
+export function postJson<T>(url: string, body?: unknown): Promise<ApiResult<T>> {
+  return request<T>(url, {
+    method: "POST",
+    headers: body === undefined ? undefined : { "Content-Type": "application/json" },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+}
+
+export function getJson<T>(url: string): Promise<ApiResult<T>> {
+  return request<T>(url, { method: "GET", cache: "no-store" });
+}
+
+async function request<T>(url: string, init: RequestInit): Promise<ApiResult<T>> {
   let response: Response;
   try {
-    response = await fetch(url, {
-      method: "POST",
-      headers: body === undefined ? undefined : { "Content-Type": "application/json" },
-      body: body === undefined ? undefined : JSON.stringify(body),
-    });
+    response = await fetch(url, init);
   } catch {
     return {
       ok: false,

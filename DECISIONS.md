@@ -91,6 +91,7 @@ Hearts (starting number, when one is lost, how they refill, what happens at zero
 - Refill 1 every 4 hours, worked out on the server from heartsUpdatedAt whenever the user is loaded, so no scheduled job is needed.
 - Each correct answer in review practice also gives back 1 heart.
 - At zero, the current lesson ends as failed (no XP, not marked complete), and new lessons can't be started until a heart refills or is earned back in review. Review practice is always open.
+- Hearts are deliberately not a hard wall. Every heart lost comes from a wrong answer, which puts that exercise in the review queue, and a correct review answer gives the heart back. So a learner at zero can always earn hearts back by reviewing their mistakes. The point of hearts here is to push people to review, not to lock them out.
 XP (per correct answer, per lesson, any bonus): 1 XP per correct answer, plus the lesson's xpReward (10) when it's completed, plus 5 for a perfect lesson. Replaying a completed lesson earns XP again. 1 XP per correct review answer.
 Daily goal options: 10 (casual), 20 (regular), 30 (serious), 50 (intense), chosen at onboarding.
 
