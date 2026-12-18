@@ -56,6 +56,7 @@ Bite-sized German lessons with a learning path, a Learn step before each lesson,
 
   Every button and link is at least 48 px tall (checked by `tests/tap-targets.test.ts`), spacing follows an 8-point scale (`tests/spacing.test.ts`), long German words wrap with hyphens instead of overflowing, and on Android the on-screen keyboard shrinks the page so the Check button stays in view.
 - A **weekly leaderboard**: this week's top 10 learners by XP (lessons and review), Monday to Sunday in your time zone, with your own rank underneath if you're further down. It shows first names only (the sign-up form says so), and the path has a card with your place. Six sample learners, labelled "Sample", keep the demo company.
+- An **admin panel for lessons** at `/admin` (admins and the read-only demo admin only): every unit and lesson with completions and how each exercise is doing, the most missed exercises, each lesson's Learn step and exercises with their answers, "Preview as learner", and Export JSON. Admins and the path's Admin card are described under [Admin](#admin).
 - Friendly 404 and error pages ("Something went wrong", with Try again), an app icon, and a web manifest so "Add to Home Screen" shows the right name and colours.
 - Basic security headers on every response (`nosniff`, no framing, a strict referrer policy, camera and location turned off, and the microphone allowed only for the site's own pages, for speaking exercises).
 
@@ -72,6 +73,13 @@ The demo account is created by `npm run db:seed`, already onboarded, with some h
 - 4 of 5 hearts, with the next one on its way.
 - Two mistakes from "Greetings and introductions" in the review queue, due now. One right review answer fills the hearts back up to 5.
 - 4th on this week's leaderboard, behind three sample learners; the nearest is a few XP ahead, so one more lesson moves the demo up a place.
+
+### Admin (read-only demo)
+
+Email: `admin@langprep.app`
+Password: `AdminDemo123`
+
+Created by the seed. It opens the admin panel (the "Admin: lessons" card on the path, or `/admin`) and can see everything, preview exercises as a learner and export lessons, but can't save changes, since its login is public.
 
 ## Run locally
 
@@ -97,6 +105,18 @@ You need Node.js 22 or newer (developed on Node 24) and a Postgres database. The
 
 Other commands: `npm test` (all tests), `npm run lint`, `npm run build`.
 
+### Admin
+
+Admins are given their role by hand, like the seed. Sign up in the app first, then:
+
+```bash
+npm run admin:grant -- you@example.com           # ADMIN: can see (and edit) lessons
+npm run admin:grant -- you@example.com viewer    # ADMIN_VIEWER: can only look
+npm run admin:grant -- you@example.com learner   # back to a normal learner
+```
+
+The role is checked in the database on every admin page and request. Export JSON downloads a lesson as `<lesson id>.json` in the same format as `content/de/lessons/`: save it over that lesson's file (for example `de-u1-l1.json` over `u1-l1-greetings.json`) and commit it. The JSON files are the source of truth, and `npm run db:seed` loads them again.
+
 ### Tests
 
 `npm test` runs Vitest. It covers:
@@ -104,7 +124,8 @@ Other commands: `npm test` (all tests), `npm run lint`, `npm run build`.
 - **Game rules and logic:** answer matching (umlauts, capitals, articles), spoken-answer matching and "Can't speak now", the streak across midnight and time zones, hearts, XP and hints, unlocking, the review boxes, the match check, the leaderboard (weeks, ties, first names) and login rate limiting.
 - **Content:** every lesson file, including the rule that Learn cards only use the lesson's own words, with the right articles.
 - **Explain my mistake:** the cache, the daily limit, failures and refusals, with Gemini mocked (tests never call the real API).
-- **Components:** the Learn step, the Hint button, the feedback sheet's focus and the speaking exercise (with a fake speech recognition), rendered in jsdom.
+- **Components:** the Learn step, the Hint button, the feedback sheet's focus, the speaking exercise (with a fake speech recognition), the admin views and preview, and the tall screens' focus, rendered in jsdom.
+- **Admin:** roles, exercise stats and the most missed list, and Export JSON giving back every real lesson exactly.
 - **Guards over the whole codebase:**
   - text colours keep 4.5:1 contrast (`palette`);
   - spacing stays on the 8-point scale (`spacing`);
@@ -136,7 +157,8 @@ On Vercel, set the same four variables in the project settings.
 
 - `content/de/`: the lessons as JSON: exercises, Learn cards and tips. `prisma/`: the schema, migrations and the seed.
 - `src/app/`: pages (`(auth)`, `onboarding`, `(app)` for logged-in users) and the API routes in `src/app/api/`, one folder per endpoint.
-- `src/lib/`: server logic. `src/lib/game/` holds the pure game rules (no database), `src/lib/ai/` the Gemini feature, `src/lib/auth/` sessions, passwords and login rate limiting.
+- `src/lib/`: server logic. `src/lib/game/` holds the pure game rules (no database), `src/lib/ai/` the Gemini feature, `src/lib/auth/` sessions, passwords and login rate limiting, `src/lib/admin/` the admin roles, stats and export.
+- `scripts/grant-admin.ts`: gives an account an admin role (`npm run admin:grant`).
 - `src/components/`: React components. `src/proxy.ts`: the auth gate for pages and APIs.
 - `tests/`: Vitest tests.
 
@@ -168,4 +190,6 @@ Every Claude Code session used to build this project is in `ai-chat-history/`, u
 - The leaderboard shows your first name to other learners in the course. There's no setting to hide it.
 - The sample learners' XP is fixed when the seed runs. When a new week starts they drop off the board, so the demo can be alone on it until the seed runs again.
 - The leaderboard counts each learner's XP by their own calendar days, so for learners in very different time zones the week's edge can be a few hours apart.
+- The admin panel's Export JSON writes standard two-space JSON, so a committed export changes the formatting of the hand-written files (the content is the same). Its file name is the lesson id, not the repo's file name.
+- Admin pages for someone who isn't an admin show the 404 page, but with status 200 (the same Cache Components limit as `/lesson/nope`); the admin API answers 403.
 - There's no Content-Security-Policy header. Next.js adds inline scripts, so a strict policy would need nonces on every page; the other basic security headers are set.

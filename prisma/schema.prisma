@@ -19,6 +19,14 @@ enum ExerciseType {
   SPEAKING
 }
 
+// Who can open the admin panel (DECISIONS.md §6): ADMIN can see and edit
+// lessons, ADMIN_VIEWER (the public demo admin) can only look.
+enum UserRole {
+  LEARNER
+  ADMIN
+  ADMIN_VIEWER
+}
+
 enum AttemptStatus {
   IN_PROGRESS
   COMPLETED
@@ -105,6 +113,8 @@ model User {
   // A sample learner made by the seed for the weekly leaderboard: labelled
   // "Sample" there, with a random unknown password so nobody can log in as one.
   isSample        Boolean   @default(false)
+  // Granted by hand with `npm run admin:grant`; the seed makes the demo admin.
+  role            UserRole  @default(LEARNER)
   createdAt       DateTime  @default(now())
 
   course         Course?          @relation(fields: [courseId], references: [id])

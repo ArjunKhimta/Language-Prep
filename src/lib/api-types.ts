@@ -86,6 +86,50 @@ export type ReviewItemForClient = {
 };
 
 /** GET /api/review */
+/** How an exercise is doing with learners, in the admin panel. */
+export type AdminExerciseStats = { answered: number; correct: number; rightRate: number | null; inReview: number };
+
+/** GET /api/admin/lessons (admins and the read-only demo admin). */
+export type AdminOverviewResponse = {
+  canEdit: boolean;
+  courses: {
+    id: string;
+    name: string;
+    units: {
+      id: string;
+      order: number;
+      title: string;
+      lessons: {
+        id: string;
+        order: number;
+        title: string;
+        xpReward: number;
+        /** Learners who have completed it. */
+        completions: number;
+        exercises: { id: string; type: string; prompt: string; stats: AdminExerciseStats }[];
+      }[];
+    }[];
+  }[];
+  /** The exercises learners get wrong most, worst first. */
+  mostMissed: { id: string; type: string; prompt: string; stats: AdminExerciseStats }[];
+};
+
+/** GET /api/admin/lessons/:lessonId: the lesson in full, answers included. */
+export type AdminLessonResponse = {
+  canEdit: boolean;
+  lesson: {
+    id: string;
+    unitId: string;
+    order: number;
+    title: string;
+    xpReward: number;
+    learn: unknown;
+    unitTitle: string;
+    completions: number;
+    exercises: { id: string; order: number; type: string; prompt: string; data: unknown; stats: AdminExerciseStats }[];
+  };
+};
+
 /** GET /api/leaderboard: this week's top 10 (first names only) and your own place. */
 export type LeaderboardResponse = {
   weekStart: string; // Monday, "2026-12-14"

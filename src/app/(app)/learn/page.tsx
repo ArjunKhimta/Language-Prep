@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { canViewAdmin } from "@/lib/admin/roles";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { getProgressSummary } from "@/lib/me";
 import { getLeaderboard } from "@/lib/leaderboard";
@@ -10,6 +11,8 @@ import { LeaderboardCard } from "@/components/hud/LeaderboardCard";
 import { ReviewCard } from "@/components/hud/ReviewCard";
 import { StatsBar } from "@/components/hud/StatsBar";
 import { LessonCard } from "@/components/path/LessonCard";
+import { card } from "@/components/styles";
+import Link from "next/link";
 
 // Header strip colour per unit, by position (white text: wine 7.8:1, blue 6.5:1).
 const UNIT_COLOURS = ["bg-wine-600 border-wine-800", "bg-unit-blue border-unit-blue-dark"];
@@ -50,6 +53,17 @@ async function LearningPath() {
         <DailyGoalCard goal={summary.dailyGoal} />
         <ReviewCard {...review} />
         <LeaderboardCard you={leaderboard.you} />
+        {canViewAdmin(user.role) && (
+          <Link
+            href="/admin"
+            className={`${card} flex min-h-20 flex-col justify-center gap-2 p-6 transition hover:bg-stone-50 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-wine-600`}
+          >
+            <span className="font-display text-lg font-extrabold">Admin: lessons</span>
+            <span className="text-base text-stone-600">
+              {user.role === "ADMIN" ? "See, preview and export every lesson." : "Read-only: see, preview and export every lesson."}
+            </span>
+          </Link>
+        )}
       </div>
 
       {path.units.map((unit) => (

@@ -7,7 +7,8 @@
 //   and attempt answers for it.
 // - Re-running it resets the demo account, with its history relative to today
 //   (see seedDemoAccount), including two review items due now.
-// - It also resets the leaderboard's sample learners (see seedSampleLearners).
+// - It also resets the leaderboard's sample learners (see seedSampleLearners)
+//   and the read-only demo admin (see seedDemoAdmin).
 
 import { randomBytes } from "node:crypto";
 import { existsSync } from "node:fs";
@@ -24,6 +25,8 @@ if (existsSync(".env")) process.loadEnvFile(".env");
 
 const DEMO_EMAIL = "demo@langprep.app";
 const DEMO_PASSWORD = "GermanDemo123";
+const DEMO_ADMIN_EMAIL = "admin@langprep.app";
+const DEMO_ADMIN_PASSWORD = "AdminDemo123";
 
 // The demo's two wrong answers in Lesson 1, which make its two review items.
 // The seed fails if these exercises are no longer in the content.
@@ -255,6 +258,35 @@ async function seedSampleLearners(db: PrismaClient, demo: { weekXp: number; time
   );
 }
 
+/**
+ * The read-only demo admin (DECISIONS.md §6): its login is public in the
+ * README, so it can open the admin panel and see everything, but not save.
+ * Real admins are granted by hand with `npm run admin:grant`.
+ */
+async function seedDemoAdmin(db: PrismaClient, timeZone: string) {
+  const data = {
+    name: "Demo Admin",
+    passwordHash: await bcrypt.hash(DEMO_ADMIN_PASSWORD, 10),
+    role: "ADMIN_VIEWER" as const,
+    courseId: "de",
+    dailyXpGoal: 20,
+    timeZone,
+    totalXp: 0,
+    hearts: MAX_HEARTS,
+    currentStreak: 0,
+    longestStreak: 0,
+    lastActiveDate: null,
+  };
+  await db.$transaction(async (tx) => {
+    const user = await tx.user.upsert({ where: { email: DEMO_ADMIN_EMAIL }, create: { email: DEMO_ADMIN_EMAIL, ...data }, update: data, select: { id: true } });
+    await tx.lessonAttempt.deleteMany({ where: { userId: user.id } });
+    await tx.lessonProgress.deleteMany({ where: { userId: user.id } });
+    await tx.dailyActivity.deleteMany({ where: { userId: user.id } });
+    await tx.reviewItem.deleteMany({ where: { userId: user.id } });
+  });
+  console.log(`Demo admin (read-only): ${DEMO_ADMIN_EMAIL}`);
+}
+
 async function main() {
   const connectionString = process.env.DATABASE_URL;
   if (!connectionString) throw new Error("DATABASE_URL is not set");
@@ -280,6 +312,7 @@ async function main() {
 
     const demo = await seedDemoAccount(db);
     await seedSampleLearners(db, demo);
+    await seedDemoAdmin(db, demo.timeZone);
   } finally {
     await db.$disconnect();
   }

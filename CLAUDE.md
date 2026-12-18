@@ -86,6 +86,7 @@ The full brief and my architecture decisions are imported below. DECISIONS.md is
 - Build: `npm run build` (`prisma generate && next build`)
 - Database migrations: `npm run db:migrate` (create and apply in development), `npm run db:deploy` (apply existing ones, e.g. to production)
 - Seed database: `npm run db:seed` (by hand only, never on deploy; resets the demo account)
+- Admin role: `npm run admin:grant -- <email> [admin|viewer|learner]` (by hand, like the seed)
 
 ## Project structure
 
