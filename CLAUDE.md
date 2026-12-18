@@ -65,7 +65,7 @@ The full brief and my architecture decisions are imported below. DECISIONS.md is
 ### Submission
 - [x] Deployed on a free host, with the live URL in README.md.
 - [x] README.md covers running locally, environment variables, the test login and known limitations.
-- [ ] ai-chat-history/ holds every Claude Code session, unedited.
+- [x] ai-chat-history/ holds every Claude Code session, unedited.
 
 ## Milestones
 
@@ -75,7 +75,7 @@ The full brief and my architecture decisions are imported below. DECISIONS.md is
 - [x] M4: XP, streak, hearts and daily goal
 - [x] M5: Review queue
 - [x] M6: AI feature
-- [ ] M7: Mobile polish, README and final checks
+- [x] M7: Mobile polish, README and final checks
 
 ## Commands
 

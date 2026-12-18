@@ -1,0 +1,2131 @@
+ ▐▛███▛█   Claude Code v2.1.352
+▝▜██████▀  Opus 5.5 · Claude Pro
+ ▝▝   ▝▝   ~/Desktop/Codes/language-prep
+
+
+∷ Conversation compacted (ctrl+o to see history)
+
+  ⎿  Referenced file src/components/admin/LessonSettingsForm.tsx
+  ⎿  Referenced file src/components/admin/ExerciseEditor.tsx
+  ⎿  Referenced file src/lib/admin/forms.ts
+  ⎿  Referenced file tests/admin.test.ts
+  ⎿  Referenced file tests/tall-screens.test.ts
+
+⏺ Now the lesson view with answers, the Learn step, stats, export and the
+  learner preview.
+
+⏺ Bash(cat > src/components/admin/ExercisePreview.tsx <<'EOF'
+      "use client";…)
+  ⎿  src/app/admin/lessons/[lessonId]/page.tsx(16,63): error TS2344: Type '
+     "/admin/lessons/[lessonId]"' does not satisfy the constraint 'AppRoute
+     s'.
+     … +8 lines (ctrl+o to expand)
+  ⎿  Created src/components/admin/ExercisePreview.tsx +48
+       1 +"use client";                                                  
+       2 +                                                               
+       3 +import { useId, useState } from "react";                       
+       4 +import type { ClientExercise } from "@/lib/exercises";         
+       5 +import { ExerciseView } from "../exercises/ExerciseView";      
+       6 +import { secondaryButton } from "../styles";                   
+       7 +                                                               
+       8 +/**                                                            
+       9 + * "Preview as learner": the exercise rendered by the same comp
+         +onent learners                                                 
+      10 + * get, from the same data the browser receives (answers remove
+         +d). You can tap                                                
+      11 + * and type; nothing is sent or scored.                        
+      12 + */                                                            
+      13 +export function ExercisePreview({ exercise }: { exercise: Clien
+         +tExercise }) {                                                 
+      14 +  const [open, setOpen] = useState(false);                     
+      15 +  const [text, setText] = useState("");                        
+      16 +  const [words, setWords] = useState<number[]>([]);            
+      17 +  const [skipped, setSkipped] = useState(false);               
+      18 +  const id = useId();                                          
+      19 +  const promptId = `${id}-prompt`;                             
+      20 +                                                               
+      21 +  return (                                                     
+      22 +    <div className="mt-4">                                     
+      23 +      <button type="button" aria-expanded={open} aria-controls=
+         +{id} onClick={() => setOpen(!open)} className={`${secondaryButt
+         +on} w-full sm:w-auto`}>                                        
+      24 +        {open ? "Hide preview" : "Preview as learner"}         
+      25 +      </button>                                                
+      26 +      {open && (                                               
+      27 +        <div id={id} className="mt-4 rounded-2xl border-2 borde
+         +r-stone-200 bg-cream p-4 sm:p-6">                              
+      28 +          <p className="text-base text-stone-700">What learners
+         + see. Try it: nothing is sent or scored here.</p>              
+      29 +          <h4 id={promptId} className="mt-4 mb-6 text-2xl text-
+         +stone-900">                                                    
+      30 +            {exercise.prompt}                                  
+      31 +          </h4>                                                
+      32 +          <ExerciseView                                        
+      33 +            exercise={exercise}                                
+      34 +            text={text}                                        
+      35 +            onText={setText}                                   
+      36 +            words={words}                                      
+      37 +            onWords={setWords}                                 
+      38 +            disabled={false}                                   
+      39 +            promptId={promptId}                                
+      40 +            correctAnswer={null}                               
+     … +8 lines (ctrl+o to expand)
+  ⎿  Created src/components/admin/ExerciseDetails.tsx +84
+       1 +import { exerciseDataSchemas, type ExerciseTypeName } from "@/l
+         +ib/content/schema";                                            
+       2 +                                                               
+       3 +// An exercise's data written out for admins, answers included.
+       4 +                                                               
+       5 +function Row({ label, children }: { label: string; children: Re
+         +act.ReactNode }) {                                             
+       6 +  return (                                                     
+       7 +    <div className="grid gap-1 sm:grid-cols-[10rem_1fr] sm:gap-
+         +4">                                                            
+       8 +      <dt className="text-base font-semibold text-stone-600">{l
+         +abel}</dt>                                                     
+       9 +      <dd className="min-w-0 text-base text-stone-900">{childre
+         +n}</dd>                                                        
+      10 +    </div>                                                     
+      11 +  );                                                           
+      12 +}                                                              
+      13 +                                                               
+      14 +const de = (text: string) => (                                 
+      15 +  <span lang="de" className="font-medium">                     
+      16 +    {text}                                                     
+      17 +  </span>                                                      
+      18 +);                                                             
+      19 +const list = (items: string[]) => (items.length ? items.map((it
+         +em, i) => <span key={i}>{i > 0 && ", "}{de(item)}</span>) : <sp
+         +an className="text-stone-600">none</span>);                    
+      20 +                                                               
+      21 +export function ExerciseDetails({ type, data }: { type: Exercis
+         +eTypeName; data: unknown }) {                                  
+      22 +  const rows = details(type, data);                            
+      23 +  if (!rows) return <p className="text-base text-red-700">This 
+         +exercise&apos;s data doesn&apos;t match its type.</p>;         
+      24 +  return <dl className="space-y-2">{rows}</dl>;                
+      25 +}                                                              
+      26 +                                                               
+      27 +function details(type: ExerciseTypeName, data: unknown): React.
+         +ReactNode {                                                    
+      28 +  switch (type) {                                              
+      29 +    case "MULTIPLE_CHOICE": {                                  
+      30 +      const parsed = exerciseDataSchemas.MULTIPLE_CHOICE.safePa
+         +rse(data);                                                     
+      31 +      if (!parsed.success) return null;                        
+      32 +      return (                                                 
+      33 +        <>                                                     
+      34 +          <Row label="Options">{list(parsed.data.options)}</Row
+         +>                                                              
+      35 +          <Row label="Answer">{de(parsed.data.answer)}</Row>   
+      36 +        </>                                                    
+      37 +      );                                                       
+      38 +    }                                                          
+      39 +    case "WORD_BANK": {                                        
+      40 +      const parsed = exerciseDataSchemas.WORD_BANK.safeParse(da
+         +ta);                                                           
+     … +44 lines (ctrl+o to expand)
+  ⎿  Created src/app/admin/lessons/[lessonId]/page.tsx +129
+        1 +import { notFound } from "next/navigation";                   
+        2 +import { Suspense } from "react";                             
+        3 +import { getAdminUser } from "@/lib/admin/access";            
+        4 +import { getAdminLesson } from "@/lib/admin/content";         
+        5 +import { EMPTY_STATS } from "@/lib/admin/stats";              
+        6 +import { learnSchema, type ExerciseTypeName } from "@/lib/cont
+          +ent/schema";                                                  
+        7 +import { toClientExercise } from "@/lib/exercises";           
+        8 +import { BackLink, statsText, ViewerNote } from "@/components/
+          +admin/AdminParts";                                            
+        9 +import { ExerciseDetails } from "@/components/admin/ExerciseDe
+          +tails";                                                       
+       10 +import { ExercisePreview } from "@/components/admin/ExercisePr
+          +eview";                                                       
+       11 +import { TypeLabel } from "@/components/exercise-types";      
+       12 +import { card, eyebrow, secondaryButton } from "@/components/s
+          +tyles";                                                       
+       13 +                                                              
+       14 +// One lesson in full for admins: the Learn step, every exerci
+          +se with its                                                   
+       15 +// answers and stats, a preview as learners see it, and Export
+          + JSON.                                                        
+       16 +export default function AdminLessonPage({ params }: PageProps<
+          +"/admin/lessons/[lessonId]">) {                               
+       17 +  return (                                                    
+       18 +    <Suspense fallback={<div className="h-96 animate-pulse rou
+          +nded-[1.75rem] bg-stone-200" aria-busy="true" aria-label="Load
+          +ing the lesson" />}>                                          
+       19 +      <LessonView params={params} />                          
+       20 +    </Suspense>                                               
+       21 +  );                                                          
+       22 +}                                                             
+       23 +                                                              
+       24 +async function LessonView({ params }: { params: PageProps<"/ad
+          +min/lessons/[lessonId]">["params"] }) {                       
+       25 +  const { lessonId } = await params;                          
+       26 +  const user = await getAdminUser();                          
+       27 +  if (!user) notFound();                                      
+       28 +  const found = await getAdminLesson(lessonId);               
+       29 +  if (!found) notFound();                                     
+       30 +  const { lesson, stats } = found;                            
+       31 +  const learn = learnSchema.safeParse(lesson.learn);          
+       32 +                                                              
+       33 +  return (                                                    
+       34 +    <div className="space-y-8">                               
+       35 +      <div className="space-y-4">                             
+       36 +        <BackLink href="/admin">All lessons</BackLink>        
+       37 +        <div>                                                 
+       38 +          <p className={eyebrow}>                             
+       39 +            Unit {lesson.unit.order} · {lesson.unit.title}    
+       40 +          </p>                                                
+     … +89 lines (ctrl+o to expand)
+
+⏺ Bash(npx next typegen >/dev/null 2>&1; npx tsc --noEmit 2>&1 | head && echo
+      TSC-DONE)
+  ⎿  TSC-DONE
+
+⏺ Pages type-check. Now the demo admin in the seed and the grant script.
+
+⏺ Bash(python3 - <<'EOF'
+      def edit(p, pairs):…)
+  ⎿  15:    "db:seed": "tsx prisma/seed.ts",
+     16:    "admin:grant": "tsx scripts/grant-admin.ts"
+     6:const email = z.string().trim().toLowerCase().pipe(z.email("Enter a
+     … +4 lines (ctrl+o to expand)
+  ⎿  Updated prisma/seed.ts +34 -1
+       7  //   and attempt answers for it.
+       8  // - Re-running it resets the demo account, with its history re
+          lative to today
+       9  //   (see seedDemoAccount), including two review items due now.
+      10 -// - It also resets the leaderboard's sample learners (see seed
+         -SampleLearners).                                               
+      10 +// - It also resets the leaderboard's sample learners (see seed
+         +SampleLearners)                                                
+      11 +//   and the read-only demo admin (see seedDemoAdmin).         
+      12 
+      13  import { randomBytes } from "node:crypto";
+      14  import { existsSync } from "node:fs";
+     ...
+      25 
+      26  const DEMO_EMAIL = "demo@langprep.app";
+      27  const DEMO_PASSWORD = "GermanDemo123";
+      28 +const DEMO_ADMIN_EMAIL = "admin@langprep.app";                 
+      29 +const DEMO_ADMIN_PASSWORD = "AdminDemo123";                    
+      30 
+      31  // The demo's two wrong answers in Lesson 1, which make its two
+           review items.
+      32  // The seed fails if these exercises are no longer in the conte
+          nt.
+     ...
+      258    );
+      259  }
+      260 
+      261 +/**                                                           
+      262 + * The read-only demo admin (DECISIONS.md §6): its login is pu
+          +blic in the                                                   
+      263 + * README, so it can open the admin panel and see everything, 
+          +but not save.                                                 
+      264 + * Real admins are granted by hand with `npm run admin:grant`.
+      265 + */                                                           
+      266 +async function seedDemoAdmin(db: PrismaClient, timeZone: strin
+          +g) {                                                          
+      267 +  const data = {                                              
+      268 +    name: "Demo Admin",                                       
+      269 +    passwordHash: await bcrypt.hash(DEMO_ADMIN_PASSWORD, 10), 
+      270 +    role: "ADMIN_VIEWER" as const,                            
+      271 +    courseId: "de",                                           
+      272 +    dailyXpGoal: 20,                                          
+      273 +    timeZone,                                                 
+      274 +    totalXp: 0,                                               
+      275 +    hearts: MAX_HEARTS,                                       
+      276 +    currentStreak: 0,                                         
+      277 +    longestStreak: 0,                                         
+      278 +    lastActiveDate: null,                                     
+      279 +  };                                                          
+      280 +  await db.$transaction(async (tx) => {                       
+     … +19 lines (ctrl+o to expand)
+  ⎿  Created scripts/grant-admin.ts +47
+       1 +// Gives an existing account an admin role (DECISIONS.md §6). R
+         +un by hand:                                                    
+       2 +//                                                             
+       3 +//   npm run admin:grant -- you@example.com            → ADMIN 
+         +(can see and edit lessons)                                     
+       4 +//   npm run admin:grant -- you@example.com viewer     → ADMIN_
+         +VIEWER (can only look)                                         
+       5 +//   npm run admin:grant -- you@example.com learner    → LEARNE
+         +R (no admin panel)                                             
+       6 +//                                                             
+       7 +// The account must exist already (sign up first). It reads DAT
+         +ABASE_URL from .env.                                           
+       8 +                                                               
+       9 +import { existsSync } from "node:fs";                          
+      10 +import { PrismaNeon } from "@prisma/adapter-neon";             
+      11 +import { PrismaClient } from "../src/generated/prisma/client"; 
+      12 +                                                               
+      13 +if (existsSync(".env")) process.loadEnvFile(".env");           
+      14 +                                                               
+      15 +const ROLES = { admin: "ADMIN", viewer: "ADMIN_VIEWER", learner
+         +: "LEARNER" } as const;                                        
+      16 +                                                               
+      17 +async function main() {                                        
+      18 +  const [email, roleArg = "admin"] = process.argv.slice(2);    
+      19 +  const role = ROLES[roleArg.toLowerCase() as keyof typeof ROLE
+         +S];                                                            
+      20 +  if (!email || !role) {                                       
+      21 +    console.error("Usage: npm run admin:grant -- <email> [admin
+         +|viewer|learner]");                                            
+      22 +    process.exit(1);                                           
+      23 +  }                                                            
+      24 +  const connectionString = process.env.DATABASE_URL;           
+      25 +  if (!connectionString) throw new Error("DATABASE_URL is not s
+         +et");                                                          
+      26 +  const db = new PrismaClient({ adapter: new PrismaNeon({ conne
+         +ctionString }) });                                             
+      27 +  try {                                                        
+      28 +    const user = await db.user.findUnique({ where: { email: ema
+         +il.trim().toLowerCase() }, select: { id: true, isSample: true }
+         + });                                                           
+      29 +    if (!user) {                                               
+      30 +      console.error("No account with that email. Sign up first,
+         + then run this again.");                                       
+      31 +      process.exit(1);                                         
+      32 +    }                                                          
+      33 +    if (user.isSample) {                                       
+      34 +      console.error("That's a sample learner, which can't log i
+         +n. Use your own account.");                                    
+      35 +      process.exit(1);                                         
+      36 +    }                                                          
+      37 +    await db.user.update({ where: { id: user.id }, data: { role
+         + } });                                                         
+      38 +    console.log(`Done: that account is now ${role}. It takes ef
+         +fect on its next page load.`);                                 
+      39 +  } finally {                                                  
+      40 +    await db.$disconnect();                                    
+     … +7 lines (ctrl+o to expand)
+  ⎿  Updated package.json +2 -1
+      12      "postinstall": "prisma generate",
+      13      "db:migrate": "prisma migrate dev",
+      14      "db:deploy": "prisma migrate deploy",
+      15 -    "db:seed": "tsx prisma/seed.ts"                            
+      15 +    "db:seed": "tsx prisma/seed.ts",                           
+      16 +    "admin:grant": "tsx scripts/grant-admin.ts"                
+      17    },
+      18    "dependencies": {
+      19      "@prisma/adapter-neon": "^7.10.1",
+
+⏺ Now a way in from the app: an Admin card on the path, shown only to admins and
+  the demo admin.
+
+⏺ Bash(python3 - <<'EOF'
+      p='src/app/(app)/learn/page.tsx'…)
+  ⎿  TSC-OK
+     > language-prep@0.1.0 lint
+     > eslint
+  ⎿  Updated src/app/(app)/learn/page.tsx +14
+      1  import type { Metadata } from "next";
+      2  import { Suspense } from "react";
+      3 +import { canViewAdmin } from "@/lib/admin/roles";               
+      4  import { getCurrentUser } from "@/lib/auth/current-user";
+      5  import { getProgressSummary } from "@/lib/me";
+      6  import { getLeaderboard } from "@/lib/leaderboard";
+     ...
+      11  import { ReviewCard } from "@/components/hud/ReviewCard";
+      12  import { StatsBar } from "@/components/hud/StatsBar";
+      13  import { LessonCard } from "@/components/path/LessonCard";
+      14 +import { card } from "@/components/styles";                    
+      15 +import Link from "next/link";                                  
+      16 
+      17  // Header strip colour per unit, by position (white text: wine 
+          7.8:1, blue 6.5:1).
+      18  const UNIT_COLOURS = ["bg-wine-600 border-wine-800", "bg-unit-b
+          lue border-unit-blue-dark"];
+     ...
+      53          <DailyGoalCard goal={summary.dailyGoal} />
+      54          <ReviewCard {...review} />
+      55          <LeaderboardCard you={leaderboard.you} />
+      56 +        {canViewAdmin(user.role) && (                          
+      57 +          <Link                                                
+      58 +            href="/admin"                                      
+      59 +            className={`${card} flex min-h-20 flex-col justify-
+         +center gap-2 p-6 transition hover:bg-stone-50 focus-visible:out
+         +line-3 focus-visible:outline-offset-2 focus-visible:outline-win
+         +e-600`}                                                        
+      60 +          >                                                    
+      61 +            <span className="font-display text-lg font-extrabol
+         +d">Admin: lessons</span>                                       
+      62 +            <span className="text-base text-stone-600">        
+      63 +              {user.role === "ADMIN" ? "See, preview and export
+         + every lesson." : "Read-only: see, preview and export every les
+         +son."}                                                         
+      64 +            </span>                                            
+      65 +          </Link>                                              
+      66 +        )}                                                     
+      67        </div>
+      68 
+      69        {path.units.map((unit) => (
+
+⏺ Now the tests for part 1.
+
+⏺ Write(tests/admin.test.ts)
+  ⎿  Wrote 141 lines to tests/admin.test.ts
+       1 // @vitest-environment jsdom
+       2 import { act, createElement } from "react";
+       3 import { createRoot, type Root } from "react-dom/client";
+       4 import { afterEach, beforeEach, describe, expect, it } from "vit
+         est";
+       5 import { statsText } from "@/components/admin/AdminParts";
+       6 import { ExerciseDetails } from "@/components/admin/ExerciseDeta
+         ils";
+       7 import { ExercisePreview } from "@/components/admin/ExercisePrev
+         iew";
+     … +134 lines (ctrl+o to expand)
+
+⏺ Bash(npx vitest run tests/admin.test.ts 2>&1 | grep -E "Tests
+      |×|Expected|Received|Error|expected" | head -20)
+  ⎿  Error: DATABASE_URL is not set
+          12|     throw new Error("DATABASE_URL is not set");
+           Tests  no tests
+
+⏺ The test imports the export conversion from a file that also opens the
+  database. I'll move the pure conversion into its own file.
+
+⏺ Bash(python3 - <<'EOF'
+      p='src/lib/admin/content.ts'…)
+  ⎿  import { db } from "@/lib/db";
+     import { exerciseStats, type ExerciseStats } from "./stats";
+     … +6 lines (ctrl+o to expand)
+  ⎿  Updated src/lib/admin/content.ts +1 -31
+       1  import { db } from "@/lib/db";
+       2 -import type { ExerciseTypeName, LessonContent } from "@/lib/con
+         -tent/schema";                                                  
+       2  import { exerciseStats, type ExerciseStats } from "./stats";
+       3 
+       4  // Lesson content as the admin panel sees it: everything, answe
+          rs included.
+       5  // Only admin pages and admin API routes (which check the role)
+           call this.
+       6 
+       8 -export type AdminExercise = { id: string; order: number; type: 
+         -ExerciseTypeName; prompt: string; data: unknown };             
+       7 +export type { AdminExercise, AdminLesson } from "./export";    
+       8 
+      10 -export type AdminLesson = {                                    
+      11 -  id: string;                                                  
+      12 -  unitId: string;                                              
+      13 -  order: number;                                               
+      14 -  title: string;                                               
+      15 -  xpReward: number;                                            
+      16 -  learn: unknown;                                              
+      17 -  exercises: AdminExercise[];                                  
+      18 -};                                                             
+      19 -                                                               
+      20 -/**                                                            
+      21 - * A lesson in the format of content/de/lessons/*.json, so an e
+         -xported lesson                                                 
+      22 - * can be saved over its file and committed. Exercises in lesso
+         -n order; the                                                   
+      23 - * order itself isn't stored in the file (it's the position in 
+         -the list).                                                     
+      24 - */                                                            
+      25 -export function lessonToContent(lesson: AdminLesson): LessonCon
+         -tent {                                                         
+      26 -  return {                                                     
+      27 -    id: lesson.id,                                             
+      28 -    unitId: lesson.unitId,                                     
+      29 -    order: lesson.order,                                       
+      30 -    title: lesson.title,                                       
+      31 -    xpReward: lesson.xpReward,                                 
+      32 -    learn: lesson.learn as LessonContent["learn"],             
+      33 -    exercises: [...lesson.exercises]                           
+      34 -      .sort((a, b) => a.order - b.order)                       
+      35 -      .map((e) => ({ id: e.id, type: e.type, prompt: e.prompt, 
+         -data: e.data }) as LessonContent["exercises"][number]),        
+      36 -  };                                                           
+      37 -}                                                              
+      38 -                                                               
+       9  async function statsFor(exerciseIds: string[]): Promise<Map<str
+          ing, ExerciseStats>> {
+     … +2 lines (ctrl+o to expand)
+  ⎿  Created src/lib/admin/export.ts +34
+       1 +import type { ExerciseTypeName, LessonContent } from "@/lib/con
+         +tent/schema";                                                  
+       2 +                                                               
+       3 +// Export JSON for the admin panel. Pure: no database.         
+       4 +                                                               
+       5 +export type AdminExercise = { id: string; order: number; type: 
+         +ExerciseTypeName; prompt: string; data: unknown };             
+       6 +                                                               
+       7 +export type AdminLesson = {                                    
+       8 +  id: string;                                                  
+       9 +  unitId: string;                                              
+      10 +  order: number;                                               
+      11 +  title: string;                                               
+      12 +  xpReward: number;                                            
+      13 +  learn: unknown;                                              
+      14 +  exercises: AdminExercise[];                                  
+      15 +};                                                             
+      16 +                                                               
+      17 +/**                                                            
+      18 + * A lesson in the format of content/de/lessons/*.json, so an e
+         +xported lesson                                                 
+      19 + * can be saved over its file and committed. Exercises in lesso
+         +n order; the                                                   
+      20 + * order itself isn't stored in the file (it's the position in 
+         +the list).                                                     
+      21 + */                                                            
+      22 +export function lessonToContent(lesson: AdminLesson): LessonCon
+         +tent {                                                         
+      23 +  return {                                                     
+      24 +    id: lesson.id,                                             
+      25 +    unitId: lesson.unitId,                                     
+      26 +    order: lesson.order,                                       
+      27 +    title: lesson.title,                                       
+      28 +    xpReward: lesson.xpReward,                                 
+      29 +    learn: lesson.learn as LessonContent["learn"],             
+      30 +    exercises: [...lesson.exercises]                           
+      31 +      .sort((a, b) => a.order - b.order)                       
+      32 +      .map((e) => ({ id: e.id, type: e.type, prompt: e.prompt, 
+         +data: e.data }) as LessonContent["exercises"][number]),        
+      33 +  };                                                           
+      34 +}                                                              
+  ⎿  Updated src/app/api/admin/lessons/[lessonId]/export/route.ts +2 -1
+      1  import { requireAdmin } from "@/lib/admin/access";
+      2 -import { getAdminLesson, lessonToContent } from "@/lib/admin/con
+        -tent";                                                          
+      2 +import { getAdminLesson } from "@/lib/admin/content";           
+      3 +import { lessonToContent } from "@/lib/admin/export";           
+      4  import { jsonError } from "@/lib/api";
+      5 
+      6  // The lesson as it is in the database, as a content JSON file (
+         DECISIONS.md §4,
+  ⎿  Updated tests/admin.test.ts +1 -1
+       5  import { statsText } from "@/components/admin/AdminParts";
+       6  import { ExerciseDetails } from "@/components/admin/ExerciseDet
+          ails";
+       7  import { ExercisePreview } from "@/components/admin/ExercisePre
+          view";
+       8 -import { lessonToContent, type AdminLesson } from "@/lib/admin/
+         -content";                                                      
+       8 +import { lessonToContent, type AdminLesson } from "@/lib/admin/
+         +export";                                                       
+       9  import { canEditContent, canViewAdmin } from "@/lib/admin/roles
+          ";
+      10  import { EMPTY_STATS, exerciseStats, mostMissed } from "@/lib/a
+          dmin/stats";
+      11  import { lessonFileSchema } from "@/lib/content/schema";
+
+⏺ All 10 admin tests pass. Now the docs, then build and a local API check with
+  throwaway accounts.
+
+  Searched for 1 pattern (ctrl+o to expand)
+
+⏺ Bash(sed -n 62,80p README.md; sed -n 135,145p README.md; grep -n "^- User:"
+      DECISIONS.md | cut -c1-80; grep -n "GET | /api/leaderboard" DECISIONS.md |
+      cut -c1-60)
+  ⎿  ## Test login
+
+     Email: `demo@langprep.app`
+     … +29 lines (ctrl+o to expand)
+
+⏺ Bash(python3 - <<'EOF'
+      def edit(p, pairs):…)
+  ⎿  88:- Seed database: `npm run db:seed` (by hand only, never on deploy;
+     resets the demo account)
+  ⎿  Updated DECISIONS.md +9 -1
+      29  - Exercise: id, lessonId, order, type (MULTIPLE_CHOICE, WORD_BA
+          NK, FILL_BLANK, LISTENING, SPEAKING), prompt, data (JSON with t
+          he type-specific options and the correct answer; the answer fie
+          lds are never sent to the browser, and only what's needed to re
+          nder the exercise is)
+      30 
+      31  Users and progress:
+      32 -- User: id, email (unique), passwordHash, name, courseId (empty
+         - until onboarding is done), dailyXpGoal, timeZone, totalXp, hea
+         -rts, heartsUpdatedAt, currentStreak, longestStreak, lastActiveD
+         -ate (user's local date), isSample (a sample learner made by the
+         - seed for the leaderboard, §13), createdAt                     
+      32 +- User: id, email (unique), passwordHash, name, courseId (empty
+         + until onboarding is done), dailyXpGoal, timeZone, totalXp, hea
+         +rts, heartsUpdatedAt, currentStreak, longestStreak, lastActiveD
+         +ate (user's local date), isSample (a sample learner made by the
+         + seed for the leaderboard, §13), role (LEARNER, ADMIN or ADMIN_
+         +VIEWER, §6), createdAt                                         
+      33  - LessonProgress: userId + lessonId (unique together), complete
+          dAt, bestAccuracy, timesCompleted. A lesson is unlocked when th
+          e lesson before it has a progress row.
+      34  - LessonAttempt: id, userId, lessonId, startedAt, finishedAt, c
+          orrectCount, totalCount, xpEarned, status (IN_PROGRESS, COMPLET
+          ED, FAILED), hintedExerciseIds (the exercises a hint was shown
+          for; any hint cancels the perfect bonus, §8). Feeds the results
+           screen and stops the same lesson being submitted twice.
+      35  - AttemptAnswer: attemptId + exerciseId (unique together), answ
+          er, correct, skipped ("Can't speak now" on a speaking exercise,
+           §8), answeredAt. Records each answer in an attempt, so the sam
+          e exercise can't be answered twice to inflate XP (sending an an
+          swer again, for example a retry on a bad connection, returns th
+          e first result without changing anything), and a lesson can onl
+          y be completed once every exercise has an answer.
+     ...
+      64  | POST | /api/attempts/:attemptId/answers | Check one answer. R
+          eturns correct or not, the correct answer, and hearts left. Wro
+          ng answers go into the review queue. For a speaking exercise, `
+          { exerciseId, skip: true }` instead of an answer records "Can't
+           speak now" (§8); refused (400) for other types | Yes |
+      65  | POST | /api/attempts/:attemptId/complete | Finish a lesson. R
+          eturns XP earned, accuracy, streak and daily goal progress | Ye
+          s |
+      66  | GET | /api/review | Review items that are due, as exercises w
+          ithout answers | Yes |
+      67 +| GET | /api/admin/lessons | Admin overview: units and lessons 
+         +with completions, each exercise's answers, right rate and revie
+         +w count, and the most missed exercises (§13) | Admin or demo ad
+         +min |                                                          
+      68 +| GET | /api/admin/lessons/:lessonId | One lesson in full, answ
+         +ers included, with each exercise's stats. 404 for an unknown le
+         +sson | Admin or demo admin |                                   
+      69 +| GET | /api/admin/lessons/:lessonId/export | The lesson as a c
+         +ontent JSON file (attachment), to save over its file in content
+         +/de/lessons/ and commit | Admin or demo admin |                
+      70  | GET | /api/leaderboard | This week's top 10 learners in your
+          course by XP (first names only), and your own rank (§13) | Yes
+          |
+      71  | POST | /api/review/:reviewItemId/answer | Check a review answ
+          er and move the item between boxes | Yes |
+      72  | POST | /api/ai/explain | Explain why an answer was wrong (exe
+          rciseId, wrong answer). Served from the cache when possible. Re
+          fused (400) if the answer is actually right, 404 if the exercis
+          e isn't in the user's review queue, 429 after the daily limit,
+          503 if the AI can't answer | Yes |
+     ...
+      76  How a login is kept (cookie or token, and where it's stored): A
+           signed session token in an httpOnly, secure, SameSite=Lax cook
+          ie, valid for 7 days
+      77  Test account: demo@langprep.app / GermanDemo123, created by the
+           seed script with Lesson 1 completed yesterday, Lesson 2 comple
+          ted today (so Lesson 3 is unlocked), a 2-day streak, a 30 XP da
+          ily goal with 24 XP earned today (so the reviewer can watch the
+           bar fill and the goal get met with one more lesson), 4 of 5 he
+          arts with the refill timer running, and two review items due no
+          w, so the reviewer sees every feature straight away. The dates
+          are relative to the day the seed runs, in the time zone of the
+          machine running it, which is also saved as the demo user's time
+           zone. The seed is run by hand just before submitting, never on
+           deploy; re-running it resets the demo account. If nobody uses
+          the account for a full day, its streak shows 0 (listed in the R
+          EADME's known limitations). New sign-ups go through onboarding.
+      78  Login rate limiting: at most 10 failed logins per client IP + e
+          mail in a 15-minute window (counted from the first failure). Af
+          ter that, that IP + email gets 429 "Too many attempts. Try agai
+          n in X min." until the window ends, even with the right passwor
+          d; a successful login clears the count. It's keyed on IP + emai
+          l, not the email alone, because the demo login is public: an em
+          ail-only lockout would let anyone lock reviewers out of the dem
+          o account. The count lives in a LoginThrottle table (key, failu
+          res, windowStart), where the key is an HMAC of IP + email with
+          AUTH_SECRET, so no IP addresses are stored. The IP is the first
+           x-forwarded-for address, which Vercel sets.
+      79 +Admin roles: User.role is LEARNER (everyone who signs up), ADMI
+         +N (can see and, from part 2, edit lessons) or ADMIN_VIEWER (can
+         + see everything an admin sees, answers included, but not save).
+         + Roles are given by hand with `npm run admin:grant -- <email> [
+         +admin|viewer|learner]`, run like the seed against the database;
+         + nothing about roles is in environment variables. The role isn'
+         +t in the session token, so every admin page and admin API route
+         + checks it in the database: logged out gets 401, anyone else 40
+         +3 on the API and the 404 page on /admin. The seed creates a rea
+         +d-only demo admin, admin@langprep.app / AdminDemo123, whose log
+         +in is public in the README, so it must never be able to change 
+         +lessons for everyone.                                          
+      80  Why: The brief makes auth my decision, so I build it myself ins
+          tead of handing it to a hosted service. Being on one domain mea
+          ns the cookie works without cross-site problems.
+      81 
+      82  ## 7. Where answers are checked
+     ...
+      151  ## 13. Stretch goals (only after every must-have works)
+      152  - Spaced repetition: already covered by the Leitner review que
+           ue.
+      153  - Speaking exercise: built after M7 (§10).
+      154 +- Admin panel for lessons (built after M7, in two parts):     
+      155 +  - Part 1, view: /admin lists every unit and lesson with comp
+          +letions and how each exercise is doing (answers given in lesso
+          +ns, share right, learners with it in review), and the 5 most m
+          +issed exercises. /admin/lessons/:lessonId shows the Learn step
+          + and every exercise with its answers and stats, and "Preview a
+          +s learner" renders it with the same component learners get, fr
+          +om the same answer-free data (nothing is sent or scored). Expo
+          +rt JSON downloads the lesson in the content file format.      
+      156 +  - Part 2, edit: lesson title, XP reward and Learn step; each
+          + exercise's prompt and data; adding an exercise at the end. No
+          + deleting, reordering, new lessons or type changes.           
+      157 +  - Edits are saved to the database and go live at once. The J
+          +SON files in content/ stay the source of truth (§4): Export JS
+          +ON, save it over the lesson's file and commit it, because re-r
+          +unning the seed loads the files again and replaces anything no
+          +t exported.                                                   
+      158  - Weekly leaderboard (built after M7):
+      159    - The week runs Monday to Sunday in the viewer's own time zo
+           ne, and the board resets on Monday. Each learner's XP is the s
+           um of their DailyActivity.xpEarned (lessons and review) on tho
+           se dates. Dates are each learner's own calendar days, so two l
+           earners in very different time zones can be a few hours apart
+           at the week's edge.
+      160    - It shows learners in the viewer's course with more than 0
+           XP this week: the top 10, and the viewer's own row underneath
+           with their real rank when they're further down. Equal XP share
+           s a rank (1, 2, 2, 4).
+  ⎿  Updated README.md +26 -2
+      56 
+      57    Every button and link is at least 48 px tall (checked by `tes
+          ts/tap-targets.test.ts`), spacing follows an 8-point scale (`te
+          sts/spacing.test.ts`), long German words wrap with hyphens inst
+          ead of overflowing, and on Android the on-screen keyboard shrin
+          ks the page so the Check button stays in view.
+      58  - A **weekly leaderboard**: this week's top 10 learners by XP (
+          lessons and review), Monday to Sunday in your time zone, with y
+          our own rank underneath if you're further down. It shows first
+          names only (the sign-up form says so), and the path has a card
+          with your place. Six sample learners, labelled "Sample", keep t
+          he demo company.
+      59 +- An **admin panel for lessons** at `/admin` (admins and the re
+         +ad-only demo admin only): every unit and lesson with completion
+         +s and how each exercise is doing, the most missed exercises, ea
+         +ch lesson's Learn step and exercises with their answers, "Previ
+         +ew as learner", and Export JSON. Admins and the path's Admin ca
+         +rd are described under [Admin](#admin).                        
+      60  - Friendly 404 and error pages ("Something went wrong", with Tr
+          y again), an app icon, and a web manifest so "Add to Home Scree
+          n" shows the right name and colours.
+      61  - Basic security headers on every response (`nosniff`, no frami
+          ng, a strict referrer policy, camera and location turned off, a
+          nd the microphone allowed only for the site's own pages, for sp
+          eaking exercises).
+      62 
+     ...
+      74  - Two mistakes from "Greetings and introductions" in the review
+           queue, due now. One right review answer fills the hearts back
+          up to 5.
+      75  - 4th on this week's leaderboard, behind three sample learners;
+           the nearest is a few XP ahead, so one more lesson moves the de
+          mo up a place.
+      76 
+      77 +### Admin (read-only demo)                                     
+      78 +                                                               
+      79 +Email: `admin@langprep.app`                                    
+      80 +Password: `AdminDemo123`                                       
+      81 +                                                               
+      82 +Created by the seed. It opens the admin panel (the "Admin: less
+         +ons" card on the path, or `/admin`) and can see everything, pre
+         +view exercises as a learner and export lessons, but can't save 
+         +changes, since its login is public.                            
+      83 +                                                               
+      84  ## Run locally
+      85 
+      86  You need Node.js 22 or newer (developed on Node 24) and a Postg
+          res database. The project uses [Neon](https://neon.tech)'s free
+           plan.
+     ...
+      105 
+      106  Other commands: `npm test` (all tests), `npm run lint`, `npm r
+           un build`.
+      107 
+      108 +### Admin                                                     
+      109 +                                                              
+      110 +Admins are given their role by hand, like the seed. Sign up in
+          + the app first, then:                                         
+      111 +                                                              
+      112 +```bash                                                       
+      113 +npm run admin:grant -- you@example.com           # ADMIN: can 
+          +see (and edit) lessons                                        
+      114 +npm run admin:grant -- you@example.com viewer    # ADMIN_VIEWE
+          +R: can only look                                              
+      115 +npm run admin:grant -- you@example.com learner   # back to a n
+          +ormal learner                                                 
+      116 +```                                                           
+      117 +                                                              
+      118 +The role is checked in the database on every admin page and re
+          +quest. Export JSON downloads a lesson as `<lesson id>.json` in
+          + the same format as `content/de/lessons/`: save it over that l
+          +esson's file (for example `de-u1-l1.json` over `u1-l1-greeting
+          +s.json`) and commit it. The JSON files are the source of truth
+          +, and `npm run db:seed` loads them again.                     
+      119 +                                                              
+      120  ### Tests
+      121 
+      122  `npm test` runs Vitest. It covers:
+     ...
+      124  - **Game rules and logic:** answer matching (umlauts, capitals
+           , articles), spoken-answer matching and "Can't speak now", the
+            streak across midnight and time zones, hearts, XP and hints,
+           unlocking, the review boxes, the match check, the leaderboard
+           (weeks, ties, first names) and login rate limiting.
+      125  - **Content:** every lesson file, including the rule that Lear
+           n cards only use the lesson's own words, with the right articl
+           es.
+     … +22 lines (ctrl+o to expand)
+
+⏺ Bash(python3 - <<'EOF'
+      p='CLAUDE.md'…)
+  ⎿       × every padding, margin and gap in src/ is on the scale 33ms
+     ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Test Files  1 failed | 30 passed (31)
+     … +10 lines (ctrl+o to expand)
+  ⎿  Updated CLAUDE.md +1
+      86  - Build: `npm run build` (`prisma generate && next build`)
+      87  - Database migrations: `npm run db:migrate` (create and apply i
+          n development), `npm run db:deploy` (apply existing ones, e.g.
+          to production)
+      88  - Seed database: `npm run db:seed` (by hand only, never on depl
+          oy; resets the demo account)
+      89 +- Admin role: `npm run admin:grant -- <email> [admin|viewer|lea
+         +rner]` (by hand, like the seed)                                
+      90 
+      91  ## Project structure
+      92 
+
+⏺ Bash(npx vitest run tests/spacing.test.ts 2>&1 | grep -E "^\s+[\+\-] |admin" |
+      head)
+  ⎿  AssertionError: expected [ 'app/admin/page.tsx: mt-1' ] to deeply equa
+     l []
+     +   "app/admin/page.tsx: mt-1",
+
+⏺ Bash(sed -i '' 's/className="mt-1 shrink-0" \/>/className="mt-2 shrink-0"
+      \/>/' src/app/admin/page.tsx && npm test 2>&1 | grep -E "Test Files|Tests
+      |×")
+  ⎿   Test Files  31 passed (31)
+           Tests  398 passed (398)
+  ⎿  Updated src/app/admin/page.tsx +1 -1
+      47            <ol className="mt-4 space-y-4">
+      48              {missed.map(({ exercise, stats: s }) => (
+      49                <li key={exercise.id} className="flex items-start
+           gap-4">
+      50 -                <TypeIcon type={exercise.type as ExerciseTypeNa
+         -me} className="mt-1 shrink-0" />                               
+      50 +                <TypeIcon type={exercise.type as ExerciseTypeNa
+         +me} className="mt-2 shrink-0" />                               
+      51                  <div className="min-w-0">
+      52                    <Link href={`/admin/lessons/${exercise.lesson
+          Id}#${exercise.id}`} className={`${link} inline-flex min-h-12 i
+          tems-center`}>
+      53                      {exercise.prompt}
+
+⏺ Admin part 1 is built and all 398 tests pass. Now I'm running a local check
+  against the real database with throwaway accounts, which also exercises the
+  grant script.
+
+⏺ Bash(npm run build 2>&1 | grep -E "✓ Compiled|rror" )
+  ⎿  ✓ Compiled successfully in 475ms
+⏺ Bash(npx next start -p 3100 >
+      /private/tmp/claude-501/s/374403221753/scratchpad/server.log 2>&1)
+  ⎿  Running in the background (↓ to manage)
+
+⏺ Bash(for i in $(seq 1 30); do curl -s -o /dev/null -w "%{http_code}"
+      localhost:3100/login | grep -q 200 && break; sleep 1; done; cat >
+      /private/tmp/claude-501/s/3744…)
+  ⎿  PASS signup+onboard learner
+     PASS signup+onboard viewer
+     PASS signup+onboard admin
+     … +26 lines (ctrl+o to expand)
+
+⏺ Everything passes, 27 of 27. Cleaning up the throwaway accounts and stopping
+  my server.
+
+⏺ Bash(printf '%s\n' "DELETE FROM \"User\" WHERE email LIKE
+      'adcheck+%@example.com';" | npx prisma db execute --stdin 2>&1 | tail -1;
+      rm -f /private/tmp/claude-501/s/3…)
+  ⎿  Script executed successfully.
+      M CLAUDE.md
+      M DECISIONS.md
+     … +13 lines (ctrl+o to expand)
+
+⏺ Stop Task
+  ⎿  npx next start -p 3100 >
+     /private/tmp/claude-501/s/374403221753/scratchpad/server.log 2>&1 ·
+     stopped
+
+⏺ Pushing part 1 now, as you asked.
+
+⏺ Bash(git add -A && echo "secret-like: $(git diff --cached | grep -cE
+      'AIza|postgres(ql)?://[^ ]*:[^ ]*@|npg_')" && (git diff --cached
+      --name-only | grep -E '^\.env'…)
+  ⎿  secret-like: 0
+     no env files staged
+        d6b3ecc..0b3ad9c  main -> main
+     … +2 lines (ctrl+o to expand)
+
+⏺ I pushed admin part 1 as 0b3ad9c, and the bug fix went in before it as its own
+  commit (d6b3ecc).
+
+  The bug fix (d6b3ecc). The bug was on 6 screens with paper shapes:
+  - results, out of hearts, review summary;
+  - login/sign-up, onboarding, and the 404/error page.
+
+  All of them now use overflow-clip, and so does the empty-review card. The
+  results, out-of-hearts and review-summary screens focus their main button with
+  focus({ preventScroll: true }) instead of autoFocus. A new test checks that
+  no paper-shapes wrapper uses overflow-hidden and that nothing uses autoFocus.
+  I confirmed it fails when I put overflow-hidden back. Another test renders
+  those 3 screens and checks that the button gets focus without scrolling. jsdom
+  can't lay out a page, so please check the tall results screen on your phone
+  after the deploy.
+
+  Admin part 1 (0b3ad9c):
+  - Roles: User.role is LEARNER, ADMIN or ADMIN_VIEWER. The migration is already
+    applied, and it only adds things. The role is checked in the database on
+    every admin page and API call.
+  - Grant script: npm run admin:grant -- <email> [admin|viewer|learner]. It
+    finds the email in any capitalisation, and refuses unknown emails, unknown
+    roles and sample learners.
+  - Demo admin: admin@langprep.app / AdminDemo123, created as read-only by the
+    seed. Every admin page tells it "you can look … but not save".
+  - /admin: every unit and lesson with exercise types and completions, the share
+    of answers that are right, and the 5 most missed exercises.
+  - /admin/lessons/[id]:
+    - the Learn step's cards and tip;
+    - every exercise with its answers written out (a word bank's answer and
+      extra words shown separately);
+    - each exercise's stats;
+    - "Preview as learner", which uses the same component and the same
+      answer-free data learners get. Nothing is sent.
+  - Export JSON: downloads <lesson id>.json.
+  - "Admin: lessons" card on the path for admins and the demo admin only.
+  - Docs: DECISIONS §3, §5, §6 and §13, the README (demo admin login, grant
+    steps, export steps, 2 limitations), and the new command in CLAUDE.md.
+
+  Checks:
+  - Tests: all 398 pass, including 10 new admin tests. They include an export of
+    every real lesson that comes back exactly equal to its JSON file.
+  - Lint, type check and build: clean.
+  - Local check against the real database with throwaway accounts: 27 of 27
+    passed.
+    - The grant script works.
+    - Logged out gets 401, and a learner gets 403 on all 3 admin API routes and
+      the 404 page on /admin.
+    - The demo admin and an admin both get the overview, the full lesson and the
+      export. The downloaded de-u1-l1.json passes the seed's content check and
+      equals u1-l1-greetings.json.
+    - The throwaway accounts are deleted.
+
+  To check it live once Vercel has deployed:
+  1. Sign up your own account on the live site, then run npm run admin:grant -- 
+     you@example.com.
+  2. The path shows "Admin: lessons". Open a lesson, try "Preview as learner",
+     and use Export JSON.
+
+  The demo admin doesn't exist on the live database yet. Only the seed creates
+  it, and the seed also resets the demo account. I can create just the demo
+  admin account now, without the rest of the seed. Or it can wait for the full
+  re-seed before you submit.
+
+  Part 2 (the edit forms and saving) is next.
+
+  Should I create only the admin@langprep.app demo admin account on the live
+  database now, and then start part 2?
+
+✻ Brewed for 9m 50s · done 5:28 PM
+
+❯ /effort                                                                       
+  ⎿  Set effort level to medium (saved as your default for new sessions):
+     Balanced approach with standard implementation and testing
+
+❯ yes, create only the admin@langprep.app demo admin on the live database now.  
+  then before starting part 2 tell me roughly how long it will take             
+
+⏺ Bash(cat > ./.tmp-demo-admin.mts <<'EOF'
+      process.loadEnvFile(".env");…)
+  ⎿  created {"role":"ADMIN_VIEWER","courseId":"de","isSample":false}
+
+⏺ Bash(L=https://language-prep.vercel.app; CK=$(curl -s -i -X POST
+      $L/api/auth/login -H 'content-type: application/json' -d
+      '{"email":"admin@langprep.app","password":"…)
+  ⎿  GET /api/admin/lessons: 200
+     {"canEdit":false,"courses":[{"id":"de","name":"German","unit
+
+⏺ I created the demo admin on the live database and nothing else:
+  admin@langprep.app / AdminDemo123, read-only (ADMIN_VIEWER), already onboarded
+  to German. I checked it on the live site: the login works, and the admin
+  overview API returns 200 with canEdit: false. The demo account, Dhruv and the
+  sample learners are untouched.
+
+  Part 2 should take roughly 1½ to 2½ hours of my work. The estimate is based on
+  how long part 1 took in this session.
+
+  ┌────────────────────────────────────────────────────────────────┬────────┐
+  │                             Piece                              │ Rough  │
+  │                                                                │  time  │
+  ├────────────────────────────────────────────────────────────────┼────────┤
+  │ Server: the 3 save endpoints, checking each edit against the   │ 30–40  │
+  │ content rules, clearing cached AI explanations, refusing the   │ min    │
+  │ demo admin                                                     │        │
+  ├────────────────────────────────────────────────────────────────┼────────┤
+  │ Forms: lesson title and XP; the Learn step (3–5 cards and the  │ 45–75  │
+  │ tip); one form per exercise type; add an exercise; errors      │ min    │
+  │ shown next to the field; at 375px                              │        │
+  ├────────────────────────────────────────────────────────────────┼────────┤
+  │ Tests, a check against the real database that restores the     │ 30–40  │
+  │ original content afterwards, and docs                          │ min    │
+  └────────────────────────────────────────────────────────────────┴────────┘
+
+  The main risk is the Learn-step editor. Cards have optional articles and
+  plurals, and the content rules check them against the lesson's exercises, so
+  showing each error next to the right field takes the most fiddling.
+
+  A shorter version takes about 1 to 1½ hours: exercise editing, adding
+  exercises, and lesson title and XP, but no Learn-step editor. The Learn step
+  stays editable only through the JSON files.
+
+  Hand-in steps: delete Dhruv, re-seed, your /export, then I copy and scan the
+  chat logs and commit. That's about 15 minutes, plus however long you take.
+
+  If time is tight, I'd do the hand-in first, while part 1 is a complete,
+  working feature, and then build part 2 on top.
+
+  Which do you want: the full part 2, the shorter version without the Learn-step
+  editor, or the hand-in steps first?
+
+✻ Crunched for 26s · done 5:30 PM
+
+❯ do the shorter version: exercise editing, adding exercises, lesson title and  
+  XP. no Learn-step editor, it stays JSON-only and the README should say so.    
+  commit and push when done                                                     
+
+⏺ The demo admin account is in place. Starting the shorter part 2: exercise
+  editing, adding exercises, and lesson title and XP. First, the server-side
+  edit logic, a pure function checked by the same content rules as the seed.
+
+⏺ Bash(cat src/lib/admin/export.ts | sed -n 1,20p; grep -n "EXERCISE_TYPES"
+      src/lib/exercises.ts | head -2)
+  ⎿  import type { ExerciseTypeName, LessonContent } from "@/lib/content/sc
+     hema";
+     … +24 lines (ctrl+o to expand)
+
+⏺ Bash(cat > src/lib/admin/edit.ts <<'EOF'
+      import { lessonFileSchema, type ExerciseTypeName } from
+      "@/lib/content/schema";…)
+  ⎿  Created src/lib/admin/edit.ts +100
+        1 +import { lessonFileSchema, type ExerciseTypeName } from "@/lib
+          +/content/schema";                                             
+        2 +import { lessonToContent, type AdminLesson } from "./export"; 
+        3 +                                                              
+        4 +// Admin edits (DECISIONS.md §13), part 2. Pure: no database. 
+          +Every edit is                                                 
+        5 +// applied to the whole lesson and checked with the seed's own
+          + content rules                                                
+        6 +// (lessonFileSchema), so the admin panel can't save anything 
+          +the seed would                                                
+        7 +// refuse: an answer that isn't an option, a speaking word the
+          + lesson hasn't                                                
+        8 +// taught, a change that breaks a Learn card, and so on.      
+        9 +                                                              
+       10 +export type LessonEdit =                                      
+       11 +  | { kind: "lesson"; title: string; xpReward: number }       
+       12 +  | { kind: "exercise"; exerciseId: string; prompt: string; da
+          +ta: unknown }                                                 
+       13 +  | { kind: "add"; type: ExerciseTypeName; prompt: string; dat
+          +a: unknown };                                                 
+       14 +                                                              
+       15 +/** `field` is "title", "xpReward", "prompt", "data.answer" …,
+          + or "form" for the form as a whole. */                        
+       16 +export type FieldError = { field: string; message: string };  
+       17 +                                                              
+       18 +export type EditResult =                                      
+       19 +  | { ok: true; lesson: AdminLesson; exerciseId: string | null
+          + }                                                            
+       20 +  | { ok: false; errors: FieldError[] };                      
+       21 +                                                              
+       22 +/** The next free id in the lesson's own pattern: de-u1-l1-e9 
+          +→ de-u1-l1-e10. */                                            
+       23 +export function nextExerciseId(lesson: Pick<AdminLesson, "id" 
+          +| "exercises">): string {                                     
+       24 +  const numbers = lesson.exercises.map((e) => Number(/-e(\d+)$
+          +/.exec(e.id)?.[1] ?? 0));                                     
+       25 +  return `${lesson.id}-e${Math.max(0, ...numbers) + 1}`;      
+       26 +}                                                             
+       27 +                                                              
+       28 +export function applyEdit(lesson: AdminLesson, edit: LessonEdi
+          +t): EditResult {                                              
+       29 +  const exercises = [...lesson.exercises].sort((a, b) => a.ord
+          +er - b.order);                                                
+       30 +  let next: AdminLesson;                                      
+       31 +  let exerciseId: string | null = null;                       
+       32 +                                                              
+       33 +  switch (edit.kind) {                                        
+       34 +    case "lesson":                                            
+       35 +      next = { ...lesson, exercises, title: edit.title, xpRewa
+          +rd: edit.xpReward };                                          
+       36 +      break;                                                  
+       37 +    case "exercise": {                                        
+       38 +      const index = exercises.findIndex((e) => e.id === edit.e
+          +xerciseId);                                                   
+       39 +      if (index === -1) return { ok: false, errors: [{ field: 
+          +"form", message: "This exercise isn't in the lesson." }] };   
+       40 +      exerciseId = edit.exerciseId;                           
+     … +60 lines (ctrl+o to expand)
+
+⏺ Now the database save, the request schemas and the three routes.
+
+⏺ Bash(cat > src/lib/admin/save.ts <<'EOF'
+      import { db } from "@/lib/db";…)
+  ⎿  Created src/lib/admin/save.ts +67
+       1 +import { db } from "@/lib/db";                                 
+       2 +import type { Prisma } from "@/generated/prisma/client";       
+       3 +import { applyEdit, type FieldError, type LessonEdit } from "./
+         +edit";                                                         
+       4 +import type { AdminLesson } from "./export";                   
+       5 +                                                               
+       6 +// Saves one admin edit (DECISIONS.md §13) in a transaction tha
+         +t locks the                                                    
+       7 +// lesson row, so two admins saving at once can't overwrite eac
+         +h other's change                                               
+       8 +// unseen. Learners see the change at once. Changing an exercis
+         +e clears its                                                   
+       9 +// cached "Explain my mistake" answers, which were written for 
+         +the old version.                                               
+      10 +                                                               
+      11 +export type SaveOutcome =                                      
+      12 +  | { ok: true; exerciseId: string | null }                    
+      13 +  | { ok: false; status: 400 | 404; error: string; fieldErrors?
+         +: FieldError[] };                                              
+      14 +                                                               
+      15 +export async function saveLessonEdit(lessonId: string, edit: Le
+         +ssonEdit): Promise<SaveOutcome> {                              
+      16 +  return db.$transaction(                                      
+      17 +    async (tx) => {                                            
+      18 +      await tx.$queryRaw`SELECT "id" FROM "Lesson" WHERE "id" =
+         + ${lessonId} FOR UPDATE`;                                      
+      19 +      const row = await tx.lesson.findUnique({                 
+      20 +        where: { id: lessonId },                               
+      21 +        select: {                                              
+      22 +          id: true,                                            
+      23 +          unitId: true,                                        
+      24 +          order: true,                                         
+      25 +          title: true,                                         
+      26 +          xpReward: true,                                      
+      27 +          learn: true,                                         
+      28 +          exercises: { select: { id: true, order: true, type: t
+         +rue, prompt: true, data: true } },                             
+      29 +        },                                                     
+      30 +      });                                                      
+      31 +      if (!row) return { ok: false, status: 404, error: "Lesson
+         + not found" } as const;                                        
+      32 +      const lesson: AdminLesson = row;                         
+      33 +                                                               
+      34 +      const result = applyEdit(lesson, edit);                  
+      35 +      if (!result.ok) {                                        
+      36 +        return { ok: false, status: 400, error: result.errors[0
+         +]?.message ?? "This change isn't valid", fieldErrors: result.er
+         +rors } as const;                                               
+      37 +      }                                                        
+      38 +                                                               
+      39 +      switch (edit.kind) {                                     
+      40 +        case "lesson":                                         
+     … +27 lines (ctrl+o to expand)
+  ⎿  Updated src/lib/validation.ts +22
+       77  /** A review answer: the item is in the URL, so only the answe
+           r is sent. */
+       78  export const reviewAnswerSchema = z.object({ answer: givenAnsw
+           er });
+       79 
+       80 +// ---------- Admin edits (DECISIONS.md §13). The content rule
+          +s check the rest. ----------                                  
+       81 +                                                              
+       82 +const exerciseFields = {                                      
+       83 +  prompt: z.string().max(200, "Keep the prompt under 200 chara
+          +cters"),                                                      
+       84 +  data: z.record(z.string(), z.unknown(), { error: "data must 
+          +be an object" }),                                             
+       85 +};                                                            
+       86 +                                                              
+       87 +/** PATCH /api/admin/lessons/:lessonId */                     
+       88 +export const adminLessonSchema = z.object({                   
+       89 +  title: z.string().max(80, "Keep the title under 80 character
+          +s"),                                                          
+       90 +  xpReward: z.number({ error: "XP reward must be a whole numbe
+          +r" }).int("XP reward must be a whole number").min(1, "XP rewar
+          +d is at least 1").max(100, "XP reward is at most 100"),       
+       91 +});                                                           
+       92 +                                                              
+       93 +/** PUT /api/admin/exercises/:exerciseId: the type stays as it
+          + is. */                                                       
+       94 +export const adminExerciseSchema = z.object(exerciseFields).st
+          +rict();                                                       
+       95 +                                                              
+       96 +/** POST /api/admin/lessons/:lessonId/exercises */            
+       97 +export const adminNewExerciseSchema = z.object({              
+       98 +  type: z.enum(["MULTIPLE_CHOICE", "WORD_BANK", "FILL_BLANK", 
+          +"LISTENING", "SPEAKING"], { error: "Pick an exercise type" }),
+       99 +  ...exerciseFields,                                          
+      100 +});                                                           
+      101 +                                                              
+      102  export type SignupInput = z.infer<typeof signupSchema>;
+      103  export type LoginInput = z.infer<typeof loginSchema>;
+      104  export type OnboardingInput = z.infer<typeof onboardingSchema>
+           ;
+  ⎿  Updated src/lib/api-types.ts +4 -1
+      72      | "NO_HINT"
+      73      | "ALREADY_ANSWERED"
+      74      | "TOO_MANY_ATTEMPTS"
+      75 -    | "NOT_SKIPPABLE";                                         
+      75 +    | "NOT_SKIPPABLE"                                          
+      76 +    | "INVALID_CONTENT";                                       
+      77 +  /** With INVALID_CONTENT: which form field each problem belon
+         +gs to ("form" for the whole form). */                          
+      78 +  fieldErrors?: { field: string; message: string }[];          
+      79    nextHeartAt?: string | null;
+      80    status?: AttemptStatus;
+      81  };
+  ⎿  Created src/app/api/admin/exercises/[exerciseId]/route.ts +21
+       1 +import { requireAdmin } from "@/lib/admin/access";             
+       2 +import { lessonIdOf, saveLessonEdit } from "@/lib/admin/save"; 
+       3 +import { jsonError, parseBody } from "@/lib/api";              
+       4 +import { adminExerciseSchema } from "@/lib/validation";        
+       5 +                                                               
+       6 +// Save an exercise's prompt and data (DECISIONS.md §5, §13). S
+         +ame type only.                                                 
+       7 +// Checked against the whole lesson with the seed's content rul
+         +es.                                                            
+       8 +export async function PUT(request: Request, ctx: RouteContext<"
+         +/api/admin/exercises/[exerciseId]">) {                         
+       9 +  const user = await requireAdmin("edit");                     
+      10 +  if (user instanceof Response) return user;                   
+      11 +  const input = await parseBody(request, adminExerciseSchema); 
+      12 +  if (input instanceof Response) return input;                 
+      13 +                                                               
+      14 +  const { exerciseId } = await ctx.params;                     
+      15 +  const lessonId = await lessonIdOf(exerciseId);               
+      16 +  if (!lessonId) return jsonError(404, "Exercise not found");  
+      17 +                                                               
+      18 +  const outcome = await saveLessonEdit(lessonId, { kind: "exerc
+         +ise", exerciseId, prompt: input.prompt, data: input.data });   
+      19 +  if (!outcome.ok) return Response.json({ error: outcome.error,
+         + code: "INVALID_CONTENT", fieldErrors: outcome.fieldErrors }, {
+         + status: outcome.status });                                    
+      20 +  return Response.json({ exerciseId });                        
+      21 +}                                                              
+  ⎿  Created src/app/api/admin/lessons/[lessonId]/exercises/route.ts +18
+       1 +import { requireAdmin } from "@/lib/admin/access";             
+       2 +import { saveLessonEdit } from "@/lib/admin/save";             
+       3 +import { parseBody } from "@/lib/api";                         
+       4 +import { adminNewExerciseSchema } from "@/lib/validation";     
+       5 +                                                               
+       6 +// Add an exercise to the end of a lesson (DECISIONS.md §5, §13
+         +). Checked                                                     
+       7 +// against the whole lesson with the seed's content rules.     
+       8 +export async function POST(request: Request, ctx: RouteContext<
+         +"/api/admin/lessons/[lessonId]/exercises">) {                  
+       9 +  const user = await requireAdmin("edit");                     
+      10 +  if (user instanceof Response) return user;                   
+      11 +  const input = await parseBody(request, adminNewExerciseSchema
+         +);                                                             
+      12 +  if (input instanceof Response) return input;                 
+      13 +                                                               
+      14 +  const { lessonId } = await ctx.params;                       
+      15 +  const outcome = await saveLessonEdit(lessonId, { kind: "add",
+         + type: input.type, prompt: input.prompt, data: input.data });  
+      16 +  if (!outcome.ok) return Response.json({ error: outcome.error,
+         + code: "INVALID_CONTENT", fieldErrors: outcome.fieldErrors }, {
+         + status: outcome.status });                                    
+      17 +  return Response.json({ exerciseId: outcome.exerciseId }, { st
+         +atus: 201 });                                                  
+      18 +}                                                              
+  ⎿  … +1 file changed
+     src/app/api/admin/lessons/[lessonId]/route.ts
+
+⏺ Routes type-check. Now the form helpers. First, whether the client fetch
+  helper supports PUT and PATCH.
+
+  Searched for 1 pattern, read 1 file (ctrl+o to expand)
+
+⏺ Update(src/lib/client-api.ts)
+  ⎿  Added 2 lines, removed 2 lines
+       8    | { ok: false; status: number; error: ApiErrorBody }
+       9    | { ok: false; status: 0; error: ApiErrorBody; offline: true
+          };
+      10 
+      11 -export function postJson<T>(url: string, body?: unknown): Promi
+         -se<ApiResult<T>> {                                             
+      11 +export function postJson<T>(url: string, body?: unknown, method
+         +: "POST" | "PUT" | "PATCH" = "POST"): Promise<ApiResult<T>> {  
+      12    return request<T>(url, {
+      13 -    method: "POST",                                            
+      13 +    method,                                                    
+      14      headers: body === undefined ? undefined : { "Content-Type":
+           "application/json" },
+      15      body: body === undefined ? undefined : JSON.stringify(body)
+          ,
+      16    });
+
+⏺ Write(src/lib/admin/forms.ts)
+  ⎿  Wrote 154 lines to src/lib/admin/forms.ts
+       1 import { exerciseDataSchemas, type ExerciseTypeName } from "@/li
+         b/content/schema";
+       2 
+       3 // The admin exercise form (DECISIONS.md §13): plain text fields
+          in, exercise
+       4 // data out, and each content-rule error pointed at its field. P
+         ure, so it's
+       5 // unit-tested; the content rules themselves run on the server.
+       6 
+       7 export type ExerciseForm = {
+     … +147 lines (ctrl+o to expand)
+
+⏺ Now the forms themselves: one exercise form for editing and adding, plus the
+  lesson title and XP form.
+
+⏺ Write(src/components/admin/ExerciseEditor.tsx)  ⎿  Wrote 189 lines to src/components/admin/ExerciseEditor.tsx
+      1 "use client";
+      2 
+      3 import { useRouter } from "next/navigation";
+      4 import { useId, useState, type FormEvent } from "react";
+      5 import { dataFromForm, EMPTY_FORM, FORM_FIELDS, formFieldFor, for
+        mFromExercise, type ExerciseForm, type FormField } from "@/lib/ad
+        min/forms";
+      6 import { postJson } from "@/lib/client-api";
+      7 import type { ExerciseTypeName } from "@/lib/content/schema";
+      8 import { TYPE_STYLES } from "../exercise-types";
+     … +181 lines (ctrl+o to expand)
+
+⏺ Write(src/components/admin/LessonSettingsForm.tsx)
+  ⎿  Wrote 87 lines to src/components/admin/LessonSettingsForm.tsx
+       1 "use client";
+       2 
+       3 import { useRouter } from "next/navigation";
+       4 import { useId, useState, type FormEvent } from "react";
+       5 import { postJson } from "@/lib/client-api";
+       6 import { primaryButton, textInput } from "../styles";
+       7 
+       8 /** The lesson's title and XP reward (admins only). The Learn st
+         ep stays JSON-only. */
+       9 export function LessonSettingsForm({ lessonId, title, xpReward }
+     … +79 lines (~3 KB) (ctrl+o to expand)
+  ⎿  Plan file referenced (~/.claude/plans/summarise-my-decisions-and-glittery-p
+     each-of-3500bb46-9f2f-420c-92cb-dbdf7c5a7df4.md)
+
+⏺ Wiring the forms into the lesson page, editing only for real admins.
+
+⏺ Bash(grep -n "^export const \(primaryButton\|secondaryButton\|textInput\)"
+      src/components/styles.ts; grep -n "^export const TYPE_STYLES\|label:"
+      src/components/exerc…)
+  ⎿  14:export const primaryButton = `${chunky} w-full bg-gold-500 text-win
+     e-900 [--btn-edge:var(--color-gold-600)] hover:bg-gold-400 disabled:bg
+     -stone-200 disabled:text-stone-500 ${focusRing}`;
+     … +8 lines (ctrl+o to expand)
+
+⏺ Bash(python3 - <<'EOF'
+      p='src/app/admin/lessons/[lessonId]/page.tsx'…)
+  ⎿  > language-prep@0.1.0 lint
+     > eslint
+  ⎿  Updated src/app/admin/lessons/[lessonId]/page.tsx +25
+       1  import { notFound } from "next/navigation";
+       2  import { Suspense } from "react";
+       3  import { getAdminUser } from "@/lib/admin/access";
+       4 +import { canEditContent } from "@/lib/admin/roles";            
+       5  import { getAdminLesson } from "@/lib/admin/content";
+       6  import { EMPTY_STATS } from "@/lib/admin/stats";
+       7  import { learnSchema, type ExerciseTypeName } from "@/lib/conte
+          nt/schema";
+       8  import { toClientExercise } from "@/lib/exercises";
+       9  import { BackLink, statsText, ViewerNote } from "@/components/a
+          dmin/AdminParts";
+      10  import { ExerciseDetails } from "@/components/admin/ExerciseDet
+          ails";
+      11 +import { ExerciseEditor } from "@/components/admin/ExerciseEdit
+         +or";                                                           
+      12 +import { LessonSettingsForm } from "@/components/admin/LessonSe
+         +ttingsForm";                                                   
+      13  import { ExercisePreview } from "@/components/admin/ExercisePre
+          view";
+      14  import { TypeLabel } from "@/components/exercise-types";
+      15  import { card, eyebrow, secondaryButton } from "@/components/st
+          yles";
+     ...
+      32    if (!found) notFound();
+      33    const { lesson, stats } = found;
+      34    const learn = learnSchema.safeParse(lesson.learn);
+      35 +  const canEdit = canEditContent(user.role);                   
+      36 
+      37    return (
+      38      <div className="space-y-8">
+     ...
+      51          {user.role === "ADMIN_VIEWER" && <ViewerNote />}
+      52        </div>
+      53 
+      54 +      {canEdit && (                                            
+      55 +        <section className={`${card} p-6`} aria-labelledby="set
+         +tings-title">                                                  
+      56 +          <h2 id="settings-title" className="text-xl text-stone
+         +-900">                                                         
+      57 +            Title and XP                                       
+      58 +          </h2>                                                
+      59 +          <p className="mt-2 text-stone-600">Saved edits go liv
+         +e for learners at once. Export JSON afterwards to keep them.</p
+         +>                                                              
+      60 +          <LessonSettingsForm lessonId={lesson.id} title={lesso
+         +n.title} xpReward={lesson.xpReward} />                         
+      61 +        </section>                                             
+      62 +      )}                                                       
+      63 +                                                               
+      64        <section className={`${card} p-6`} aria-labelledby="expor
+          t-title">
+      65          <h2 id="export-title" className="text-xl text-stone-900
+          ">
+      66            Export JSON
+     ...
+      111          ) : (
+      112            <p className="mt-2 text-stone-600">This lesson has n
+           o Learn step, so it starts on the exercises.</p>
+     … +25 lines (ctrl+o to expand)
+
+⏺ Two fixes: the "only words learners have met" note isn't true for every type,
+  and keying the editor on its data would wipe the "Saved" message after the
+  refresh.
+
+⏺ Bash(python3 - <<'EOF'
+      def edit(p, pairs):…)
+  ⎿  Updated src/app/admin/lessons/[lessonId]/page.tsx +2 -2
+      136                  </div>
+      137                  <p className="mt-4 text-base text-stone-600">{
+           statsText(stats.get(exercise.id) ?? EMPTY_STATS)}</p>
+      138                  <ExercisePreview exercise={toClientExercise(st
+           ored)} />
+      139 -                {canEdit && <ExerciseEditor key={JSON.stringif
+          -y([exercise.prompt, exercise.data])} mode="edit" exerciseId={e
+          -xercise.id} type={type} prompt={exercise.prompt} data={exercis
+          -e.data} />}                                                   
+      139 +                {canEdit && <ExerciseEditor mode="edit" exerci
+          +seId={exercise.id} type={type} prompt={exercise.prompt} data={
+          +exercise.data} />}                                            
+      140                </li>
+      141              );
+      142            })}
+     ...
+      144          {canEdit && (
+      145            <div className={`${card} p-6`}>
+      146              <h3 className="text-xl text-stone-900">New exercis
+           e</h3>
+      147 -            <p className="mt-2 text-stone-600">Goes at the end
+          - of the lesson. It can only use words learners have met; the c
+          -heck says which ones it can&apos;t.</p>                       
+      147 +            <p className="mt-2 text-stone-600">Goes at the end
+          + of the lesson. Saving runs the same content checks as the see
+          +d, and any problem shows next to its field.</p>               
+      148              <ExerciseEditor mode="add" lessonId={lesson.id} />
+      149            </div>
+      150          )}
+  ⎿  Updated src/components/admin/ExerciseEditor.tsx +3 -4
+      47    const set = <K extends keyof ExerciseForm>(key: K, value: Exe
+          rciseForm[K]) => setForm((f) => ({ ...f, [key]: value }));
+      48 
+      49    function toggle() {
+      50 -    if (open) {                                                
+      51 -      setForm(initial());                                      
+      52 -      setErrors({});                                           
+      53 -    }                                                          
+      50 +    // Opening starts from what's saved now (props update after
+         + router.refresh()).                                            
+      51 +    if (!open) setForm(initial());                             
+      52 +    setErrors({});                                             
+      53      setSaved(null);
+      54      setOpen(!open);
+      55    }
+
+⏺ Now tests for the edit logic, form conversion and the form component.
+
+⏺ Bash(python3 -c "
+      import json;d=json.load(open('content/de/lessons/u1-l1-greetings.json'))…)
+  ⎿  de-u1-l1-e1 MULTIPLE_CHOICE {"options": ["Guten Morgen", "Gute Nacht",
+      "Guten Abend", "Guten Tag"], "answer": "Guten Morgen"}
+     de-u1-l1-e2 MULTIPLE_CHOICE {"options": ["Bye", "Hello", "Thank you",
+     … +35 lines (ctrl+o to expand)
+
+⏺ Bash(sed -n 185,245p src/lib/content/schema.ts)
+  ⎿   * one the exercises use with that noun.
+      */
+     function checkLearnCards(lesson: { exercises: z.infer<typeof exerciseS
+     … +58 lines (ctrl+o to expand)
+
+⏺ Write(tests/admin-edit.test.ts)
+  ⎿  Wrote 260 lines to tests/admin-edit.test.ts
+       1 // @vitest-environment jsdom
+       2 import { act, createElement } from "react";
+       3 import { createRoot, type Root } from "react-dom/client";
+       4 import { afterEach, beforeEach, describe, expect, it, vi } from
+         "vitest";
+       5 import { applyEdit, nextExerciseId } from "@/lib/admin/edit";
+       6 import type { AdminLesson } from "@/lib/admin/export";
+       7 import { dataFromForm, formFieldFor, formFromExercise } from "@/
+         lib/admin/forms";
+       8 import { loadContent } from "@/lib/content/load";
+     … +252 lines (ctrl+o to expand)
+
+⏺ Bash(npx vitest run tests/admin-edit.test.ts 2>&1 | grep -E "Tests
+      |×|✓|Expected|Received|Error|expected|\+ |\- " | head -40)
+  ⎿       × refuses a change that breaks the Learn step, and says it's JSON
+     -only 4ms
+     ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+     … +6 lines (ctrl+o to expand)
+
+  Searched for 1 pattern (ctrl+o to expand)
+
+⏺ The e2 prompt also teaches "Tschüss". The test needs to change that prompt
+  instead.
+
+⏺ Bash(python3 - <<'EOF'
+      p='tests/admin-edit.test.ts'…)
+  ⎿        Tests  20 passed (20)
+  ⎿  Updated tests/admin-edit.test.ts +8 -3
+      68    });
+      69 
+      70    it("refuses a change that breaks the Learn step, and says it'
+          s JSON-only", () => {
+      71 -    // "Tschüss" is on a Learn card, and only exercise 5's opti
+         -ons use it.                                                    
+      72 -    const data = { options: ["Guten Abend", "Guten Morgen", "Ha
+         -llo", "Danke"], answer: "Guten Abend" };                       
+      73 -    const result = applyEdit(stored(), { kind: "exercise", exer
+         -ciseId: "de-u1-l1-e5", prompt: "x", data });                   
+      71 +    // "Tschüss" is on a Learn card; exercise 2's prompt and ex
+         +ercise 5's options use it.                                     
+      72 +    const lesson = stored();                                   
+      73 +    const e5 = { options: ["Guten Abend", "Guten Morgen", "Hall
+         +o", "Danke"], answer: "Guten Abend" };                         
+      74 +    const first = applyEdit(lesson, { kind: "exercise", exercis
+         +eId: "de-u1-l1-e5", prompt: "x", data: e5 });                  
+      75 +    expect(first.ok).toBe(true);                               
+      76 +    if (!first.ok) return;                                     
+      77 +    const e2 = lesson.exercises[1];                            
+      78 +    const result = applyEdit(first.lesson, { kind: "exercise", 
+         +exerciseId: e2.id, prompt: "What does “Bye” mean?", data: e2.da
+         +ta });                                                         
+      79      expect(result.ok).toBe(false);
+      80      if (result.ok) return;
+      81      expect(result.errors[0].field).toBe("form");
+
+⏺ All 20 pass. Now the docs: DECISIONS gets the three save endpoints, and part 2
+  there and in the README says the Learn step stays JSON-only.
+
+⏺ Bash(python3 - <<'EOF'
+      def edit(p, pairs):…)
+  ⎿  59:- An **admin panel for lessons** at `/admin` (admins and the read-o
+     nly demo admin only): every unit and lesson with completions and how e
+     ach exercise is doing, the most missed exercises, each lesson's Learn
+     … +12 lines (ctrl+o to expand)
+  ⎿  Updated DECISIONS.md +5 -2
+      66  | GET | /api/review | Review items that are due, as exercises w
+          ithout answers | Yes |
+      67  | GET | /api/admin/lessons | Admin overview: units and lessons
+          with completions, each exercise's answers, right rate and revie
+          w count, and the most missed exercises (§13) | Admin or demo ad
+          min |
+      68  | GET | /api/admin/lessons/:lessonId | One lesson in full, answ
+          ers included, with each exercise's stats. 404 for an unknown le
+          sson | Admin or demo admin |
+      69 +| PATCH | /api/admin/lessons/:lessonId | Save the lesson's titl
+         +e and XP reward (1–100). Checked with the seed's content rules;
+         + 400 with each problem's field | Admin |                       
+      70 +| PUT | /api/admin/exercises/:exerciseId | Save an exercise's p
+         +rompt and data; the type can't change. Checked against the whol
+         +e lesson with the seed's content rules; 400 with each problem's
+         + field. Clears the exercise's cached AI explanations | Admin | 
+      71 +| POST | /api/admin/lessons/:lessonId/exercises | Add an exerci
+         +se (type, prompt, data) at the end of the lesson, checked the s
+         +ame way | Admin |                                              
+      72  | GET | /api/admin/lessons/:lessonId/export | The lesson as a c
+          ontent JSON file (attachment), to save over its file in content
+          /de/lessons/ and commit | Admin or demo admin |
+      73  | GET | /api/leaderboard | This week's top 10 learners in your
+          course by XP (first names only), and your own rank (§13) | Yes
+          |
+      74  | POST | /api/review/:reviewItemId/answer | Check a review answ
+          er and move the item between boxes | Yes |
+     ...
+      79  How a login is kept (cookie or token, and where it's stored): A
+           signed session token in an httpOnly, secure, SameSite=Lax cook
+          ie, valid for 7 days
+      80  Test account: demo@langprep.app / GermanDemo123, created by the
+           seed script with Lesson 1 completed yesterday, Lesson 2 comple
+          ted today (so Lesson 3 is unlocked), a 2-day streak, a 30 XP da
+          ily goal with 24 XP earned today (so the reviewer can watch the
+           bar fill and the goal get met with one more lesson), 4 of 5 he
+          arts with the refill timer running, and two review items due no
+          w, so the reviewer sees every feature straight away. The dates
+          are relative to the day the seed runs, in the time zone of the
+          machine running it, which is also saved as the demo user's time
+           zone. The seed is run by hand just before submitting, never on
+           deploy; re-running it resets the demo account. If nobody uses
+          the account for a full day, its streak shows 0 (listed in the R
+          EADME's known limitations). New sign-ups go through onboarding.
+      81  Login rate limiting: at most 10 failed logins per client IP + e
+          mail in a 15-minute window (counted from the first failure). Af
+          ter that, that IP + email gets 429 "Too many attempts. Try agai
+          n in X min." until the window ends, even with the right passwor
+          d; a successful login clears the count. It's keyed on IP + emai
+          l, not the email alone, because the demo login is public: an em
+          ail-only lockout would let anyone lock reviewers out of the dem
+          o account. The count lives in a LoginThrottle table (key, failu
+          res, windowStart), where the key is an HMAC of IP + email with
+          AUTH_SECRET, so no IP addresses are stored. The IP is the first
+           x-forwarded-for address, which Vercel sets.
+      79 -Admin roles: User.role is LEARNER (everyone who signs up), ADMI
+         -N (can see and, from part 2, edit lessons) or ADMIN_VIEWER (can
+         - see everything an admin sees, answers included, but not save).
+         - Roles are given by hand with `npm run admin:grant -- <email> [
+         -admin|viewer|learner]`, run like the seed against the database;
+         - nothing about roles is in environment variables. The role isn'
+         -t in the session token, so every admin page and admin API route
+         - checks it in the database: logged out gets 401, anyone else 40
+         -3 on the API and the 404 page on /admin. The seed creates a rea
+         -d-only demo admin, admin@langprep.app / AdminDemo123, whose log
+         -in is public in the README, so it must never be able to change 
+         -lessons for everyone.                                          
+      82 +Admin roles: User.role is LEARNER (everyone who signs up), ADMI
+         +N (can see and edit lessons) or ADMIN_VIEWER (can see everythin
+         +g an admin sees, answers included, but not save). Roles are giv
+         +en by hand with `npm run admin:grant -- <email> [admin|viewer|l
+         +earner]`, run like the seed against the database; nothing about
+         + roles is in environment variables. The role isn't in the sessi
+         +on token, so every admin page and admin API route checks it in 
+         +the database: logged out gets 401, anyone else 403 on the API a
+         +nd the 404 page on /admin. The seed creates a read-only demo ad
+         +min, admin@langprep.app / AdminDemo123, whose login is public i
+         +n the README, so it must never be able to change lessons for ev
+         +eryone.                                                        
+      83  Why: The brief makes auth my decision, so I build it myself ins
+          tead of handing it to a hosted service. Being on one domain mea
+          ns the cookie works without cross-site problems.
+      84 
+      85  ## 7. Where answers are checked
+     ...
+      156  - Speaking exercise: built after M7 (§10).
+      157  - Admin panel for lessons (built after M7, in two parts):
+      158    - Part 1, view: /admin lists every unit and lesson with comp
+           letions and how each exercise is doing (answers given in lesso
+           ns, share right, learners with it in review), and the 5 most m
+           issed exercises. /admin/lessons/:lessonId shows the Learn step
+            and every exercise with its answers and stats, and "Preview a
+           s learner" renders it with the same component learners get, fr
+           om the same answer-free data (nothing is sent or scored). Expo
+           rt JSON downloads the lesson in the content file format.
+      156 -  - Part 2, edit: lesson title, XP reward and Learn step; each
+          - exercise's prompt and data; adding an exercise at the end. No
+          - deleting, reordering, new lessons or type changes.           
+      159 +  - Part 2, edit: lesson title and XP reward; each exercise's 
+          +prompt and data; adding an exercise at the end. No deleting, r
+          +eordering, new lessons or type changes, and no Learn step edit
+          +or: the Learn step is edited only in the JSON files and loaded
+          + with the seed. Every save runs the seed's content rules over 
+          +the whole lesson in one transaction (the lesson row is locked)
+          +, so the panel can't save what the seed would refuse, includin
+          +g a change that breaks a Learn card or another exercise's spea
+          +king sentence. The demo admin (ADMIN_VIEWER) gets 403 on every
+          + save.                                                        
+      160    - Edits are saved to the database and go live at once. The J
+           SON files in content/ stay the source of truth (§4): Export JS
+           ON, save it over the lesson's file and commit it, because re-r
+           unning the seed loads the files again and replaces anything no
+           t exported.
+      161  - Weekly leaderboard (built after M7):
+      162    - The week runs Monday to Sunday in the viewer's own time zo
+           ne, and the board resets on Monday. Each learner's XP is the s
+           um of their DailyActivity.xpEarned (lessons and review) on tho
+           se dates. Dates are each learner's own calendar days, so two l
+           earners in very different time zones can be a few hours apart
+           at the week's edge.
+  ⎿  Updated README.md +5 -3
+      56 
+      57    Every button and link is at least 48 px tall (checked by `tes
+          ts/tap-targets.test.ts`), spacing follows an 8-point scale (`te
+          sts/spacing.test.ts`), long German words wrap with hyphens inst
+          ead of overflowing, and on Android the on-screen keyboard shrin
+          ks the page so the Check button stays in view.
+      58  - A **weekly leaderboard**: this week's top 10 learners by XP (
+          lessons and review), Monday to Sunday in your time zone, with y
+          our own rank underneath if you're further down. It shows first
+          names only (the sign-up form says so), and the path has a card
+          with your place. Six sample learners, labelled "Sample", keep t
+          he demo company.
+      59 -- An **admin panel for lessons** at `/admin` (admins and the re
+         -ad-only demo admin only): every unit and lesson with completion
+         -s and how each exercise is doing, the most missed exercises, ea
+         -ch lesson's Learn step and exercises with their answers, "Previ
+         -ew as learner", and Export JSON. Admins and the path's Admin ca
+         -rd are described under [Admin](#admin).                        
+      59 +- An **admin panel for lessons** at `/admin` (admins and the re
+         +ad-only demo admin only): every unit and lesson with completion
+         +s and how each exercise is doing, the most missed exercises, ea
+         +ch lesson's Learn step and exercises with their answers, "Previ
+         +ew as learner", and Export JSON. Admins can also edit a lesson'
+         +s title and XP reward, edit any exercise's prompt and answers (
+         +not its type), and add exercises at the end. Saves go live at o
+         +nce and run the same content checks as the seed, with each prob
+         +lem shown next to its field. The Learn step isn't editable in t
+         +he panel: it's edited only in the lesson's JSON file. Admins an
+         +d the path's Admin card are described under [Admin](#admin).   
+      60  - Friendly 404 and error pages ("Something went wrong", with Tr
+          y again), an app icon, and a web manifest so "Add to Home Scree
+          n" shows the right name and colours.
+      61  - Basic security headers on every response (`nosniff`, no frami
+          ng, a strict referrer policy, camera and location turned off, a
+          nd the microphone allowed only for the site's own pages, for sp
+          eaking exercises).
+      62 
+     ...
+      115  npm run admin:grant -- you@example.com learner   # back to a n
+           ormal learner
+      116  ```
+      117 
+      118 -The role is checked in the database on every admin page and re
+          -quest. Export JSON downloads a lesson as `<lesson id>.json` in
+          - the same format as `content/de/lessons/`: save it over that l
+          -esson's file (for example `de-u1-l1.json` over `u1-l1-greeting
+          -s.json`) and commit it. The JSON files are the source of truth
+          -, and `npm run db:seed` loads them again.                     
+      118 +The role is checked in the database on every admin page and re
+          +quest. Edits in the panel are saved to the database and learne
+          +rs see them straight away, but the JSON files in `content/de/`
+          + stay the source of truth: re-running `npm run db:seed` replac
+          +es the lessons with the files. So after editing, Export JSON d
+          +ownloads a lesson as `<lesson id>.json` in the same format as 
+          +`content/de/lessons/`: save it over that lesson's file (for ex
+          +ample `de-u1-l1.json` over `u1-l1-greetings.json`) and commit 
+          +it. The JSON files are the source of truth, and `npm run db:se
+          +ed` loads them again.                                         
+      119 
+      120  ### Tests
+      121 
+     ...
+      125  - **Content:** every lesson file, including the rule that Lear
+           n cards only use the lesson's own words, with the right articl
+           es.
+      126  - **Explain my mistake:** the cache, the daily limit, failures
+            and refusals, with Gemini mocked (tests never call the real A
+           PI).
+      127  - **Components:** the Learn step, the Hint button, the feedbac
+           k sheet's focus, the speaking exercise (with a fake speech rec
+           ognition), the admin views and preview, and the tall screens'
+           focus, rendered in jsdom.
+      128 -- **Admin:** roles, exercise stats and the most missed list, a
+          -nd Export JSON giving back every real lesson exactly.         
+      128 +- **Admin:** roles, exercise stats and the most missed list, E
+          +xport JSON giving back every real lesson exactly, the content 
+          +checks on edits (including ones that would break the Learn ste
+          +p or another exercise), the form's data round trip, and the ed
+          +it forms rendered in jsdom.                                   
+      129  - **Guards over the whole codebase:**
+      130    - text colours keep 4.5:1 contrast (`palette`);
+      131    - spacing stays on the 8-point scale (`spacing`);
+     ...
+      190  - The leaderboard shows your first name to other learners in t
+           he course. There's no setting to hide it.
+      191  - The sample learners' XP is fixed when the seed runs. When a
+           new week starts they drop off the board, so the demo can be al
+           one on it until the seed runs again.
+      192  - The leaderboard counts each learner's XP by their own calend
+           ar days, so for learners in very different time zones the week
+           's edge can be a few hours apart.
+      193 +- The admin panel can't edit the Learn step (it's JSON-only), 
+          +delete or reorder exercises, change an exercise's type or add 
+          +lessons. Panel edits are lost when the seed runs again unless 
+          +they were exported and committed first.                       
+      194 +- Changing an exercise doesn't touch learners' past answers or
+          + review items for it, so its stats mix answers to the old and 
+          +new version.                                                  
+      195  - The admin panel's Export JSON writes standard two-space JSON
+           , so a committed export changes the formatting of the hand-wri
+           tten files (the content is the same). Its file name is the les
+           son id, not the repo's file name.
+      196  - Admin pages for someone who isn't an admin show the 404 page
+           , but with status 200 (the same Cache Components limit as `/le
+           sson/nope`); the admin API answers 403.
+      197  - There's no Content-Security-Policy header. Next.js adds inli
+           ne scripts, so a strict policy would need nonces on every page
+           ; the other basic security headers are set.
+
+⏺ Bash(sed -i '' 's/# ADMIN: can see (and edit) lessons/# ADMIN: can see and
+      edit lessons/' README.md && sed -i '' 's/See, preview and export every
+      lesson\."/See, edit…)
+  ⎿   Test Files  32 passed (32)
+           Tests  418 passed (418)
+     TSC-OK
+     … +7 lines (ctrl+o to expand)
+  ⎿  Updated README.md +1 -1
+      110  Admins are given their role by hand, like the seed. Sign up in
+            the app first, then:
+      111 
+      112  ```bash
+      113 -npm run admin:grant -- you@example.com           # ADMIN: can 
+          -see (and edit) lessons                                        
+      113 +npm run admin:grant -- you@example.com           # ADMIN: can 
+          +see and edit lessons                                          
+      114  npm run admin:grant -- you@example.com viewer    # ADMIN_VIEWE
+           R: can only look
+      115  npm run admin:grant -- you@example.com learner   # back to a n
+           ormal learner
+      116  ```
+  ⎿  Updated src/app/(app)/learn/page.tsx +1 -1
+      60            >
+      61              <span className="font-display text-lg font-extrabol
+          d">Admin: lessons</span>
+      62              <span className="text-base text-stone-600">
+      63 -              {user.role === "ADMIN" ? "See, preview and export
+         - every lesson." : "Read-only: see, preview and export every les
+         -son."}                                                         
+      63 +              {user.role === "ADMIN" ? "See, edit, preview and 
+         +export every lesson." : "Read-only: see, preview and export eve
+         +ry lesson."}                                                   
+      64              </span>
+      65            </Link>
+      66          )}
+
+⏺ All 418 tests, the type check, lint and build pass. I'm running an API check
+  against the shared database now, saving and restoring the lesson's rows and
+  picking an exercise with no cached AI explanations. · summary
+
+⏺ Bash(npx next start -p 3100 >
+      /private/tmp/claude-501/s/374403221753/scratchpad/server2.log 2>&1 &
+      echo started)
+  ⎿  Running in the background (↓ to manage)
+
+⏺ Bash(for i in $(seq 1 30); do curl -s -o /dev/null -w "%{http_code}"
+      localhost:3100/login | grep -q 200 && break; sleep 1; done; lsof -ti
+      tcp:3100 -sTCP:LISTEN; cat…)
+  ⎿  57208
+     using de-u2-l2
+     PASS signup learner
+     … +18 lines (ctrl+o to expand)
+
+⏺ Background command "Start the production server on port 3100" completed (exit
+  code 0)
+
+⏺ The lesson was restored and the throwaway users deleted, but the server
+  dropped the connection on the first save request. Checking its log.
+
+⏺ Bash(tail -20 /private/tmp/claude-501/s/374403221753/scratchpad/server2.log;
+      lsof -ti tcp:3100 -sTCP:LISTEN || echo "not listening")  ⎿  ▲ Next.js 16.5.3
+     - Local:         http://localhost:3100
+     - Network:       http://192.168.1.15:3100
+     … +3 lines (ctrl+o to expand)
+
+⏺ The server looks fine with no errors, so this is likely a stale keep-alive
+  socket that Node's fetch reused after the server closed it. I'm retrying once
+  on a reset and rerunning the check. · summary
+
+⏺ Bash(ls ./.tmp-edit-check.mts 2>/dev/null; history | tail -0; echo)
+  ⎿  (eval):fc:1: no such event: 1
+
+⏺ Bash(cat > ./.tmp-edit-check.mts <<'EOF'
+      process.loadEnvFile(".env");…)
+  ⎿  using de-u2-l2 (no cached AI explanations)
+     PASS signup learner
+     PASS signup viewer
+     … +21 lines (ctrl+o to expand)
+
+⏺ 20 of 20 passed, and the lesson is back exactly as it was. One last page
+  check: the demo admin's lesson page must not show any edit forms.
+
+⏺ Bash(CK=$(curl -s -i -X POST localhost:3100/api/auth/login -H 'content-type:
+      application/json' -d
+      '{"email":"admin@langprep.app","password":"AdminDemo123"}' | grep -…)
+  ⎿  Preview as learner           2
+     Edit exercise                0
+     Add an exercise              0
+     … +3 lines (ctrl+o to expand)
+
+⏺ The demo admin sees the preview and the JSON-only note, and none of the edit
+  forms. Committing and pushing.
+
+⏺ Bash(git status --short && git add -A && echo "secret-like: $(git diff
+      --cached | grep -cE 'AIza|postgres(ql)?://[^ ]*:[^ ]*@|npg_')" && (git
+      diff --cached --name-on…)
+  ⎿   M DECISIONS.md
+      M README.md
+      M src/app/(app)/learn/page.tsx
+     … +18 lines (ctrl+o to expand)
+
+⏺ Admin part 2 is done and pushed as 9e6bcb8. It's the shorter version: admins
+  can edit a lesson's title and XP, edit any exercise's prompt and answers, and
+  add exercises at the end.
+
+  What admins can do on each lesson page:
+  - Title and XP: save a new title and an XP reward from 1 to 100.
+  - Edit exercise: each exercise has a form for its type, for example 4 options
+    and a pick for the right one, or the answer words and extra words for a word
+    bank. The type can't be changed.
+  - Add an exercise: pick a type, fill in its form, and it goes at the end of
+    the lesson.
+  - Checks on save: every save runs the seed's content checks over the whole
+    lesson, and problems show next to their field. That includes a change that
+    would break a Learn card or another exercise's speaking sentence; that
+    message names the card or exercise and says the Learn step is edited only in
+    the JSON files.
+  - Live at once: changes go live for learners immediately. Changing an exercise
+    also deletes its saved AI explanations, since they were written for the old
+    version.
+  - Learn step: not editable in the panel. The page says so, and so do the
+    README and DECISIONS.md.
+  - Demo admin: admin@langprep.app sees no edit forms, and the API refuses its
+    saves with 403 "The demo admin can look but not save."
+
+  Checks:
+  - Tests: all 418 pass, including 20 new ones. They cover the content checks on
+    edits, every real exercise going through the form and coming back
+    unchanged, and the forms themselves (requests sent, errors shown next to
+    fields, the demo admin refused). Type check, lint and build are clean.
+  - Check against the real database: 20 of 20 passed.
+    - Logged out, a learner and the demo admin are refused all three saves (401,
+      403, 403), and nothing changed.
+    - An admin saves the title and XP, and learners see the new title at once.
+      Bad values get 400.
+    - An answer that isn't one of the options gets 400 on that field, and
+      changing the type is refused.
+    - An exercise edit saves, and an added exercise goes to the end of the
+      lesson. A speaking sentence with words the lesson hasn't taught is
+      refused.
+    - The lesson view and Export JSON both show the edits.
+    - The check ran on "Family", a lesson with no saved AI explanations. Dev and
+      the live site share the database, so the script restored the lesson
+      exactly afterwards and deleted the throwaway accounts.
+
+  I couldn't confirm in a rendered page that a real admin sees the forms. My
+  admin test account was already deleted, so this rests on the jsdom tests and
+  the API check.
+
+  To check it live once Vercel has deployed:
+  1. With your own account granted ADMIN, open a lesson in /admin and use "Edit
+     exercise" on one exercise.
+  2. Pick an answer that isn't among the options, or remove a word the Learn
+     step needs, and save. The error should show next to the field.
+  3. Make a real change and save it. It should show in a lesson straight away.
+  4. Undo it, or use Export JSON and commit it if you want to keep it, because
+     the next seed reloads the JSON files.
+
+  The hand-in steps are left: delete Dhruv, re-seed, run your /export, then I
+  copy and scan the chat history and commit it.
+
+✻ Worked for 7m 48s · done 5:39 PM
+
+❯ we're doing the hand-in. delete the Dhruv account, keep the demo, the demo    
+  admin, my admin account and the sample learners. check no other non-sample    
+  accounts are left, then re-seed                                               
+
+⏺ First I'll list every non-sample account, without emails. Dhruv gets deleted
+  only if exactly one learner account matches that name, so your admin account
+  can't be caught by mistake.
+
+⏺ Bash(cat > ./.tmp-handin.mts <<'EOF'
+      process.loadEnvFile(".env");…)
+  ⎿  Before:
+       Demo       LEARNER       signed up 2026-12-17  (seeded)
+       Dhruv      LEARNER       signed up 2026-12-17
+     … +7 lines (ctrl+o to expand)
+
+⏺ Dhruv's account is gone, but your admin account was never in the database:
+  only three non-sample accounts existed, and none had the ADMIN role.
+  Re-seeding is next. · summary
+
+⏺ Bash(npm run db:seed 2>&1 | grep -viE "url|password|secret|key" | tail -20)
+  ⎿  > language-prep@0.1.0 db:seed
+     > tsx prisma/seed.ts
+     … +12 lines (ctrl+o to expand)
+
+⏺ I deleted Dhruv's account and re-seeded the database. Your own admin account 
+  wasn't in the database: no account had the admin role, so there was none to
+  keep.
+
+  Accounts left besides the 6 sample learners:
+  - demo@langprep.app: the demo account
+  - admin@langprep.app: the read-only demo admin
+
+  There are no other accounts. Deleting Dhruv also removed his progress and his
+  place on the leaderboard.
+
+  What the re-seed set up:
+  - Content: German has 2 units, 5 lessons and 45 exercises. No edits made in
+    the admin panel were lost.
+  - Demo account: a 2-day streak, 41 XP, 24 of 30 XP today, 4 hearts and 2
+    review items due now.
+  - Sample learners this week: Lena 96, Jonas 69, Mia 47, Felix 35, Aisha 28,
+    Tomás 22.
+  - Leaderboard: the demo is 4th with 41 XP, 6 behind Mia, so one more lesson
+    moves it up a place.
+  - Demo admin: recreated, still read-only.
+
+  To get your own admin account, sign up on the live site and run npm run 
+  admin:grant -- <your email>. Any account you create now will show on the
+  leaderboard if it earns XP, so it's simplest to skip this or do it after you
+  submit.
+
+  Your usage limit has been reached, so I'm stopping here. The hand-in steps
+  still to do:
+  1. You run /export for this session.
+  2. I copy the raw chat logs into ai-chat-history/ and scan them for secrets.
+  3. I tick M7 and the chat-history item in CLAUDE.md, then commit and push.
+
+∷ Usage limit reached · set to continue automatically at 8:10pm
+
+✻ Churned for 1m 5s · done 5:42 PM
+
+∷ Automatic continue cancelled · /rate-limit-options to wait again
+
+❯ continue                                                                      
+
+⏺ Bash(git status --short; git diff --stat; ls -la ai-chat-history/
+      ai-chat-history/* 2>/dev/null | head -30)
+  ⎿  -rw-r--r--  1 arjunkhimta  staff  316439 Dec 18 00:14 ai-chat-history/
+     01-plan-m1-m2.txt
+     -rw-r--r--  1 arjunkhimta  staff  241589 Dec 18 10:11 ai-chat-history/
+     … +19 lines (ctrl+o to expand)
+
+  Listed 1 directory (ctrl+o to expand)
+
+⏺ The working tree is clean, and the ai-chat-history/README.md index is stale:
+  it doesn't list 05-m5-m6.txt and still says M5 and M6 exist only in the raw
+  log. I'm preparing everything else now while you handle the /export. · summary
+
+  Searched for 1 pattern (ctrl+o to expand)
+
+⏺ Write(ai-chat-history/README.md)
+  ⎿  Added 4 lines, removed 2 lines
+       7  | 01-plan-m1-m2.txt | 2026-12-17 | Planning from DECISIONS.md,
+          M1 (scaffold, auth, onboarding, first deploy) and M2 (lesson co
+          ntent, learning path with unlocking) |
+       8  | 02-m3-m4-design.txt | 2026-12-17 to 18 | M3 (lesson player),
+          M4 (XP, streak, hearts, daily goal) and the first redesign |
+       9  | 04-design-spacing.txt | 2026-12-18 | The design pass (gold ac
+          cents, exercise-type colours, paper shapes), the 8-point spacin
+          g system and fixes from live testing |
+      10 -| raw/3500bb46-9f2f-420c-92cb-dbdf7c5a7df4.jsonl | 2026-12-17 t
+         -o 18 | The whole session as Claude Code saved it, from the firs
+         -t plan through M6 |                                            
+      10 +| 05-m5-m6.txt | 2026-12-18 | M5 (review queue) and M6 ("Explai
+         +n my mistake" with Gemini) |                                   
+      11 +| 06-m7-stretch-handin.txt | 2026-12-18 | M7 (mobile polish, ra
+         +te limiting, README), the weekly leaderboard, the speaking exer
+         +cise, the tall-screen scroll fix, the admin panel (parts 1 and 
+         +2) and the hand-in |                                           
+      12 +| raw/3500bb46-9f2f-420c-92cb-dbdf7c5a7df4.jsonl | 2026-12-17 t
+         +o 18 | The whole session as Claude Code saved it, from the firs
+         +t plan to the hand-in |                                        
+      13 
+      12 -All of the work so far happened in one long Claude Code session
+         -, which was compacted several times along the way. Each .txt fi
+         -le is a /export of the conversation at that point. There is no 
+         -03 export: the M5 review queue and M6 "Explain my mistake" part
+         -s were never exported on their own, so they are only in the raw
+         - log in raw/, which holds the complete session unedited.       
+      14 +All of the work happened in one long Claude Code session, which
+         + was compacted several times along the way. Each .txt file is a
+         + /export of the conversation at that point. There is no 03 expo
+         +rt: that stretch is covered by the exports either side of it an
+         +d by the raw log in raw/, which holds the complete session uned
+         +ited. The raw log was copied at the hand-in, so it ends with th
+         +e commit that added it.                                        
+
+⏺ Bash(python3 - <<'EOF'
+      def edit(p, pairs):…)
+  ⎿   CLAUDE.md                 | 4 ++--
+      ai-chat-history/README.md | 6 ++++--
+      2 files changed, 6 insertions(+), 4 deletions(-)
+  ⎿  Updated CLAUDE.md +2 -2
+      65  ### Submission
+      66  - [x] Deployed on a free host, with the live URL in README.md.
+      67  - [x] README.md covers running locally, environment variables,
+          the test login and known limitations.
+      68 -- [ ] ai-chat-history/ holds every Claude Code session, unedite
+         -d.                                                             
+      68 +- [x] ai-chat-history/ holds every Claude Code session, unedite
+         +d.                                                             
+      69 
+      70  ## Milestones
+      71 
+     ...
+      75  - [x] M4: XP, streak, hearts and daily goal
+      76  - [x] M5: Review queue
+      77  - [x] M6: AI feature
+      78 -- [ ] M7: Mobile polish, README and final checks               
+      78 +- [x] M7: Mobile polish, README and final checks               
+      79 
+      80  ## Commands
+      81 
+  ⎿  Updated ai-chat-history/README.md +1 -1
+      11  | 06-m7-stretch-handin.txt | 2026-12-18 | M7 (mobile polish, ra
+          te limiting, README), the weekly leaderboard, the speaking exer
+          cise, the tall-screen scroll fix, the admin panel (parts 1 and
+          2) and the hand-in |
+      12  | raw/3500bb46-9f2f-420c-92cb-dbdf7c5a7df4.jsonl | 2026-12-17 t
+          o 18 | The whole session as Claude Code saved it, from the firs
+          t plan to the hand-in |
+      13 
+      14 -All of the work happened in one long Claude Code session, which
+         - was compacted several times along the way. Each .txt file is a
+         - /export of the conversation at that point. There is no 03 expo
+         -rt: that stretch is covered by the exports either side of it an
+         -d by the raw log in raw/, which holds the complete session uned
+         -ited. The raw log was copied at the hand-in, so it ends with th
+         -e commit that added it.                                        
+      14 +All of the work happened in one long Claude Code session, which
+         + was compacted several times along the way. Each .txt file is a
+         + /export of the conversation at that point. There is no 03 file
+         + (that number was skipped), and the exports may overlap where a
+         + compaction fell between them. The raw log in raw/ holds the co
+         +mplete session unedited, so nothing depends on the exports lini
+         +ng up. The raw log was copied at the hand-in, so it ends with t
+         +he commit that added it.                                       
+
+⏺ Bash(sed -i '' 's/There is no 03 file (that number was skipped), and/There is
+      no 03 file, and/' ai-chat-history/README.md && grep -c "no 03 file, and"
+      ai-chat-histor…)
+  ⎿  1
+  ⎿  Updated ai-chat-history/README.md +1 -1
+      11  | 06-m7-stretch-handin.txt | 2026-12-18 | M7 (mobile polish, ra
+          te limiting, README), the weekly leaderboard, the speaking exer
+          cise, the tall-screen scroll fix, the admin panel (parts 1 and
+          2) and the hand-in |
+      12  | raw/3500bb46-9f2f-420c-92cb-dbdf7c5a7df4.jsonl | 2026-12-17 t
+          o 18 | The whole session as Claude Code saved it, from the firs
+          t plan to the hand-in |
+      13 
+      14 -All of the work happened in one long Claude Code session, which
+         - was compacted several times along the way. Each .txt file is a
+         - /export of the conversation at that point. There is no 03 file
+         - (that number was skipped), and the exports may overlap where a
+         - compaction fell between them. The raw log in raw/ holds the co
+         -mplete session unedited, so nothing depends on the exports lini
+         -ng up. The raw log was copied at the hand-in, so it ends with t
+         -he commit that added it.                                       
+      14 +All of the work happened in one long Claude Code session, which
+         + was compacted several times along the way. Each .txt file is a
+         + /export of the conversation at that point. There is no 03 file
+         +, and the exports may overlap where a compaction fell between t
+         +hem. The raw log in raw/ holds the complete session unedited, s
+         +o nothing depends on the exports lining up. The raw log was cop
+         +ied at the hand-in, so it ends with the commit that added it.  
+
+⏺ The last hand-in step is ready except for your /export. Nothing is committed
+  yet.
+
+  Ready to commit:
+  - ai-chat-history/README.md: the index now lists 05-m5-m6.txt, which it was
+    missing, and a new 06-m7-stretch-handin.txt. That file covers everything
+    since M6: M7, the leaderboard, the speaking exercise, the scroll fix, both
+    admin parts and this hand-in. I also removed the old line saying M5 and M6
+    were only in the raw log, since 05 covers them.
+  - CLAUDE.md: M7 and the "ai-chat-history/ holds every Claude Code session"
+    item are ticked.
+
+  What you need to do: run this here:
+
+  /export ai-chat-history/06-m7-stretch-handin.txt
+
+  If you use a different file name, tell me and I'll change the index to match.
+
+  Then, when you tell me it's done, I'll:
+  1. Copy the final raw session log into ai-chat-history/raw/, replacing the
+     copy from M6. It's about 37 MB now.
+  2. Scan the new export and the raw log for secrets (Gemini key, database URLs,
+     Neon passwords, .env contents) and show you the results.
+  3. If nothing is found, commit the history, the index and CLAUDE.md, and push.
+
+  The raw log will end with the commit step itself, because I copy it while the
+  session is still running. The index already says so.
+
+✻ Churned for 37s · done 8:12 PM
