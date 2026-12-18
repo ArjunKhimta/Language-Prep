@@ -20,7 +20,7 @@ type Turn = { item: ReviewItemForClient; retry: boolean };
 type Phase =
   | { name: "answering"; error?: string }
   | { name: "checking" }
-  | { name: "feedback"; result: ReviewAnswerResponse }
+  | { name: "feedback"; result: ReviewAnswerResponse; answer: string | string[] }
   | { name: "summary" };
 
 type Props = { start: ReviewListResponse; onExit: () => void; onAgain: () => void };
@@ -66,9 +66,8 @@ export function ReviewPlayer({ start, onExit, onAgain }: Props) {
   async function check() {
     if (!canCheck || !turn) return;
     setPhase({ name: "checking" });
-    const response = await postJson<ReviewAnswerResponse>(`/api/review/${turn.item.reviewItemId}/answer`, {
-      answer: givenAnswer(turn.item.exercise),
-    });
+    const answer = givenAnswer(turn.item.exercise);
+    const response = await postJson<ReviewAnswerResponse>(`/api/review/${turn.item.reviewItemId}/answer`, { answer });
 
     if (!response.ok) {
       // Already practised (a double tap, or a retry that got through the first
@@ -103,7 +102,7 @@ export function ReviewPlayer({ start, onExit, onAgain }: Props) {
     if (!result.correct && !turn.retry) {
       setTurns((list) => [...list, { item: { ...turn.item, box: 1 }, retry: true }]);
     }
-    setPhase({ name: "feedback", result });
+    setPhase({ name: "feedback", result, answer });
   }
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
@@ -168,6 +167,7 @@ export function ReviewPlayer({ start, onExit, onAgain }: Props) {
             result={{ ...phase.result, answeredCount: answered }}
             extra={<ReviewOutcome result={phase.result} willRepeat={lastTurnWillRepeat} />}
             continueLabel={isLast && !lastTurnWillRepeat ? "Finish" : "Continue"}
+            explain={{ exerciseId: turn.item.exercise.id, answer: phase.answer }}
           />
         ) : (
           <div className="border-t-2 border-stone-200 bg-white px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4">

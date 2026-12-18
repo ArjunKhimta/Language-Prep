@@ -155,6 +155,9 @@ model DailyActivity {
   date             DateTime @db.Date // the user's local date
   xpEarned         Int      @default(0)
   lessonsCompleted Int      @default(0)
+  // New Gemini explanations asked for today, for the daily limit (DECISIONS.md §11).
+  // Cached explanations don't count.
+  aiExplanations   Int      @default(0)
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 

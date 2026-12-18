@@ -17,7 +17,7 @@ import { TopBar } from "./TopBar";
 type Phase =
   | { name: "answering"; error?: string }
   | { name: "checking" }
-  | { name: "feedback"; result: AnswerResponse }
+  | { name: "feedback"; result: AnswerResponse; answer: string | string[] }
   | { name: "completing"; error?: string }
   | { name: "results"; results: CompleteResponse }
   | { name: "failed"; nextHeartAt: string | null }
@@ -57,15 +57,16 @@ export function LessonPlayer({ start, onExit }: Props) {
   async function check() {
     if (!canCheck) return;
     setPhase({ name: "checking" });
+    const answer = givenAnswer(exercise);
     const response = await postJson<AnswerResponse>(`/api/attempts/${attemptId}/answers`, {
       exerciseId: exercise.id,
-      answer: givenAnswer(exercise),
+      answer,
     });
     if (response.ok) {
       if (response.data.hearts < hearts) setHeartLosses((n) => n + 1);
       setHearts(response.data.hearts);
       setAnswered(response.data.answeredCount);
-      setPhase({ name: "feedback", result: response.data });
+      setPhase({ name: "feedback", result: response.data, answer });
     } else if (response.error.code === "NO_HEARTS") {
       setHearts(0);
       setPhase({ name: "failed", nextHeartAt: response.error.nextHeartAt ?? null });
@@ -178,7 +179,11 @@ export function LessonPlayer({ start, onExit }: Props) {
         </main>
 
         {phase.name === "feedback" ? (
-          <FeedbackSheet result={phase.result} continueLabel={isLast && phase.result.status !== "FAILED" ? "See results" : "Continue"} />
+          <FeedbackSheet
+            result={phase.result}
+            continueLabel={isLast && phase.result.status !== "FAILED" ? "See results" : "Continue"}
+            explain={{ exerciseId: exercise.id, answer: phase.answer }}
+          />
         ) : (
           <div className="border-t-2 border-stone-200 bg-white px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4">
             <div className="mx-auto w-full max-w-2xl">

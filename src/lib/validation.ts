@@ -58,6 +58,9 @@ export const answerSchema = z.object({
   answer: givenAnswer,
 });
 
+/** "Explain my mistake": the exercise and the wrong answer, in the same shape as a lesson answer. */
+export const explainSchema = answerSchema;
+
 /** A review answer: the item is in the URL, so only the answer is sent. */
 export const reviewAnswerSchema = z.object({ answer: givenAnswer });
 
@@ -65,4 +68,5 @@ export type SignupInput = z.infer<typeof signupSchema>;
 export type LoginInput = z.infer<typeof loginSchema>;
 export type OnboardingInput = z.infer<typeof onboardingSchema>;
 export type AnswerInput = z.infer<typeof answerSchema>;
+export type ExplainInput = z.infer<typeof explainSchema>;
 export type ReviewAnswerInput = z.infer<typeof reviewAnswerSchema>;

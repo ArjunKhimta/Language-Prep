@@ -33,7 +33,7 @@ Users and progress:
 - LessonProgress: userId + lessonId (unique together), completedAt, bestAccuracy, timesCompleted. A lesson is unlocked when the lesson before it has a progress row.
 - LessonAttempt: id, userId, lessonId, startedAt, finishedAt, correctCount, totalCount, xpEarned, status (IN_PROGRESS, COMPLETED, FAILED). Feeds the results screen and stops the same lesson being submitted twice.
 - AttemptAnswer: attemptId + exerciseId (unique together), answer, correct, answeredAt. Records each answer in an attempt, so the same exercise can't be answered twice to inflate XP (sending an answer again, for example a retry on a bad connection, returns the first result without changing anything), and a lesson can only be completed once every exercise has an answer.
-- DailyActivity: userId + date (unique together, user's local date), xpEarned, lessonsCompleted. Drives the daily goal and the streak.
+- DailyActivity: userId + date (unique together, user's local date), xpEarned, lessonsCompleted, aiExplanations. Drives the daily goal and the streak; aiExplanations counts today's new AI explanations for the daily limit (§11).
 - ReviewItem: userId + exerciseId (unique together), box (1–5), dueAt, timesWrong, lastWrongAnswer
 - AiExplanation: exerciseId + normalisedWrongAnswer (unique together), explanation. Caches AI answers so repeated mistakes don't use up the free quota.
 
@@ -61,7 +61,7 @@ Content plan (at least 3 lessons):
 | POST | /api/attempts/:attemptId/complete | Finish a lesson. Returns XP earned, accuracy, streak and daily goal progress | Yes |
 | GET | /api/review | Review items that are due, as exercises without answers | Yes |
 | POST | /api/review/:reviewItemId/answer | Check a review answer and move the item between boxes | Yes |
-| POST | /api/ai/explain | Explain why an answer was wrong (exerciseId, wrong answer). Served from the cache when possible | Yes |
+| POST | /api/ai/explain | Explain why an answer was wrong (exerciseId, wrong answer). Served from the cache when possible. Refused (400) if the answer is actually right, 404 if the exercise isn't in the user's review queue, 429 after the daily limit, 503 if the AI can't answer | Yes |
 
 ## 6. Auth
 How users sign up and log in: My own email and password sign-up and login, with passwords hashed using bcrypt
@@ -110,13 +110,18 @@ How each type's data is shaped: One Exercise table with a type column and a JSON
 - LISTENING: the German text the browser reads aloud with the de-DE voice; the learner types what they hear, and the text is the answer. Also lists the nouns in the text. If the device has no German voice, the text is shown instead and the exercise counts as normal.
 
 ## 11. AI feature
-Feature: "Explain my mistake". After a wrong answer, a "Why?" button asks the AI to explain in simple English why the answer was wrong, using the exercise, the correct answer and the learner's answer. Explanations are also available from the review screen.
-Provider and model: Gemini API (a Flash model on the free tier), called only from the server. Answers are cached in AiExplanation per exercise and normalised wrong answer. An explanation can only be asked for an exercise the user has in their review queue (every wrong answer puts it there), so the endpoint can't be used to read answers for lessons the user hasn't reached.
-What the user sees if the AI call fails: "Explanation isn't available right now", with the correct answer still shown. The lesson carries on as normal.
+Feature: "Explain my mistake". After a wrong answer, in a lesson or in review, an "Explain my mistake" button asks the AI to explain in 2–3 short sentences of simple English why the answer was wrong and the rule behind it, using the exercise, the correct answer and the learner's answer. Nothing is sent until the button is tapped.
+Provider and model: Gemini API, `gemini-3.5-flash-lite` on the free tier, called only from the server with the key in AI_API_KEY. The model name is one constant (`GEMINI_MODEL` in src/lib/ai/gemini.ts). Flash-Lite rather than the newer gemini-3.8-flash, because 3.8 Flash took 35–60 s or more per answer on the free tier when tested (December 2026), while Flash-Lite answered in about a second.
+Rules:
+- An explanation can only be asked for an exercise the user has in their review queue (every wrong answer puts it there), so the endpoint can't be used to read answers for lessons the user hasn't reached.
+- The server checks the answer again and refuses if it's actually right (including answers accepted with a note).
+- Answers are cached in AiExplanation per exercise and normalised wrong answer (punctuation and extra spaces ignored, capitals kept because they can be the mistake). A cached answer never calls Gemini.
+- Each user can get 20 new explanations per local day; cached ones don't count. The count is DailyActivity.aiExplanations, taken atomically before calling Gemini and given back if the call fails.
+What the user sees if the AI call fails (no key, a 10 s timeout, an error or a rate limit): "Couldn't get an explanation right now." with a "Try again" button, and the correct answer still shown. The lesson carries on as normal. After the daily limit: "You've used today's 20 explanations. More tomorrow!"
 Why: It helps at the moment of the mistake, it's small enough to finish and test properly, German grammar gives it real content, and the cache keeps it within the free quota.
 
 ## 12. Testing
-What gets automated tests: Vitest unit tests for answer matching (umlauts, capitals, articles), the streak across midnight and different time zones, the heart refill calculation, lesson unlocking and the review box moves. Every screen is also checked by hand on a phone and on desktop.
+What gets automated tests: Vitest unit tests for answer matching (umlauts, capitals, articles), the streak across midnight and different time zones, the heart refill calculation, lesson unlocking, the review box moves, and Explain my mistake (cache, daily limit, failure fallback, refusing right answers) with Gemini mocked, so tests never call the real API. Every screen is also checked by hand on a phone and on desktop.
 
 ## 13. Stretch goals (only after every must-have works)
 - Spaced repetition: already covered by the Leitner review queue.

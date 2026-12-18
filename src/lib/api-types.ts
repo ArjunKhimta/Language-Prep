@@ -51,7 +51,11 @@ export type ApiErrorBody = {
     | "ALREADY_COMPLETED"
     | "ATTEMPT_FAILED"
     | "NOT_FINISHED"
-    | "NOT_DUE";
+    | "NOT_DUE"
+    | "NOT_IN_REVIEW"
+    | "NOT_WRONG"
+    | "AI_LIMIT"
+    | "AI_UNAVAILABLE";
   nextHeartAt?: string | null;
   status?: AttemptStatus;
 };
@@ -88,4 +92,11 @@ export type ReviewAnswerResponse = {
   heartGained: boolean;
   nextHeartAt: string | null;
   dailyGoal: { goal: number; todayXp: number; met: boolean; justMet: boolean; percent: number };
+};
+
+/** POST /api/ai/explain */
+export type ExplainResponse = {
+  explanation: string;
+  /** True when the explanation came from the cache (no new Gemini call). */
+  cached: boolean;
 };

@@ -7,7 +7,7 @@ Bite-sized German lessons with a learning path, XP, a daily streak, hearts, a da
 
 ## Features
 
-Built so far (milestones M1–M5):
+Built so far (milestones M1–M6):
 
 - Sign up, log in and log out with email and password. Pages and APIs are closed to logged-out users.
 - Onboarding on first login: pick a course (German; Spanish and French are shown as "coming soon") and a daily XP goal. Your time zone is saved from the browser. Returning users skip onboarding.
@@ -26,6 +26,12 @@ Built so far (milestones M1–M5):
   - A right review answer moves it up a box (Leitner boxes 1–5), and it comes back 1, 3, 7 and then 14 days later. A right answer in box 5 clears it. A wrong answer sends it back to box 1.
   - Each right answer earns 1 XP and gives back a heart, and review never costs hearts. Anything you get wrong comes back once more at the end of the session.
   - The path shows how many are due, and the out-of-hearts screen goes straight to review.
+- **Explain my mistake (AI):** after a wrong answer, in a lesson or in review, the feedback panel has an "Explain my mistake" button. Nothing is sent until you tap it. The server asks Gemini (`gemini-3.5-flash-lite`) for 2–3 plain-English sentences on why the answer is wrong and the rule behind it (articles, word order, umlauts and so on):
+  - The key stays on the server; the browser only talks to `/api/ai/explain`.
+  - Explanations are cached per exercise and wrong answer (punctuation and spaces ignored, capitals kept), so the same mistake is answered from the database without calling Gemini again.
+  - Each user gets 20 new explanations a day (cached ones are free). After that the button shows "You've used today's 20 explanations. More tomorrow!"
+  - It only explains answers that really are wrong, for exercises in your review queue, so it can't be used to read answers to lessons you haven't reached.
+  - If Gemini is slow (10 s), fails, is rate-limited or has no key, you see "Couldn't get an explanation right now." with a "Try again" button, and the lesson carries on as normal.
 - A game-like look in warm gold and deep red on a warm cream, with Nunito headings:
   - gold for actions (buttons, links, the current lesson and the answer you've picked) and for completed lessons, which get a gold check; everything else is calm wine and stone;
   - big, soft cards with plenty of space, and a coloured header strip per unit;
@@ -40,7 +46,7 @@ Built so far (milestones M1–M5):
 
   With the device's "reduce motion" setting on, nothing moves, and right and wrong still show through colour, ✓ / ✕ and the words.
 
-Coming in later milestones: the AI feature ("Explain my mistake").
+Still to come (M7): final mobile polish and checks.
 
 ## Test login
 
@@ -64,7 +70,7 @@ You need Node.js 22 or newer (developed on Node 24) and a Postgres database. The
    npm install
    ```
 2. Copy `.env.example` to `.env` and fill in the values (see below).
-3. Create the database tables:
+3. Create the database tables (also run this after pulling new migrations, before deploying them):
    ```bash
    npm run db:deploy
    ```
@@ -88,7 +94,7 @@ The seed is only ever run by hand. Running it again resets the demo account. It 
 | `DATABASE_URL` | Postgres connection string used by the app. On Neon, the **pooled** connection string. |
 | `DIRECT_URL` | Postgres connection string used for migrations. On Neon, the **direct** (unpooled) connection string. |
 | `AUTH_SECRET` | Secret used to sign session tokens, at least 32 characters. Generate one with `openssl rand -base64 32`. |
-| `AI_API_KEY` | Gemini API key for the "Explain my mistake" feature (used from milestone M6). Only ever used on the server. |
+| `AI_API_KEY` | Gemini API key for "Explain my mistake" (free key from Google AI Studio). Only ever read on the server, in `src/lib/ai/gemini.ts`. Without it the app works as normal and the button shows "Couldn't get an explanation right now." |
 
 On Vercel, set the same four variables in the project settings.
 
@@ -108,4 +114,9 @@ Every Claude Code session used to build this project is in ai-chat-history/.
 - If a review answer reaches the server but the reply is lost (a dropped phone connection) and the app sends it again, the server sees the item as already practised. The app then moves on to the next item without showing the feedback for that one. Nothing is counted twice.
 - The time zone is saved once, at onboarding, and can't be changed in the app. Someone who travels keeps their streak and daily goal in their original time zone.
 - Listening exercises send their German text to the browser, because the browser's own voice reads it aloud (and shows it when the device has no German voice). Someone reading the page source in devtools could see those answers. XP is still checked on the server, and every other exercise type keeps its answer on the server.
+- "Explain my mistake" uses Gemini's free tier. The 20-a-day limit is per user, so many new sign-ups could still use up the shared free quota; after that, everyone sees the "Couldn't get an explanation right now" message until the quota resets.
+- Explanations are written by AI and can occasionally be wrong or slightly off. The correct answer shown above them always comes from the lesson data.
+- Explanations are cached and shared: two learners who make the same mistake on the same exercise see the same explanation.
+- On Gemini's free tier, Google may use the prompts (the exercise, the correct answer and the learner's wrong answer; never names, emails or other account details) to improve its products.
+- The model is `gemini-3.5-flash-lite`, not the newer `gemini-3.8-flash`: on the free tier 3.8 Flash took 35–60 s or more per answer in testing, too slow for a tap-and-wait button. The model name is one constant (`GEMINI_MODEL` in `src/lib/ai/gemini.ts`).
 - Opening a lesson URL that doesn't exist (for example `/lesson/nope`) shows the "could not be found" page, but with HTTP status 200 instead of 404. The page checks the lesson while it is already streaming, after the status has been sent.

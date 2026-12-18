@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import type { AnswerResponse } from "@/lib/api-types";
 import { feedbackWord } from "@/lib/feedback-words";
 import { correctButton, wrongButton } from "../styles";
+import { ExplainMistake, type ExplainRequest } from "./ExplainMistake";
 
 type Props = {
   result: Pick<AnswerResponse, "correct" | "correctAnswer" | "note"> & { answeredCount: number };
@@ -11,12 +12,14 @@ type Props = {
   extra?: React.ReactNode;
   /** Label of the button: "Continue", or "See results" on the last exercise. */
   continueLabel: string;
+  /** The exercise and the learner's answer, for "Explain my mistake" after a wrong answer. */
+  explain?: ExplainRequest;
 };
 
 // Slides up in place of the Check button after each answer, with a German
 // word (Super!, Fast perfekt!, Leider nicht) and its English gloss. The
 // Continue button submits the lesson form, so Enter also moves on.
-export function FeedbackSheet({ result, extra, continueLabel }: Props) {
+export function FeedbackSheet({ result, extra, continueLabel, explain }: Props) {
   const buttonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -30,7 +33,7 @@ export function FeedbackSheet({ result, extra, continueLabel }: Props) {
     <div
       role="status"
       aria-live="assertive"
-      className={`anim-slide-up border-t-2 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4 ${
+      className={`anim-slide-up max-h-[80dvh] overflow-y-auto border-t-2 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4 ${
         good ? "border-green-200 bg-green-50" : "border-red-200 bg-red-50"
       }`}
     >
@@ -68,7 +71,7 @@ export function FeedbackSheet({ result, extra, continueLabel }: Props) {
 
         {extra}
 
-        {/* M6 adds the "Why?" button here. */}
+        {!good && explain && <ExplainMistake request={explain} />}
 
         <button ref={buttonRef} type="submit" className={`${good ? correctButton : wrongButton} mt-4`}>
           {continueLabel}

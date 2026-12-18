@@ -106,6 +106,10 @@ const PAIRS: [string, string, string, number?][] = [
   ["green-800", "green-50", "right answer sheet"],
   ["red-800", "red-50", "wrong answer sheet"],
   ["red-700", "red-50", "error messages"],
+  // Explain my mistake: a white card inside the red sheet
+  ["stone-600", "white", "'Why it's wrong' label"],
+  ["stone-800", "white", "the explanation"],
+  ["stone-700", "white", "'Couldn't get an explanation' and limit notes"],
   // A met daily goal is a win, so it's green
   ["stone-700", "green-50", "goal met: XP count"],
   ["stone-600", "green-50", "goal met: note"],
@@ -121,6 +125,8 @@ const GRAPHICS: [string, string, string][] = [
   ["wine-500", "stone-200", "lesson progress bar on its track"],
   ["wine-900", "gold-500", "check on a completed lesson"],
   ["gold-700", "white", "play icon on the current lesson"],
+  ["wine-600", "white", "sparkle on the Explain my mistake button"],
+  ["stone-600", "white", "spinner while an explanation loads"],
 ];
 
 describe("palette contrast (WCAG AA, 4.5:1 for text)", () => {
