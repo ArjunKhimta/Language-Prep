@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import type { AnswerResponse } from "@/lib/api-types";
 import { feedbackWord } from "@/lib/feedback-words";
 import { correctButton, wrongButton } from "../styles";
@@ -22,9 +22,8 @@ type Props = {
 export function FeedbackSheet({ result, extra, continueLabel, explain }: Props) {
   const buttonRef = useRef<HTMLButtonElement>(null);
 
-  useEffect(() => {
-    buttonRef.current?.focus();
-  }, []);
+  const focusContinue = useCallback(() => buttonRef.current?.focus(), []);
+  useEffect(focusContinue, [focusContinue]);
 
   const good = result.correct;
   const word = feedbackWord(result, result.answeredCount - 1);
@@ -71,7 +70,7 @@ export function FeedbackSheet({ result, extra, continueLabel, explain }: Props) 
 
         {extra}
 
-        {!good && explain && <ExplainMistake request={explain} />}
+        {!good && explain && <ExplainMistake request={explain} onSettled={focusContinue} />}
 
         <button ref={buttonRef} type="submit" className={`${good ? correctButton : wrongButton} mt-4`}>
           {continueLabel}

@@ -74,7 +74,7 @@ The full brief and my architecture decisions are imported below. DECISIONS.md is
 - [x] M3: Lesson player with exercise types, instant feedback, progress bar and results screen
 - [x] M4: XP, streak, hearts and daily goal
 - [x] M5: Review queue
-- [ ] M6: AI feature
+- [x] M6: AI feature
 - [ ] M7: Mobile polish, README and final checks
 
 ## Commands

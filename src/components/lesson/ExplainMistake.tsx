@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { ExplainResponse } from "@/lib/api-types";
 import { postJson } from "@/lib/client-api";
 import { secondaryButton } from "../styles";
@@ -19,8 +19,16 @@ const UNAVAILABLE = "Couldn't get an explanation right now.";
 // "Explain my mistake" (DECISIONS.md §11). Nothing is sent until it's tapped.
 // The server asks Gemini; this only shows the result. Every failure ends in a
 // calm note, and Continue keeps working whatever happens here.
-export function ExplainMistake({ request }: { request: ExplainRequest }) {
+//
+// `onSettled` runs once the explanation or a message shows. The sheet uses it
+// to move focus back to Continue: the tapped button is replaced by the card,
+// and without it focus would drop to the page and Enter would stop continuing.
+export function ExplainMistake({ request, onSettled }: { request: ExplainRequest; onSettled?: () => void }) {
   const [state, setState] = useState<State>({ name: "idle" });
+
+  useEffect(() => {
+    if (state.name === "done" || state.name === "limit" || state.name === "unavailable") onSettled?.();
+  }, [state, onSettled]);
 
   async function explain() {
     if (state.name === "loading") return;
