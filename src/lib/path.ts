@@ -1,6 +1,6 @@
 import { db } from "@/lib/db";
 import { EXERCISE_TYPES } from "@/lib/exercises";
-import type { ExerciseTypeName } from "@/lib/content/schema";
+import { learnSchema, type ExerciseTypeName } from "@/lib/content/schema";
 import { lessonStatuses, type LessonStatus } from "@/lib/game/unlock";
 
 // The learning path for one user: units, lessons, exercise counts and types,
@@ -15,6 +15,8 @@ export type PathLesson = {
   status: LessonStatus;
   exerciseCount: number;
   exerciseTypes: ExerciseTypeName[];
+  /** Word cards in the Learn step before the exercises (0 if the lesson has none). */
+  newWordCount: number;
 };
 
 export type PathUnit = { id: string; order: number; title: string; lessons: PathLesson[] };
@@ -39,7 +41,7 @@ export async function getPath(user: { id: string; courseId: string }): Promise<L
             title: true,
             lessons: {
               orderBy: { order: "asc" },
-              select: { id: true, order: true, title: true, xpReward: true, exercises: { select: { type: true } } },
+              select: { id: true, order: true, title: true, xpReward: true, learn: true, exercises: { select: { type: true } } },
             },
           },
         },
@@ -71,6 +73,7 @@ export async function getPath(user: { id: string; courseId: string }): Promise<L
           status: statuses.get(lesson.id) ?? "locked",
           exerciseCount: lesson.exercises.length,
           exerciseTypes: EXERCISE_TYPES.filter((type) => types.has(type)),
+          newWordCount: learnSchema.safeParse(lesson.learn).data?.cards.length ?? 0,
         };
       }),
     })),

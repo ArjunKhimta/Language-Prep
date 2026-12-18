@@ -25,13 +25,13 @@ Why:
 Content:
 - Course: id, languageCode, name, isAvailable (false shows as "coming soon")
 - Unit: id, courseId, order, title
-- Lesson: id, unitId, order, title, xpReward
+- Lesson: id, unitId, order, title, xpReward, learn (JSON with the Learn step's word cards and grammar tip, §10; empty for a lesson without one)
 - Exercise: id, lessonId, order, type (MULTIPLE_CHOICE, WORD_BANK, FILL_BLANK, LISTENING), prompt, data (JSON with the type-specific options and the correct answer; the answer fields are never sent to the browser, and only what's needed to render the exercise is)
 
 Users and progress:
 - User: id, email (unique), passwordHash, name, courseId (empty until onboarding is done), dailyXpGoal, timeZone, totalXp, hearts, heartsUpdatedAt, currentStreak, longestStreak, lastActiveDate (user's local date), createdAt
 - LessonProgress: userId + lessonId (unique together), completedAt, bestAccuracy, timesCompleted. A lesson is unlocked when the lesson before it has a progress row.
-- LessonAttempt: id, userId, lessonId, startedAt, finishedAt, correctCount, totalCount, xpEarned, status (IN_PROGRESS, COMPLETED, FAILED). Feeds the results screen and stops the same lesson being submitted twice.
+- LessonAttempt: id, userId, lessonId, startedAt, finishedAt, correctCount, totalCount, xpEarned, status (IN_PROGRESS, COMPLETED, FAILED), hintedExerciseIds (the exercises a hint was shown for; any hint cancels the perfect bonus, §8). Feeds the results screen and stops the same lesson being submitted twice.
 - AttemptAnswer: attemptId + exerciseId (unique together), answer, correct, answeredAt. Records each answer in an attempt, so the same exercise can't be answered twice to inflate XP (sending an answer again, for example a retry on a bad connection, returns the first result without changing anything), and a lesson can only be completed once every exercise has an answer.
 - DailyActivity: userId + date (unique together, user's local date), xpEarned, lessonsCompleted, aiExplanations. Drives the daily goal and the streak; aiExplanations counts today's new AI explanations for the daily limit (§11).
 - ReviewItem: userId + exerciseId (unique together), box (1–5), dueAt, timesWrong, lastWrongAnswer
@@ -45,6 +45,8 @@ Content plan (at least 3 lessons):
 - Unit 1, Basics: Greetings and introductions; Numbers 1–10; Everyday phrases
 - Unit 2, Everyday life: Food and drinks; Family
 
+Each lesson file also has a `learn` block for the Learn step (§10): 3–5 cards (German, English, and for nouns the article and any plural) and one short grammar tip with an example. The content checks (run by the seed and the tests) only allow words that appear in that lesson's exercises, require der/die/das on any noun the exercises list as a noun, and require the same article the right answers use.
+
 ## 5. API
 
 | Method | Path | What it does | Login needed? |
@@ -55,8 +57,9 @@ Content plan (at least 3 lessons):
 | GET | /api/me | Current user: XP, hearts (after refill), streak, today's XP against the daily goal, onboarding status | Yes |
 | GET | /api/courses | Courses for the onboarding picker, with availability | Yes |
 | POST | /api/onboarding | Save course, daily XP goal and time zone | Yes |
-| GET | /api/path | Units and lessons with locked, unlocked and completed status | Yes |
-| POST | /api/lessons/:lessonId/attempts | Start a lesson. Refused if the lesson is locked or the user has 0 hearts. Returns exercises without answers | Yes |
+| GET | /api/path | Units and lessons with locked, unlocked and completed status, and how many new words each lesson's Learn step has | Yes |
+| POST | /api/lessons/:lessonId/attempts | Start a lesson. Refused if the lesson is locked or the user has 0 hearts. Returns exercises without answers, the Learn step's cards and tip, and whether this is the user's first time through the lesson | Yes |
+| POST | /api/attempts/:attemptId/hint | A hint for one fill-in-the-blank or word-bank exercise (exerciseId): the first letter or first word, from the server. Recorded on the attempt, so the lesson loses its perfect bonus. Asking again for the same exercise counts once. Refused for other types, answered exercises and ended attempts | Yes |
 | POST | /api/attempts/:attemptId/answers | Check one answer. Returns correct or not, the correct answer, and hearts left. Wrong answers go into the review queue | Yes |
 | POST | /api/attempts/:attemptId/complete | Finish a lesson. Returns XP earned, accuracy, streak and daily goal progress | Yes |
 | GET | /api/review | Review items that are due, as exercises without answers | Yes |
@@ -72,6 +75,8 @@ Why: The brief makes auth my decision, so I build it myself instead of handing i
 ## 7. Where answers are checked
 Choice: On the server, one request per answer
 Why: Correct answers never reach the browser, so XP can't be faked, and one request per answer is still fast enough to feel instant.
+Hints (the first letter for fill in the blank, the first word for the word bank) are worked out on the server from the stored answer and sent one at a time on request, so the answers themselves still stay on the server, and the server knows a hint was used.
+Learn step cards are sent to the browser on purpose: they exist to show the new words, in German and English, before the exercises. Some exercises ask for exactly those words, which is the point of teaching them first.
 Exception: listening exercises. The browser needs the German text to read it aloud (and to show it when the device has no German voice), so that text, which is also the answer, is sent with the exercise. XP is still checked and awarded on the server. Listed in the README's known limitations.
 
 Answer matching rules (typed answers):
@@ -92,7 +97,7 @@ Hearts (starting number, when one is lost, how they refill, what happens at zero
 - Each correct answer in review practice also gives back 1 heart.
 - At zero, the current lesson ends as failed (no XP, not marked complete), and new lessons can't be started until a heart refills or is earned back in review. Review practice is always open.
 - Hearts are deliberately not a hard wall. Every heart lost comes from a wrong answer, which puts that exercise in the review queue, and a correct review answer gives the heart back. So a learner at zero can always earn hearts back by reviewing their mistakes. The point of hearts here is to push people to review, not to lock them out.
-XP (per correct answer, per lesson, any bonus): 1 XP per correct answer, plus the lesson's xpReward (10) when it's completed, plus 5 for a perfect lesson. Replaying a completed lesson earns XP again. 1 XP per correct review answer.
+XP (per correct answer, per lesson, any bonus): 1 XP per correct answer, plus the lesson's xpReward (10) when it's completed, plus 5 for a perfect lesson with no hints used (a hint on any exercise cancels the +5, nothing else). Replaying a completed lesson earns XP again. 1 XP per correct review answer. The Learn step before the exercises earns no XP and costs no hearts.
 Daily goal options: 10 (casual), 20 (regular), 30 (serious), 50 (intense), chosen at onboarding.
 
 ## 9. Review queue
@@ -109,6 +114,14 @@ How each type's data is shaped: One Exercise table with a type column and a JSON
 - FILL_BLANK: a sentence with ___ for the gap, the answer, any other accepted answers, and the nouns in the answer
 - LISTENING: the German text the browser reads aloud with the de-DE voice; the learner types what they hear, and the text is the answer. Also lists the nouns in the text. If the device has no German voice, the text is shown instead and the exercise counts as normal.
 
+Learn step: before a lesson's first exercise, a short step (under a minute) shows the lesson's new words from its `learn` data:
+- 3–5 flip cards: German on the front (nouns with a der/die/das chip), and a tap flips it to show the English under the German, plus the plural if there is one. A speaker button reads the German with the same de-DE voice as listening exercises; it's hidden when the device has no German voice.
+- One grammar tip card with an example.
+- A quick check: match 3 German words to their English, picked at random from the cards. A right pair locks in green with ✓, a wrong one shows red with ✕ and resets. Matching all 3 starts the exercises. It's practice only: nothing is sent to the server and nothing is scored.
+- It shows automatically the first time through a lesson. On replays (once the lesson has been completed) there is a "Skip to exercises" button.
+- Card flips and the wrong-pair shake only move when the device allows motion.
+Hints: fill-in-the-blank and word-bank exercises have a "Hint" button that shows the first letter or the first word. The button says a hint means no perfect bonus.
+
 ## 11. AI feature
 Feature: "Explain my mistake". After a wrong answer, in a lesson or in review, an "Explain my mistake" button asks the AI to explain in 2–3 short sentences of simple English why the answer was wrong and the rule behind it, using the exercise, the correct answer and the learner's answer. Nothing is sent until the button is tapped.
 Provider and model: Gemini API, `gemini-3.5-flash-lite` on the free tier, called only from the server with the key in AI_API_KEY. The model name is one constant (`GEMINI_MODEL` in src/lib/ai/gemini.ts). Flash-Lite rather than the newer gemini-3.8-flash, because 3.8 Flash took 35–60 s or more per answer on the free tier when tested (December 2026), while Flash-Lite answered in about a second.
@@ -121,7 +134,7 @@ What the user sees if the AI call fails (no key, a 10 s timeout, an error or a r
 Why: It helps at the moment of the mistake, it's small enough to finish and test properly, German grammar gives it real content, and the cache keeps it within the free quota.
 
 ## 12. Testing
-What gets automated tests: Vitest unit tests for answer matching (umlauts, capitals, articles), the streak across midnight and different time zones, the heart refill calculation, lesson unlocking, the review box moves, and Explain my mistake (cache, daily limit, failure fallback, refusing right answers) with Gemini mocked, so tests never call the real API. Every screen is also checked by hand on a phone and on desktop.
+What gets automated tests: Vitest unit tests for answer matching (umlauts, capitals, articles), the streak across midnight and different time zones, the heart refill calculation, lesson unlocking, the review box moves, Explain my mistake (cache, daily limit, failure fallback, refusing right answers) with Gemini mocked, so tests never call the real API, the Learn content rules, hints and the hint's effect on XP, the match check, and the Learn step, hint and feedback components rendered in jsdom. Every screen is also checked by hand on a phone and on desktop.
 
 ## 13. Stretch goals (only after every must-have works)
 - Spaced repetition: already covered by the Leitner review queue.

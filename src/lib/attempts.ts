@@ -158,7 +158,15 @@ export async function completeAttempt(
 
     const attempt = await tx.lessonAttempt.findFirst({
       where: { id: attemptId, userId },
-      select: { id: true, lessonId: true, status: true, totalCount: true, correctCount: true, lesson: { select: { xpReward: true } } },
+      select: {
+        id: true,
+        lessonId: true,
+        status: true,
+        totalCount: true,
+        correctCount: true,
+        hintedExerciseIds: true,
+        lesson: { select: { xpReward: true } },
+      },
     });
     if (!attempt) return fail(404, { error: "Lesson attempt not found" });
     if (attempt.status === "COMPLETED") {
@@ -173,10 +181,12 @@ export async function completeAttempt(
       return fail(409, { error: "Answer every exercise first", code: "NOT_FINISHED" });
     }
 
+    const hintsUsed = new Set(attempt.hintedExerciseIds).size;
     const xp = lessonXp({
       correctCount: attempt.correctCount,
       totalCount: attempt.totalCount,
       xpReward: attempt.lesson.xpReward,
+      hintsUsed,
     });
     const lessonAccuracy = accuracy(attempt.correctCount, attempt.totalCount);
 
@@ -236,7 +246,7 @@ export async function completeAttempt(
       body: {
         lessonId: attempt.lessonId,
         xpEarned: xp.total,
-        xp: { correct: xp.correct, completion: xp.completion, perfectBonus: xp.perfectBonus },
+        xp: { correct: xp.correct, completion: xp.completion, perfectBonus: xp.perfectBonus, hintsUsed },
         accuracy: lessonAccuracy,
         correctCount: attempt.correctCount,
         totalCount: attempt.totalCount,

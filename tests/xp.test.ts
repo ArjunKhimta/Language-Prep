@@ -20,6 +20,20 @@ describe("lesson XP", () => {
     });
   });
 
+  it("gives no perfect bonus after a hint, but keeps everything else", () => {
+    expect(lessonXp({ correctCount: 8, totalCount: 8, xpReward: 10, hintsUsed: 1 })).toEqual({
+      correct: 8,
+      completion: 10,
+      perfectBonus: 0,
+      total: 18,
+    });
+    expect(lessonXp({ correctCount: 8, totalCount: 8, xpReward: 10, hintsUsed: 0 }).perfectBonus).toBe(5);
+  });
+
+  it("doesn't change a lesson with mistakes when a hint is used", () => {
+    expect(lessonXp({ correctCount: 7, totalCount: 8, xpReward: 10, hintsUsed: 2 }).total).toBe(17);
+  });
+
   it("still gives the lesson reward with no correct answers", () => {
     expect(lessonXp({ correctCount: 0, totalCount: 8, xpReward: 10 }).total).toBe(10);
   });

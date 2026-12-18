@@ -131,6 +131,16 @@ body {
     width: var(--goal-to);
   }
 }
+/* A Learn card turning over (src/components/lesson/LearnStep.tsx). The new face
+   turns in from edge-on; with reduced motion it simply appears. */
+@keyframes flip-in {
+  from {
+    transform: perspective(800px) rotateY(-90deg);
+  }
+  to {
+    transform: perspective(800px) rotateY(0deg);
+  }
+}
 @keyframes pop {
   0% {
     transform: scale(1);
@@ -280,6 +290,9 @@ body {
   }
   .anim-rise-in {
     animation: rise-in 400ms ease-out both;
+  }
+  .anim-flip-in {
+    animation: flip-in 260ms ease-out;
   }
 }
 

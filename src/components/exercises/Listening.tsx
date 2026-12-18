@@ -90,7 +90,7 @@ export function Listening({ text, value, onChange, disabled, labelledBy }: Props
   );
 }
 
-function SpeakerIcon({ className }: { className?: string }) {
+export function SpeakerIcon({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={className}>
       <path d="M5 9.5h3l4.5-4v13L8 14.5H5z" fill="currentColor" />

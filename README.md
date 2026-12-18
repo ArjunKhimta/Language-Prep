@@ -13,11 +13,18 @@ Built so far (milestones M1–M6):
 - Onboarding on first login: pick a course (German; Spanish and French are shown as "coming soon") and a daily XP goal. Your time zone is saved from the browser. Returning users skip onboarding.
 - A learning path of 2 units and 5 lessons (40 exercises), loaded from JSON files in `content/de/`. Each lesson card shows its exercise count and types.
 - Lessons unlock one at a time. The server enforces it: a locked lesson can't be started from its URL or through the API, and neither can any lesson when you have 0 hearts.
+- A **Learn step** before each lesson's exercises, from the lesson's data (under a minute):
+  - 3–5 flip cards with the lesson's new words: German first (nouns with a clear der/die/das chip), tap to see the English and any plural, and a speaker button that reads it in German;
+  - one grammar tip card with an example (for example *mein* vs *meine*);
+  - a quick check matching 3 German words to their English before the exercises start.
+
+  It shows automatically the first time through a lesson; replays have a "Skip to exercises" button. It gives no XP and costs no hearts. The cards only use words from that lesson's exercises (checked by the seed and the tests).
+- A **Hint** button on fill-in-the-blank and word-bank exercises shows the first letter or the first word. It comes from the server, and using one means no +5 perfect bonus for that lesson (the button says so).
 - A full-screen lesson player with four exercise types: multiple choice, build a sentence from a word bank, fill in the blank, and listening (read aloud by the browser's German voice, with a slow option).
 - Every answer is checked on the server, with instant feedback: correct or not, and the right answer when wrong (a wrong multiple-choice pick turns red and the right one green). A typed answer with a small slip still counts, with a note such as `No capital here: “bin”` (also for ae instead of ä, or a lower-case noun). ä ö ü ß buttons sit under typed answers.
 - A progress bar, and a results screen with XP earned, accuracy, your streak and today's progress towards the daily goal.
 - XP total, daily streak, hearts and daily goal on the path and lesson pages, all worked out on the server in your own time zone:
-  - **XP:** 1 per correct answer, plus 10 for completing the lesson and 5 more for a perfect one. Replaying a lesson earns XP again.
+  - **XP:** 1 per correct answer, plus 10 for completing the lesson and 5 more for a perfect one with no hints. Replaying a lesson earns XP again.
   - **Streak:** a day with at least one completed lesson (review alone doesn't count). It shows 0 once a full day is missed.
   - **Hearts:** 5 at most. A wrong answer costs one, and one comes back every 4 hours. At zero the lesson ends with no XP, and new lessons wait until a heart comes back or is earned back in review. Hearts are deliberately not a hard wall: they push you to review your mistakes.
   - **Daily goal:** marked as met when today's XP reaches it. Replays count.
@@ -85,7 +92,7 @@ You need Node.js 22 or newer (developed on Node 24) and a Postgres database. The
 
 Other commands: `npm test` (unit tests), `npm run lint`, `npm run build`.
 
-The seed is only ever run by hand. Running it again resets the demo account. It is not part of the build or deploy. Re-run it just before handing the app to a reviewer, so the demo's "yesterday" and "today" are current.
+The seed is only ever run by hand. Running it again resets the demo account. It is not part of the build or deploy. It also loads the lesson content, so after changing anything in `content/` (such as the Learn cards), run it again; until then, lessons without cards in the database simply start on the exercises. Re-run it just before handing the app to a reviewer, so the demo's "yesterday" and "today" are current.
 
 ## Environment variables
 

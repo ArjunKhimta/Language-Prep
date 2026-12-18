@@ -106,14 +106,110 @@ export const exerciseSchema = z
     }
   });
 
-export const lessonFileSchema = z.object({
-  id,
-  unitId: id,
-  order: z.number().int().positive(),
-  title: text,
-  xpReward: z.number().int().positive(),
-  exercises: z.array(exerciseSchema).min(1),
+// ---------- The Learn step (DECISIONS.md §4, §10) ----------
+
+export const ARTICLES = ["der", "die", "das"] as const;
+
+export const learnCardSchema = z
+  .object({
+    /** German word or phrase. A noun is written without its article, which goes in `article`. */
+    de: text,
+    en: text,
+    article: z.enum(ARTICLES).optional(),
+    plural: text.optional(),
+  })
+  .superRefine((card, ctx) => {
+    if (card.article && !/^\p{Lu}[\p{L}-]*$/u.test(card.de)) {
+      ctx.addIssue({ code: "custom", path: ["article"], message: `an article goes with one capitalised noun, not "${card.de}"` });
+    }
+    if (card.plural && !card.article) {
+      ctx.addIssue({ code: "custom", path: ["plural"], message: "only nouns (cards with an article) have a plural" });
+    }
+  });
+
+export const learnSchema = z.object({
+  cards: z.array(learnCardSchema).min(3, "3 to 5 cards").max(5, "3 to 5 cards"),
+  tip: z.object({
+    title: text.max(40),
+    body: text.max(200, "keep the tip short (200 characters at most)"),
+    example: z.object({ de: text, en: text }).optional(),
+  }),
 });
+
+export type LearnCard = z.infer<typeof learnCardSchema>;
+export type LearnContent = z.infer<typeof learnSchema>;
+
+/** Every piece of text in an exercise, options and distractors included. */
+function exerciseTexts(exercise: z.infer<typeof exerciseSchema>): string[] {
+  switch (exercise.type) {
+    case "MULTIPLE_CHOICE":
+      return [exercise.prompt, ...exercise.data.options];
+    case "WORD_BANK":
+      return [exercise.prompt, ...exercise.data.words];
+    case "FILL_BLANK":
+      return [exercise.prompt, exercise.data.sentence.replace("___", exercise.data.answer), ...exercise.data.alternatives];
+    case "LISTENING":
+      return [exercise.prompt, exercise.data.text];
+  }
+}
+
+/** The right answers only, written out in full. Wrong options like "der Brot" are left out. */
+function correctTexts(exercise: z.infer<typeof exerciseSchema>): string[] {
+  switch (exercise.type) {
+    case "MULTIPLE_CHOICE":
+      return [exercise.data.answer];
+    case "WORD_BANK":
+      return [exercise.data.answer.join(" ")];
+    case "FILL_BLANK":
+      return [exercise.data.sentence.replace("___", exercise.data.answer)];
+    case "LISTENING":
+      return [exercise.data.text];
+  }
+}
+
+/**
+ * Cards may only use words from the lesson's own exercises, a noun listed in
+ * an exercise needs its article on the card, and the article must match the
+ * one the exercises use with that noun.
+ */
+function checkLearnCards(lesson: { exercises: z.infer<typeof exerciseSchema>[]; learn: LearnContent }, ctx: z.RefinementCtx) {
+  const known = new Set(lesson.exercises.flatMap(exerciseTexts).flatMap(words).map((w) => w.toLowerCase()));
+  const nouns = new Set(
+    lesson.exercises.flatMap((e) => (e.type === "FILL_BLANK" || e.type === "LISTENING" ? e.data.nouns : [])),
+  );
+  const correct = lesson.exercises.flatMap(correctTexts).join(" \n ");
+
+  for (const [index, card] of lesson.learn.cards.entries()) {
+    const path = ["learn", "cards", index];
+    for (const word of [...words(card.de), ...(card.plural ? [card.plural] : [])]) {
+      if (!known.has(word.toLowerCase())) {
+        ctx.addIssue({ code: "custom", path, message: `"${word}" doesn't appear in this lesson's exercises` });
+      }
+    }
+    if (!card.article && nouns.has(card.de)) {
+      ctx.addIssue({ code: "custom", path, message: `"${card.de}" is a noun in this lesson, so its card needs der, die or das` });
+    }
+    if (card.article) {
+      const used = [...correct.matchAll(new RegExp(`(?<!\\p{L})(der|die|das) ${card.de}(?!\\p{L})`, "giu"))].map((m) => m[1].toLowerCase());
+      const wrong = used.find((article) => article !== card.article);
+      if (wrong) {
+        ctx.addIssue({ code: "custom", path, message: `the exercises say "${wrong} ${card.de}", the card says "${card.article}"` });
+      }
+    }
+  }
+}
+
+export const lessonFileSchema = z
+  .object({
+    id,
+    unitId: id,
+    order: z.number().int().positive(),
+    title: text,
+    xpReward: z.number().int().positive(),
+    learn: learnSchema,
+    exercises: z.array(exerciseSchema).min(1),
+  })
+  .superRefine(checkLearnCards);
 
 export const unitsFileSchema = z.array(
   z.object({ id, order: z.number().int().positive(), title: text }),

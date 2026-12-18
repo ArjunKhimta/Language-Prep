@@ -9,12 +9,15 @@ import { TypeLabel } from "../exercise-types";
 import { primaryButton } from "../styles";
 import { FailedScreen } from "./FailedScreen";
 import { FeedbackSheet } from "./FeedbackSheet";
+import { HintButton } from "./HintButton";
+import { LearnStep } from "./LearnStep";
 import { QuitSheet } from "./QuitSheet";
 import { ResultsScreen } from "./ResultsScreen";
 import { Screen } from "./Screen";
 import { TopBar } from "./TopBar";
 
 type Phase =
+  | { name: "learn" }
   | { name: "answering"; error?: string }
   | { name: "checking" }
   | { name: "feedback"; result: AnswerResponse; answer: string | string[] }
@@ -30,14 +33,17 @@ type Props = {
 };
 
 /**
- * Plays one lesson attempt: answer, see feedback, continue, then the results.
+ * Plays one lesson attempt: the Learn step (new words, a tip and a quick match,
+ * when the lesson has one), then answer, see feedback, continue, and the results.
  * Every answer is checked by the server (DECISIONS.md §7). Keyed on the
  * attempt id by its parent, so a new attempt always starts fresh.
  */
 export function LessonPlayer({ start, onExit }: Props) {
   const { attemptId, exercises } = start;
   const [index, setIndex] = useState(0);
-  const [phase, setPhase] = useState<Phase>({ name: "answering" });
+  const [phase, setPhase] = useState<Phase>(start.learn ? { name: "learn" } : { name: "answering" });
+  // Hints shown so far, by exercise id. Any hint cancels the perfect bonus (on the server).
+  const [hints, setHints] = useState<Record<string, string>>({});
   const [hearts, setHearts] = useState(start.hearts);
   const [answered, setAnswered] = useState(0);
   const [text, setText] = useState(""); // multiple choice, fill in the blank, listening
@@ -115,6 +121,22 @@ export function LessonPlayer({ start, onExit }: Props) {
 
   const stay = useCallback(() => setQuitting(false), []);
 
+  if (phase.name === "learn" && start.learn) {
+    return (
+      <Screen>
+        <LearnStep
+          learn={start.learn}
+          firstTime={start.firstTime}
+          hearts={hearts}
+          totalExercises={exercises.length}
+          onDone={() => setPhase({ name: "answering" })}
+          onQuit={() => setQuitting(true)}
+        />
+        {quitting && <QuitSheet onStay={stay} onQuit={() => onExit()} />}
+      </Screen>
+    );
+  }
+
   if (phase.name === "results") {
     return (
       <Screen>
@@ -176,6 +198,17 @@ export function LessonPlayer({ start, onExit }: Props) {
               correctAnswer={phase.name === "feedback" ? phase.result.correctAnswer : null}
             />
           </div>
+          {(exercise.type === "FILL_BLANK" || exercise.type === "WORD_BANK") &&
+            (hints[exercise.id] || phase.name === "answering" || phase.name === "checking") && (
+              <HintButton
+                key={exercise.id}
+                attemptId={attemptId}
+                exerciseId={exercise.id}
+                hint={hints[exercise.id] ?? null}
+                onHint={(hint) => setHints((shown) => ({ ...shown, [exercise.id]: hint }))}
+                disabled={phase.name !== "answering"}
+              />
+            )}
         </main>
 
         {phase.name === "feedback" ? (

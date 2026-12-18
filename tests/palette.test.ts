@@ -106,6 +106,15 @@ const PAIRS: [string, string, string, number?][] = [
   ["green-800", "green-50", "right answer sheet"],
   ["red-800", "red-50", "wrong answer sheet"],
   ["red-700", "red-50", "error messages"],
+  // The Learn step: word cards, tip, match check, and the hint box
+  ["stone-900", "white", "German on a word card"],
+  ["wine-700", "white", "English on the back of a word card"],
+  ["wine-700", "wine-50", "the der/die/das chip"],
+  ["wine-600", "white", "'Grammar tip' label"],
+  ["stone-900", "stone-100", "the tip's German example"],
+  ["stone-600", "stone-100", "the tip example's English"],
+  ["stone-800", "stone-100", "a hint that's been shown"],
+  ["stone-700", "cream", "match check status"],
   // Explain my mistake: a white card inside the red sheet
   ["stone-600", "white", "'Why it's wrong' label"],
   ["stone-800", "white", "the explanation"],
@@ -126,6 +135,8 @@ const GRAPHICS: [string, string, string][] = [
   ["wine-900", "gold-500", "check on a completed lesson"],
   ["gold-700", "white", "play icon on the current lesson"],
   ["wine-600", "white", "sparkle on the Explain my mistake button"],
+  ["wine-600", "stone-100", "bulb beside a shown hint"],
+  ["wine-900", "gold-500", "speaker button on a word card"],
   ["stone-600", "white", "spinner while an explanation loads"],
 ];
 

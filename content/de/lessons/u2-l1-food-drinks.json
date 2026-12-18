@@ -4,6 +4,20 @@
   "order": 1,
   "title": "Food and drinks",
   "xpReward": 10,
+  "learn": {
+    "cards": [
+      {"de": "Kaffee", "article": "der", "en": "the coffee"},
+      {"de": "Tee", "article": "der", "en": "the tea"},
+      {"de": "Wasser", "article": "das", "en": "the water"},
+      {"de": "Brot", "article": "das", "en": "the bread"},
+      {"de": "Apfel", "article": "der", "en": "the apple"}
+    ],
+    "tip": {
+      "title": "Learn the article too",
+      "body": "Every noun is der, die or das, so learn them together. After verbs like esse or möchte, ein becomes einen with der nouns.",
+      "example": {"de": "Ich esse einen Apfel.", "en": "I'm eating an apple."}
+    }
+  },
   "exercises": [
     {
       "id": "de-u2-l1-e1",

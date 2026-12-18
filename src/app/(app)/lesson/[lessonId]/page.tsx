@@ -64,6 +64,11 @@ async function LessonIntro({ params }: { params: PageProps<"/lesson/[lessonId]">
       <section className={`${card} p-6 sm:p-8`}>
         <p className={eyebrow}>{lesson.unitTitle}</p>
         <h1 className="mt-2 text-3xl font-black text-wine-700">{lesson.title}</h1>
+        {lesson.newWordCount > 0 && (
+          <p className="mt-2 text-stone-600">
+            Starts with {lesson.newWordCount} new words, a tip and a quick match.
+          </p>
+        )}
         <p className="mt-2 text-stone-600">{lesson.exerciseCount} exercises of these types:</p>
         <ul className="mt-4 flex flex-wrap gap-2">
           {lesson.exerciseTypes.map((type) => (

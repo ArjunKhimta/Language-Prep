@@ -64,6 +64,9 @@ export function ResultsScreen({ results, onContinue }: { results: CompleteRespon
         <p className="mt-4 text-stone-600">
           {results.correctCount} of {results.totalCount} correct
         </p>
+        {results.correctCount === results.totalCount && results.xp.hintsUsed > 0 && (
+          <p className="mt-2 text-stone-600">Perfect bonus skipped: you used a hint.</p>
+        )}
 
         <dl
           className={`anim-rise-in mt-6 divide-y divide-stone-100 ${card} text-left`}

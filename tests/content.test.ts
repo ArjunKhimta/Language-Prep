@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { loadContent } from "@/lib/content/load";
-import { exerciseSchema } from "@/lib/content/schema";
+import { exerciseSchema, learnCardSchema, lessonFileSchema } from "@/lib/content/schema";
 
 describe("the real content in content/", () => {
   const content = loadContent(); // throws, failing the test, if any file is invalid
@@ -22,6 +22,21 @@ describe("the real content in content/", () => {
 
   it("orders lessons by unit, then lesson", () => {
     expect(german!.lessons.map((l) => l.id)).toEqual(["de-u1-l1", "de-u1-l2", "de-u1-l3", "de-u2-l1", "de-u2-l2"]);
+  });
+
+  it("gives every lesson 3–5 Learn cards and a tip", () => {
+    for (const lesson of german!.lessons) {
+      expect(lesson.learn.cards.length, lesson.id).toBeGreaterThanOrEqual(3);
+      expect(lesson.learn.cards.length, lesson.id).toBeLessThanOrEqual(5);
+      expect(lesson.learn.tip.body.length, lesson.id).toBeGreaterThan(0);
+    }
+  });
+
+  it("shows the article on every noun card that the exercises use as a noun", () => {
+    const family = german!.lessons.find((l) => l.id === "de-u2-l2")!;
+    expect(family.learn.cards.find((c) => c.de === "Bruder")).toMatchObject({ article: "der", plural: "Brüder" });
+    const food = german!.lessons.find((l) => l.id === "de-u2-l1")!;
+    expect(food.learn.cards.every((c) => c.article)).toBe(true);
   });
 
   it("lists Spanish and French as coming soon", () => {
@@ -79,8 +94,9 @@ describe("cross-file checks", () => {
     return dir;
   }
   const exercise = (id: string) => ({ id, type: "LISTENING", prompt: "Q", data: { text: "Hallo" } });
+  const learn = { cards: [{ de: "Hallo", en: "Hello" }, { de: "Hallo", en: "Hi" }, { de: "Hallo", en: "Hey" }], tip: { title: "T", body: "B" } };
   const lesson = (id: string, order: number, exerciseId: string, unitId = "de-u1") => ({
-    id, unitId, order, title: "T", xpReward: 10, exercises: [exercise(exerciseId)],
+    id, unitId, order, title: "T", xpReward: 10, learn, exercises: [exercise(exerciseId)],
   });
 
   it("loads valid files", () => {
@@ -101,5 +117,53 @@ describe("cross-file checks", () => {
   it("rejects a lesson in a unit that doesn't exist", () => {
     const dir = writeContent({ "a.json": lesson("de-u1-l1", 1, "e1", "de-u9") });
     expect(() => loadContent(dir)).toThrow(/"de-u9" isn't in units.json/);
+  });
+});
+
+describe("Learn step checks", () => {
+  const exercises = [
+    { id: "x-e1", type: "MULTIPLE_CHOICE", prompt: "How do you say “the bread”?", data: { options: ["das Brot", "der Brot", "die Brot", "den Brot"], answer: "das Brot" } },
+    { id: "x-e2", type: "LISTENING", prompt: "Type what you hear.", data: { text: "Ich trinke Wasser.", nouns: ["Wasser"] } },
+  ];
+  const tip = { title: "Articles", body: "Learn every noun with its article." };
+  const cards = [
+    { de: "Brot", article: "das", en: "the bread" },
+    { de: "Wasser", article: "das", en: "the water" },
+    { de: "Ich trinke", en: "I drink" },
+  ];
+  const check = (learn: unknown) => {
+    const result = lessonFileSchema.safeParse({ id: "x", unitId: "u", order: 1, title: "T", xpReward: 10, learn, exercises });
+    return result.success ? "ok" : result.error.issues.map((i) => i.message).join("; ");
+  };
+
+  it("accepts cards that only use the lesson's words", () => {
+    expect(check({ cards, tip })).toBe("ok");
+  });
+
+  it("needs 3 to 5 cards and a short tip", () => {
+    expect(check({ cards: cards.slice(0, 2), tip })).toMatch(/3 to 5 cards/);
+    expect(check({ cards: [...cards, ...cards], tip })).toMatch(/3 to 5 cards/);
+    expect(check({ cards, tip: { title: "T", body: "x".repeat(201) } })).toMatch(/keep the tip short/);
+  });
+
+  it("rejects a word that isn't in the lesson's exercises", () => {
+    expect(check({ cards: [...cards.slice(0, 2), { de: "Ich esse", en: "I eat" }], tip })).toMatch(/"esse" doesn't appear/);
+  });
+
+  it("needs the article on a noun the exercises list as a noun", () => {
+    expect(check({ cards: [cards[0], { de: "Wasser", en: "water" }, cards[2]], tip })).toMatch(/"Wasser" is a noun.*needs der, die or das/);
+  });
+
+  it("needs the same article as the right answers (wrong options don't count)", () => {
+    expect(check({ cards: [{ de: "Brot", article: "der", en: "the bread" }, ...cards.slice(1)], tip })).toMatch(/exercises say "das Brot"/);
+  });
+
+  it("only puts articles and plurals on single capitalised nouns", () => {
+    const ok = (card: unknown) => learnCardSchema.safeParse(card).success;
+    expect(ok({ de: "Bruder", article: "der", plural: "Brüder", en: "the brother" })).toBe(true);
+    expect(ok({ de: "bruder", article: "der", en: "the brother" })).toBe(false);
+    expect(ok({ de: "Mein Bruder", article: "der", en: "my brother" })).toBe(false);
+    expect(ok({ de: "Bruder", article: "dem", en: "the brother" })).toBe(false);
+    expect(ok({ de: "Danke", plural: "Danken", en: "thanks" })).toBe(false);
   });
 });

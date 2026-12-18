@@ -4,6 +4,20 @@
   "order": 2,
   "title": "Numbers 1–10",
   "xpReward": 10,
+  "learn": {
+    "cards": [
+      {"de": "eins, zwei, drei", "en": "one, two, three"},
+      {"de": "vier, fünf, sechs", "en": "four, five, six"},
+      {"de": "sieben, acht, neun, zehn", "en": "seven, eight, nine, ten"},
+      {"de": "Wie alt bist du?", "en": "How old are you?"},
+      {"de": "Ich bin zehn Jahre alt", "en": "I am ten years old"}
+    ],
+    "tip": {
+      "title": "Your age uses sein",
+      "body": "In German you are an age, just like in English: use bin (am), never habe (have).",
+      "example": {"de": "Ich bin acht Jahre alt.", "en": "I am eight years old."}
+    }
+  },
   "exercises": [
     {
       "id": "de-u1-l2-e1",

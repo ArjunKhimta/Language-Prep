@@ -1,3 +1,4 @@
+import type { LearnContent } from "./content/schema";
 import type { ClientExercise } from "./exercises";
 
 // Response bodies of the lesson endpoints, shared by the route handlers and
@@ -11,7 +12,14 @@ export type StartAttemptResponse = {
   lesson: { id: string; title: string; unitTitle: string };
   hearts: number;
   exercises: ClientExercise[];
+  /** The Learn step's cards and tip, or null when the lesson has none (DECISIONS.md §10). */
+  learn: LearnContent | null;
+  /** True until the lesson has been completed once. Replays can skip the Learn step. */
+  firstTime: boolean;
 };
+
+/** POST /api/attempts/:attemptId/hint (200) */
+export type HintResponse = { exerciseId: string; hint: string };
 
 /** POST /api/attempts/:attemptId/answers (200) */
 export type AnswerResponse = {
@@ -30,7 +38,8 @@ export type AnswerResponse = {
 /** POST /api/attempts/:attemptId/complete (200) */
 export type CompleteResponse = {
   xpEarned: number;
-  xp: { correct: number; completion: number; perfectBonus: number };
+  /** `hintsUsed` exercises had a hint shown; any hint cancels the perfect bonus. */
+  xp: { correct: number; completion: number; perfectBonus: number; hintsUsed: number };
   accuracy: number;
   correctCount: number;
   totalCount: number;
@@ -55,7 +64,9 @@ export type ApiErrorBody = {
     | "NOT_IN_REVIEW"
     | "NOT_WRONG"
     | "AI_LIMIT"
-    | "AI_UNAVAILABLE";
+    | "AI_UNAVAILABLE"
+    | "NO_HINT"
+    | "ALREADY_ANSWERED";
   nextHeartAt?: string | null;
   status?: AttemptStatus;
 };

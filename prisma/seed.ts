@@ -57,7 +57,13 @@ async function seedCourseContent(tx: Tx, { course, units, lessons }: CourseBundl
     await tx.unit.upsert({ where: { id: unit.id }, create: { id: unit.id, ...data }, update: data });
   }
   for (const lesson of lessons) {
-    const data = { unitId: lesson.unitId, order: lesson.order, title: lesson.title, xpReward: lesson.xpReward };
+    const data = {
+      unitId: lesson.unitId,
+      order: lesson.order,
+      title: lesson.title,
+      xpReward: lesson.xpReward,
+      learn: lesson.learn as Prisma.InputJsonValue,
+    };
     await tx.lesson.upsert({ where: { id: lesson.id }, create: { id: lesson.id, ...data }, update: data });
     for (const [index, exercise] of lesson.exercises.entries()) {
       const exerciseData = {

@@ -58,6 +58,9 @@ export const answerSchema = z.object({
   answer: givenAnswer,
 });
 
+/** A hint for one exercise in a lesson attempt. */
+export const hintSchema = z.object({ exerciseId: z.string().min(1).max(100) });
+
 /** "Explain my mistake": the exercise and the wrong answer, in the same shape as a lesson answer. */
 export const explainSchema = answerSchema;
 

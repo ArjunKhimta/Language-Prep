@@ -54,6 +54,10 @@ model Lesson {
   order    Int
   title    String
   xpReward Int    @default(10)
+  // The Learn step before the exercises: word cards and a grammar tip
+  // (DECISIONS.md §4). Null for a lesson without one, which then starts
+  // straight on the exercises.
+  learn    Json?
 
   unit      Unit             @relation(fields: [unitId], references: [id], onDelete: Cascade)
   exercises Exercise[]
@@ -129,6 +133,8 @@ model LessonAttempt {
   totalCount   Int           @default(0)
   xpEarned     Int           @default(0)
   status       AttemptStatus @default(IN_PROGRESS)
+  // Exercises a hint was shown for. Any hint cancels the perfect bonus (§8).
+  hintedExerciseIds String[] @default([])
 
   user    User            @relation(fields: [userId], references: [id], onDelete: Cascade)
   lesson  Lesson          @relation(fields: [lessonId], references: [id], onDelete: Cascade)

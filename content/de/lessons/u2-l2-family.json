@@ -4,6 +4,20 @@
   "order": 2,
   "title": "Family",
   "xpReward": 10,
+  "learn": {
+    "cards": [
+      {"de": "Mutter", "article": "die", "en": "the mother"},
+      {"de": "Vater", "article": "der", "en": "the father"},
+      {"de": "Schwester", "article": "die", "en": "the sister"},
+      {"de": "Bruder", "article": "der", "plural": "Brüder", "en": "the brother"},
+      {"de": "Geschwister", "article": "die", "en": "the siblings"}
+    ],
+    "tip": {
+      "title": "mein or meine?",
+      "body": "Use mein with der and das nouns, and meine with die nouns.",
+      "example": {"de": "Das ist mein Vater und meine Mutter.", "en": "This is my father and my mother."}
+    }
+  },
   "exercises": [
     {
       "id": "de-u2-l2-e1",

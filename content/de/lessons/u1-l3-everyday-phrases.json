@@ -4,6 +4,20 @@
   "order": 3,
   "title": "Everyday phrases",
   "xpReward": 10,
+  "learn": {
+    "cards": [
+      {"de": "Danke", "en": "Thank you"},
+      {"de": "Bitte", "en": "Please / You're welcome"},
+      {"de": "Entschuldigung", "en": "Excuse me"},
+      {"de": "Wie geht es dir?", "en": "How are you?"},
+      {"de": "Ich verstehe das nicht", "en": "I don't understand that"}
+    ],
+    "tip": {
+      "title": "Bitte does two jobs",
+      "body": "Bitte means please when you ask for something, and you're welcome when someone thanks you.",
+      "example": {"de": "Danke! – Bitte!", "en": "Thank you! – You're welcome!"}
+    }
+  },
   "exercises": [
     {
       "id": "de-u1-l3-e1",
