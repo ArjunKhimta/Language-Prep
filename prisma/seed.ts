@@ -93,10 +93,11 @@ async function seedCourseContent(tx: Tx, { course, units, lessons }: CourseBundl
 /**
  * The demo account (DECISIONS.md §6), with dates relative to the day the seed
  * runs, in the time zone of the machine running it:
- * - Lesson 1 completed yesterday at 18:00 (6 of 8), Lesson 2 completed just now
- *   (8 of 8), so Lesson 3 is unlocked and the streak is 2.
+ * - Lesson 1 completed yesterday at 18:00 (all but its two mistakes right),
+ *   Lesson 2 completed just now (all right), so Lesson 3 is unlocked and the
+ *   streak is 2.
  * - Lesson 1's two mistakes are in the review queue, box 1, due now.
- * - Daily goal 30 with 23 XP today, so one more lesson reaches it.
+ * - Daily goal 30 with 24 XP today (Lesson 2's 9 + 10 + 5), so one more lesson reaches it.
  * - 4 hearts with the refill timer running, so "next heart in …" shows.
  * Re-running it deletes the demo's progress and starts again.
  */

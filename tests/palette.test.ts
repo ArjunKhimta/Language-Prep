@@ -97,6 +97,7 @@ const PAIRS: [string, string, string, number?][] = [
   ["sky-800", "sky-50", "word bank label"],
   ["pink-800", "pink-50", "fill in the blank label"],
   ["cyan-800", "cyan-50", "listening label"],
+  ["fuchsia-800", "fuchsia-50", "speaking label"],
   // Onboarding goals
   ["indigo-800", "indigo-50", "Casual goal card"],
   ["teal-800", "teal-50", "Regular goal card"],
@@ -119,6 +120,11 @@ const PAIRS: [string, string, string, number?][] = [
   ["stone-700", "gold-50", "'(you)' on your leaderboard row"],
   ["stone-600", "gold-50", "'XP' on your leaderboard row"],
   ["stone-800", "stone-100", "your rank badge on the path card"],
+  // Speaking exercise
+  ["stone-600", "stone-100", "'We heard' label"],
+  ["stone-800", "stone-100", "what the browser heard"],
+  ["stone-700", "stone-100", "the 'this browser can't listen' note"],
+  ["red-700", "red-50", "a listening problem"],
   // Explain my mistake: a white card inside the red sheet
   ["stone-600", "white", "'Why it's wrong' label"],
   ["stone-800", "white", "the explanation"],

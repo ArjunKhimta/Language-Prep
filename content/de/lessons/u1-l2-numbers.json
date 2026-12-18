@@ -66,6 +66,12 @@
       "type": "WORD_BANK",
       "prompt": "Translate: “Two plus three is five.”",
       "data": { "words": ["Zwei", "plus", "drei", "ist", "fünf", "sechs", "sind"], "answer": ["Zwei", "plus", "drei", "ist", "fünf"] }
+    },
+    {
+      "id": "de-u1-l2-e9",
+      "type": "SPEAKING",
+      "prompt": "Say this in German.",
+      "data": { "text": "Ich bin zehn Jahre alt.", "translation": "I’m ten years old." }
     }
   ]
 }

@@ -105,6 +105,13 @@ export function ReviewPlayer({ start, onExit, onAgain }: Props) {
     setPhase({ name: "feedback", result, answer });
   }
 
+  /** "Can't speak now": nothing is sent, and the item stays due for next time. */
+  function skip() {
+    if (phase.name !== "answering") return;
+    setAnswered((n) => n + 1);
+    advance();
+  }
+
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (phase.name === "answering") void check();
@@ -158,6 +165,7 @@ export function ReviewPlayer({ start, onExit, onAgain }: Props) {
               disabled={phase.name !== "answering"}
               promptId={promptId}
               correctAnswer={phase.name === "feedback" ? phase.result.correctAnswer : null}
+              onSkip={skip}
             />
           </div>
         </main>

@@ -48,3 +48,98 @@ export function speakGerman(text: string, voice: SpeechSynthesisVoice | null, ra
 export function stopSpeaking(): void {
   if (speechSupported()) window.speechSynthesis.cancel();
 }
+
+// ---------- Speech recognition, for speaking exercises (DECISIONS.md §10) ----------
+//
+// The browser's own recognition (Chrome, Edge, Safari; not Firefox), in German.
+// Chrome sends the audio to Google and Safari to Apple to turn it into text.
+// TypeScript's DOM types don't include it yet, so the parts used are typed here.
+
+type RecognitionAlternative = { transcript: string };
+type RecognitionResult = { isFinal: boolean; length: number; [index: number]: RecognitionAlternative };
+export type RecognitionResultEvent = { resultIndex: number; results: { length: number; [index: number]: RecognitionResult } };
+type RecognitionErrorEvent = { error: string };
+
+export type Recognition = {
+  lang: string;
+  interimResults: boolean;
+  continuous: boolean;
+  maxAlternatives: number;
+  onresult: ((event: RecognitionResultEvent) => void) | null;
+  onerror: ((event: RecognitionErrorEvent) => void) | null;
+  onend: (() => void) | null;
+  start(): void;
+  stop(): void;
+  abort(): void;
+};
+type RecognitionConstructor = new () => Recognition;
+
+/** The browser's speech recognition, or null where there is none (Firefox, some in-app browsers). */
+export function recognitionConstructor(): RecognitionConstructor | null {
+  if (typeof window === "undefined") return null;
+  const w = window as unknown as { SpeechRecognition?: RecognitionConstructor; webkitSpeechRecognition?: RecognitionConstructor };
+  return w.SpeechRecognition ?? w.webkitSpeechRecognition ?? null;
+}
+
+/** Everything heard so far, and whether the last part is final. */
+export function transcriptOf(event: RecognitionResultEvent): { text: string; final: boolean } {
+  let text = "";
+  let final = true;
+  for (let i = 0; i < event.results.length; i++) {
+    const result = event.results[i];
+    text += result[0]?.transcript ?? "";
+    final = result.isFinal;
+  }
+  return { text: text.replace(/\s+/g, " ").trim(), final };
+}
+
+export type ListenProblem = "blocked" | "no-speech" | "no-mic" | "network" | "failed";
+
+/** Turns a recognition error code into what the learner is told, or null for a deliberate stop. */
+export function listenProblem(error: string): ListenProblem | null {
+  switch (error) {
+    case "aborted":
+      return null;
+    case "not-allowed":
+    case "service-not-allowed":
+      return "blocked";
+    case "no-speech":
+      return "no-speech";
+    case "audio-capture":
+      return "no-mic";
+    case "network":
+      return "network";
+    default:
+      return "failed";
+  }
+}
+
+/**
+ * Listens for one German sentence. `onHeard` gets the text as it comes in, and
+ * once more with `final` set. Returns the recognition so the caller can stop it,
+ * or null when the browser can't listen.
+ */
+export function listenGerman(handlers: {
+  onHeard: (text: string, final: boolean) => void;
+  onProblem: (problem: ListenProblem) => void;
+  onEnd: () => void;
+}): Recognition | null {
+  const Ctor = recognitionConstructor();
+  if (!Ctor) return null;
+  const recognition = new Ctor();
+  recognition.lang = "de-DE";
+  recognition.interimResults = true;
+  recognition.continuous = false;
+  recognition.maxAlternatives = 1;
+  recognition.onresult = (event) => {
+    const { text, final } = transcriptOf(event);
+    handlers.onHeard(text, final);
+  };
+  recognition.onerror = (event) => {
+    const problem = listenProblem(event.error);
+    if (problem) handlers.onProblem(problem);
+  };
+  recognition.onend = handlers.onEnd;
+  recognition.start();
+  return recognition;
+}

@@ -66,6 +66,12 @@
       "type": "WORD_BANK",
       "prompt": "Translate: “Do you have siblings?”",
       "data": { "words": ["Hast", "du", "Geschwister", "Bist", "ich"], "answer": ["Hast", "du", "Geschwister"] }
+    },
+    {
+      "id": "de-u2-l2-e9",
+      "type": "SPEAKING",
+      "prompt": "Say this in German.",
+      "data": { "text": "Das ist mein Vater.", "translation": "This is my father." }
     }
   ]
 }

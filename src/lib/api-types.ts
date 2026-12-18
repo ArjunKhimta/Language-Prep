@@ -33,6 +33,8 @@ export type AnswerResponse = {
   totalCount: number;
   /** True when this exercise was already answered: the first result, with nothing changed. */
   repeated: boolean;
+  /** True for "Can't speak now": neither right nor wrong, no heart lost, not added to review. */
+  skipped: boolean;
 };
 
 /** POST /api/attempts/:attemptId/complete (200) */
@@ -43,6 +45,8 @@ export type CompleteResponse = {
   accuracy: number;
   correctCount: number;
   totalCount: number;
+  /** Speaking exercises skipped with "Can't speak now". Accuracy leaves them out. */
+  skippedCount: number;
   nextLessonId: string | null;
   /** The streak after this lesson. `extendedToday` is true if this was today's first lesson. */
   streak: { current: number; longest: number; extendedToday: boolean };
@@ -67,7 +71,8 @@ export type ApiErrorBody = {
     | "AI_UNAVAILABLE"
     | "NO_HINT"
     | "ALREADY_ANSWERED"
-    | "TOO_MANY_ATTEMPTS";
+    | "TOO_MANY_ATTEMPTS"
+    | "NOT_SKIPPABLE";
   nextHeartAt?: string | null;
   status?: AttemptStatus;
 };

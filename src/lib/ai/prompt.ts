@@ -55,6 +55,16 @@ export function buildExplainPrompt(exercise: StoredExercise, wrongAnswer: string
       );
       break;
     }
+    case "SPEAKING": {
+      const data = exerciseDataSchemas.SPEAKING.parse(exercise.data);
+      lines.push(
+        `Type: speaking. The learner read the German sentence aloud (it means ${quote(data.translation)}), and the browser's speech recognition wrote down what it heard.`,
+        "Speech recognition can mishear, so if the difference looks like a mishearing rather than a German mistake, say so briefly and suggest saying it again clearly.",
+        `Sentence to say: ${quote(data.text)}`,
+        `Speech recognition heard: ${quote(wrongAnswer)}`,
+      );
+      break;
+    }
   }
 
   return { system: EXPLAIN_SYSTEM, user: lines.join("\n") };

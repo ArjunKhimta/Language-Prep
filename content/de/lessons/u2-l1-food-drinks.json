@@ -66,6 +66,12 @@
       "type": "WORD_BANK",
       "prompt": "Translate: “The tea is hot.”",
       "data": { "words": ["Der", "Tee", "ist", "heiß", "Die", "kalt"], "answer": ["Der", "Tee", "ist", "heiß"] }
+    },
+    {
+      "id": "de-u2-l1-e9",
+      "type": "SPEAKING",
+      "prompt": "Say this in German.",
+      "data": { "text": "Ich möchte einen Kaffee, bitte.", "translation": "I’d like a coffee, please." }
     }
   ]
 }

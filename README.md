@@ -11,7 +11,7 @@ Bite-sized German lessons with a learning path, a Learn step before each lesson,
 
 - Sign up, log in and log out with email and password. Pages and APIs are closed to logged-out users. Logins are rate limited: after 10 failed tries in 15 minutes from the same IP for the same email, the form says "Too many attempts. Try again in X min." It's keyed on IP + email, so nobody can lock the public demo account for everyone.
 - Onboarding on first login: pick a course (German; Spanish and French are shown as "coming soon") and a daily XP goal. Your time zone is saved from the browser. Returning users skip onboarding.
-- A learning path of 2 units and 5 lessons (40 exercises), loaded from JSON files in `content/de/`. Each lesson card shows its exercise count and types.
+- A learning path of 2 units and 5 lessons (45 exercises), loaded from JSON files in `content/de/`. Each lesson card shows its exercise count and types.
 - Lessons unlock one at a time. The server enforces it: a locked lesson can't be started from its URL or through the API, and neither can any lesson when you have 0 hearts.
 - A **Learn step** before each lesson's exercises, from the lesson's data (under a minute):
   - 3–5 flip cards with the lesson's new words: German first (nouns with a clear der/die/das chip), tap to see the English and any plural, and a speaker button that reads it in German;
@@ -20,7 +20,8 @@ Bite-sized German lessons with a learning path, a Learn step before each lesson,
 
   It shows automatically the first time through a lesson; replays have a "Skip to exercises" button. It gives no XP and costs no hearts. The cards only use words from that lesson's exercises (checked by the seed and the tests).
 - A **Hint** button on fill-in-the-blank and word-bank exercises shows the first letter or the first word. It comes from the server, and using one means no +5 perfect bonus for that lesson (the button says so).
-- A full-screen lesson player with four exercise types: multiple choice, build a sentence from a word bank, fill in the blank, and listening (read aloud by the browser's German voice, with a slow option).
+- A full-screen lesson player with five exercise types: multiple choice, build a sentence from a word bank, fill in the blank, listening (read aloud by the browser's German voice, with a slow option), and speaking.
+- **Speaking**, at the end of each lesson: say a German sentence aloud (its English meaning is shown under it, and a speaker button reads it first). The browser's speech recognition listens, you see "We heard: …" and can say it again as often as you like, and Check sends that text to the server. It's checked more loosely than typing: capitals and punctuation don't matter, ä/ae and ß/ss count the same, and "10" counts the same as "zehn". A wrong answer costs a heart, like any other. "Can't speak now" skips it: no XP, no heart lost, not added to review, and it counts against neither accuracy nor the perfect bonus. A blocked microphone, nothing heard or a browser that can't listen each get a clear message.
 - Every answer is checked on the server, with instant feedback: correct or not, and the right answer when wrong (a wrong multiple-choice pick turns red and the right one green). A typed answer with a small slip still counts, with a note such as `No capital here: “bin”` (also for ae instead of ä, or a lower-case noun). ä ö ü ß buttons sit under typed answers.
 - A progress bar, and a results screen with XP earned, accuracy, your streak and today's progress towards the daily goal.
 - XP total, daily streak, hearts and daily goal on the path and lesson pages, all worked out on the server in your own time zone:
@@ -56,7 +57,7 @@ Bite-sized German lessons with a learning path, a Learn step before each lesson,
   Every button and link is at least 48 px tall (checked by `tests/tap-targets.test.ts`), spacing follows an 8-point scale (`tests/spacing.test.ts`), long German words wrap with hyphens instead of overflowing, and on Android the on-screen keyboard shrinks the page so the Check button stays in view.
 - A **weekly leaderboard**: this week's top 10 learners by XP (lessons and review), Monday to Sunday in your time zone, with your own rank underneath if you're further down. It shows first names only (the sign-up form says so), and the path has a card with your place. Six sample learners, labelled "Sample", keep the demo company.
 - Friendly 404 and error pages ("Something went wrong", with Try again), an app icon, and a web manifest so "Add to Home Screen" shows the right name and colours.
-- Basic security headers on every response (`nosniff`, no framing, a strict referrer policy, and camera, microphone and location turned off).
+- Basic security headers on every response (`nosniff`, no framing, a strict referrer policy, camera and location turned off, and the microphone allowed only for the site's own pages, for speaking exercises).
 
 ## Test login
 
@@ -66,8 +67,8 @@ Password: `GermanDemo123`
 The demo account is created by `npm run db:seed`, already onboarded, with some history so every feature shows straight away. Dates are relative to the day the seed runs, in the time zone of the machine running it:
 
 - "Greetings and introductions" completed yesterday and "Numbers 1–10" completed today, so "Everyday phrases" is unlocked.
-- A 2-day streak and 39 XP.
-- 23 of a 30 XP daily goal today, so one more lesson reaches it.
+- A 2-day streak and 41 XP.
+- 24 of a 30 XP daily goal today, so one more lesson reaches it.
 - 4 of 5 hearts, with the next one on its way.
 - Two mistakes from "Greetings and introductions" in the review queue, due now. One right review answer fills the hearts back up to 5.
 - 4th on this week's leaderboard, behind three sample learners; the nearest is a few XP ahead, so one more lesson moves the demo up a place.
@@ -100,10 +101,10 @@ Other commands: `npm test` (all tests), `npm run lint`, `npm run build`.
 
 `npm test` runs Vitest. It covers:
 
-- **Game rules and logic:** answer matching (umlauts, capitals, articles), the streak across midnight and time zones, hearts, XP and hints, unlocking, the review boxes, the match check, the leaderboard (weeks, ties, first names) and login rate limiting.
+- **Game rules and logic:** answer matching (umlauts, capitals, articles), spoken-answer matching and "Can't speak now", the streak across midnight and time zones, hearts, XP and hints, unlocking, the review boxes, the match check, the leaderboard (weeks, ties, first names) and login rate limiting.
 - **Content:** every lesson file, including the rule that Learn cards only use the lesson's own words, with the right articles.
 - **Explain my mistake:** the cache, the daily limit, failures and refusals, with Gemini mocked (tests never call the real API).
-- **Components:** the Learn step, the Hint button and the feedback sheet's focus, rendered in jsdom.
+- **Components:** the Learn step, the Hint button, the feedback sheet's focus and the speaking exercise (with a fake speech recognition), rendered in jsdom.
 - **Guards over the whole codebase:**
   - text colours keep 4.5:1 contrast (`palette`);
   - spacing stays on the 8-point scale (`spacing`);
@@ -154,7 +155,9 @@ Every Claude Code session used to build this project is in `ai-chat-history/`, u
 - The demo account's history is set when the seed runs. If nobody completes a lesson on it for a full day, its streak shows 0. Re-running the seed restores the 2-day streak, and resets everything else on the account too.
 - If a review answer reaches the server but the reply is lost (a dropped phone connection) and the app sends it again, the server sees the item as already practised. The app then moves on to the next item without showing the feedback for that one. Nothing is counted twice.
 - The time zone is saved once, at onboarding, and can't be changed in the app. Someone who travels keeps their streak and daily goal in their original time zone.
-- Listening exercises send their German text to the browser, because the browser's own voice reads it aloud (and shows it when the device has no German voice). Someone reading the page source in devtools could see those answers. XP is still checked on the server, and every other exercise type keeps its answer on the server.
+- Speaking needs the browser's speech recognition: Chrome, Edge and Safari have it, Firefox and some in-app browsers don't, so learners there can only tap "Can't speak now". Chrome sends the audio to Google and Safari to Apple to turn it into text. Recognition sometimes mishears; you see what it heard before checking and can say it again. Only the recognised text reaches the server, so it can't tell whether the sentence was really spoken.
+- A lesson that's open while new exercises are added to it (by re-running the seed) can't be completed, because it would be missing an answer. Starting it again fixes it.
+- Listening exercises send their German text to the browser, because the browser's own voice reads it aloud (and shows it when the device has no German voice). Someone reading the page source in devtools could see those answers. XP is still checked on the server. Speaking exercises show their sentence on purpose (you read it out), and every other exercise type keeps its answer on the server.
 - "Explain my mistake" uses Gemini's free tier. The 20-a-day limit is per user, so many new sign-ups could still use up the shared free quota; after that, everyone sees the "Couldn't get an explanation right now" message until the quota resets.
 - Explanations are written by AI and can occasionally be wrong or slightly off. The correct answer shown above them always comes from the lesson data.
 - Explanations are cached and shared: two learners who make the same mistake on the same exercise see the same explanation.

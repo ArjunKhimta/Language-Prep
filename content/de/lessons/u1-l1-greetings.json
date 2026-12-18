@@ -66,6 +66,12 @@
       "type": "LISTENING",
       "prompt": "Type what you hear.",
       "data": { "text": "Guten Tag", "nouns": ["Tag"] }
+    },
+    {
+      "id": "de-u1-l1-e9",
+      "type": "SPEAKING",
+      "prompt": "Say this in German.",
+      "data": { "text": "Ich komme aus England.", "translation": "I’m from England." }
     }
   ]
 }

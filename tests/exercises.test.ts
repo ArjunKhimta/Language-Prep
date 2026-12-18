@@ -29,6 +29,7 @@ describe("toClientExercise", () => {
       WORD_BANK: ["words"],
       FILL_BLANK: ["sentence"],
       LISTENING: ["text"], // the documented exception: the browser reads it aloud
+      SPEAKING: ["text", "translation"], // the learner has to read it out
     });
   });
 

@@ -109,6 +109,35 @@ export function matchTyped(
   return best;
 }
 
+// Spoken answers (DECISIONS.md §7): speech recognition decides the spelling, so
+// capitals and punctuation are ignored, ä/ae and ß/ss count as the same, and a
+// number counts as digits or as a word ("10" or "zehn"). The words and their
+// order must still match.
+
+const NUMBER_WORDS = [
+  "null", "eins", "zwei", "drei", "vier", "fuenf", "sechs", "sieben", "acht", "neun", "zehn",
+  "elf", "zwoelf", "dreizehn", "vierzehn", "fuenfzehn", "sechzehn", "siebzehn", "achtzehn", "neunzehn", "zwanzig",
+];
+const TENS: Record<string, string> = {
+  dreissig: "30", vierzig: "40", fuenfzig: "50", sechzig: "60", siebzig: "70", achtzig: "80", neunzig: "90", hundert: "100",
+};
+const NUMBER_DIGITS = new Map<string, string>([...NUMBER_WORDS.map((word, n) => [word, String(n)] as const), ...Object.entries(TENS)]);
+
+/** A spoken sentence reduced to what speech recognition can be trusted with. */
+export function spokenKey(text: string): string {
+  return foldUmlauts(normalise(text).toLowerCase())
+    .split(" ")
+    .filter(Boolean)
+    .map((word) => NUMBER_DIGITS.get(word) ?? word)
+    .join(" ");
+}
+
+/** Speaking: what the browser heard, against the sentence to say. No notes: nothing was typed. */
+export function matchSpoken(heard: string, expected: string): MatchResult {
+  const key = spokenKey(heard);
+  return key !== "" && key === spokenKey(expected) ? { correct: true, notes: [], matched: expected } : WRONG;
+}
+
 /** Multiple choice: the tapped option must be the answer. */
 export function matchChoice(given: string, answer: string): MatchResult {
   return given.normalize("NFC") === answer.normalize("NFC") ? { correct: true, notes: [], matched: answer } : WRONG;

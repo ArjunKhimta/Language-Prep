@@ -31,11 +31,18 @@ export const listeningData = z.object({
   nouns,
 });
 
+/** Speaking: the German sentence to say aloud, and its English meaning shown under it. */
+export const speakingData = z.object({
+  text,
+  translation: text,
+});
+
 export const exerciseDataSchemas = {
   MULTIPLE_CHOICE: multipleChoiceData,
   WORD_BANK: wordBankData,
   FILL_BLANK: fillBlankData,
   LISTENING: listeningData,
+  SPEAKING: speakingData,
 } as const;
 
 export type ExerciseTypeName = keyof typeof exerciseDataSchemas;
@@ -63,6 +70,7 @@ export const exerciseSchema = z
     z.object({ ...base, type: z.literal("WORD_BANK"), data: wordBankData }),
     z.object({ ...base, type: z.literal("FILL_BLANK"), data: fillBlankData }),
     z.object({ ...base, type: z.literal("LISTENING"), data: listeningData }),
+    z.object({ ...base, type: z.literal("SPEAKING"), data: speakingData }),
   ])
   .superRefine((exercise, ctx) => {
     switch (exercise.type) {
@@ -102,6 +110,8 @@ export const exerciseSchema = z
       }
       case "LISTENING":
         nounsAppearIn(exercise.data.nouns, exercise.data.text, ctx);
+        break;
+      case "SPEAKING":
         break;
     }
   });
@@ -149,6 +159,7 @@ function exerciseTexts(exercise: z.infer<typeof exerciseSchema>): string[] {
     case "FILL_BLANK":
       return [exercise.prompt, exercise.data.sentence.replace("___", exercise.data.answer), ...exercise.data.alternatives];
     case "LISTENING":
+    case "SPEAKING":
       return [exercise.prompt, exercise.data.text];
   }
 }
@@ -163,6 +174,7 @@ function correctTexts(exercise: z.infer<typeof exerciseSchema>): string[] {
     case "FILL_BLANK":
       return [exercise.data.sentence.replace("___", exercise.data.answer)];
     case "LISTENING":
+    case "SPEAKING":
       return [exercise.data.text];
   }
 }
@@ -199,6 +211,24 @@ function checkLearnCards(lesson: { exercises: z.infer<typeof exerciseSchema>[]; 
   }
 }
 
+/** A speaking sentence may only use words the lesson's other exercises already use. */
+function checkSpeakingWords(lesson: { exercises: z.infer<typeof exerciseSchema>[] }, ctx: z.RefinementCtx) {
+  for (const [index, exercise] of lesson.exercises.entries()) {
+    if (exercise.type !== "SPEAKING") continue;
+    const others = lesson.exercises.filter((other) => other !== exercise && other.type !== "SPEAKING");
+    const known = new Set(others.flatMap(exerciseTexts).flatMap(words).map((w) => w.toLowerCase()));
+    for (const word of words(exercise.data.text)) {
+      if (!known.has(word.toLowerCase())) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["exercises", index, "data", "text"],
+          message: `"${word}" isn't used in this lesson's other exercises, so it hasn't been taught yet`,
+        });
+      }
+    }
+  }
+}
+
 export const lessonFileSchema = z
   .object({
     id,
@@ -209,7 +239,8 @@ export const lessonFileSchema = z
     learn: learnSchema,
     exercises: z.array(exerciseSchema).min(1),
   })
-  .superRefine(checkLearnCards);
+  .superRefine(checkLearnCards)
+  .superRefine(checkSpeakingWords);
 
 export const unitsFileSchema = z.array(
   z.object({ id, order: z.number().int().positive(), title: text }),

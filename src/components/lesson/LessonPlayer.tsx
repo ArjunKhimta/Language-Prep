@@ -85,6 +85,25 @@ export function LessonPlayer({ start, onExit }: Props) {
     }
   }
 
+  /** "Can't speak now" on a speaking exercise: neither right nor wrong, straight on to the next one. */
+  async function skip() {
+    if (phase.name !== "answering") return;
+    setPhase({ name: "checking" });
+    const response = await postJson<AnswerResponse>(`/api/attempts/${attemptId}/answers`, { exerciseId: exercise.id, skip: true });
+    if (response.ok) {
+      setHearts(response.data.hearts);
+      setAnswered(response.data.answeredCount);
+      next(response.data);
+    } else if (response.error.code === "NO_HEARTS") {
+      setHearts(0);
+      setPhase({ name: "failed", nextHeartAt: response.error.nextHeartAt ?? null });
+    } else if (response.error.code === "ATTEMPT_FINISHED") {
+      setPhase({ name: "ended", message: response.error.error });
+    } else {
+      setPhase({ name: "answering", error: response.error.error });
+    }
+  }
+
   async function complete() {
     setPhase({ name: "completing" });
     const response = await postJson<CompleteResponse>(`/api/attempts/${attemptId}/complete`);
@@ -196,6 +215,7 @@ export function LessonPlayer({ start, onExit }: Props) {
               disabled={inputDisabled}
               promptId={promptId}
               correctAnswer={phase.name === "feedback" ? phase.result.correctAnswer : null}
+              onSkip={() => void skip()}
             />
           </div>
           {(exercise.type === "FILL_BLANK" || exercise.type === "WORD_BANK") &&

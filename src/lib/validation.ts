@@ -53,16 +53,26 @@ const givenAnswer = z.union(
   { error: "Answer must be text or a list of words" },
 );
 
-export const answerSchema = z.object({
+/** One exercise and the learner's answer. */
+const answerFields = z.object({
   exerciseId: z.string().min(1).max(100),
   answer: givenAnswer,
 });
+
+/**
+ * A lesson answer: `{ exerciseId, answer }`, or `{ exerciseId, skip: true }` for
+ * "Can't speak now" on a speaking exercise (DECISIONS.md §5, §8).
+ */
+export const answerSchema = z.union([
+  answerFields.strict(),
+  z.object({ exerciseId: z.string().min(1).max(100), skip: z.literal(true) }).strict(),
+], { error: "Send an answer, or skip: true for a speaking exercise" });
 
 /** A hint for one exercise in a lesson attempt. */
 export const hintSchema = z.object({ exerciseId: z.string().min(1).max(100) });
 
 /** "Explain my mistake": the exercise and the wrong answer, in the same shape as a lesson answer. */
-export const explainSchema = answerSchema;
+export const explainSchema = answerFields;
 
 /** A review answer: the item is in the URL, so only the answer is sent. */
 export const reviewAnswerSchema = z.object({ answer: givenAnswer });

@@ -13,6 +13,7 @@ function rightAnswer(exercise: StoredExercise): string | string[] {
   const data = exercise.data as Record<string, unknown>;
   switch (exercise.type) {
     case "LISTENING":
+    case "SPEAKING":
       return data.text as string;
     default:
       return data.answer as string | string[];

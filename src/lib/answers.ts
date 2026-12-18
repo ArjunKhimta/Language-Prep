@@ -1,6 +1,6 @@
 import { exerciseDataSchemas } from "@/lib/content/schema";
 import type { StoredExercise } from "@/lib/exercises";
-import { formatNote, matchChoice, matchTyped, matchWordOrder, type MatchResult } from "@/lib/game/matching";
+import { formatNote, matchChoice, matchSpoken, matchTyped, matchWordOrder, type MatchResult } from "@/lib/game/matching";
 
 // Checks one answer against a stored exercise. Used by the lesson answer
 // endpoint now and the review answer endpoint in M5.
@@ -54,6 +54,13 @@ export function checkAnswer(exercise: StoredExercise, answer: GivenAnswer): Chec
     case "LISTENING": {
       const data = exerciseDataSchemas.LISTENING.parse(exercise.data);
       result = matchTyped(expectText(answer), data.text, { nouns: data.nouns });
+      correctAnswer = data.text;
+      break;
+    }
+    case "SPEAKING": {
+      // `answer` is what the browser's speech recognition heard.
+      const data = exerciseDataSchemas.SPEAKING.parse(exercise.data);
+      result = matchSpoken(expectText(answer), data.text);
       correctAnswer = data.text;
       break;
     }

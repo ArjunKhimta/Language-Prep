@@ -79,5 +79,12 @@ export function ExerciseTypeIcon({ type, className }: IconProps & { type: Exerci
           <path d="M16 9a4 4 0 010 6M18.5 6.5a7.5 7.5 0 010 11" />
         </Svg>
       );
+    case "SPEAKING":
+      return (
+        <Svg className={className}>
+          <rect x="9" y="3" width="6" height="11" rx="3" />
+          <path d="M5.5 11a6.5 6.5 0 0013 0M12 17.5V21" />
+        </Svg>
+      );
   }
 }

@@ -70,6 +70,7 @@ export async function submitAnswer(
           answeredCount: await answeredCount(),
           totalCount: attempt.totalCount,
           repeated: true,
+          skipped: existing.skipped,
         },
       };
     }
@@ -78,9 +79,15 @@ export async function submitAnswer(
       return fail(409, { error: "This lesson has already ended", code: "ATTEMPT_FINISHED", status: attempt.status });
     }
 
+    // "Can't speak now" (DECISIONS.md §8): speaking exercises only.
+    const skip = "skip" in input;
+    if (skip && exercise.type !== "SPEAKING") {
+      return fail(400, { error: "Only speaking exercises can be skipped", code: "NOT_SKIPPABLE" });
+    }
+
     let checked;
     try {
-      checked = checkAnswer(exercise, input.answer);
+      checked = checkAnswer(exercise, skip ? "" : input.answer);
     } catch (error) {
       if (error instanceof AnswerShapeError) return fail(400, { error: error.message });
       throw error;
@@ -96,6 +103,31 @@ export async function submitAnswer(
         nextHeartAt: refilled.nextHeartAt?.toISOString() ?? null,
         status: "FAILED",
       });
+    }
+
+    if (skip) {
+      // Neither right nor wrong: no heart lost, no XP, not added to review.
+      await tx.attemptAnswer.create({
+        data: { attemptId, exerciseId: exercise.id, answer: "", correct: false, skipped: true, answeredAt: now },
+      });
+      if (refilled.changed) {
+        await tx.user.update({ where: { id: userId }, data: { hearts: refilled.hearts, heartsUpdatedAt: refilled.heartsUpdatedAt } });
+      }
+      return {
+        ok: true,
+        body: {
+          correct: false,
+          correctAnswer: checked.correctAnswer,
+          note: null,
+          hearts: refilled.hearts,
+          nextHeartAt: refilled.nextHeartAt?.toISOString() ?? null,
+          status: attempt.status,
+          answeredCount: await answeredCount(),
+          totalCount: attempt.totalCount,
+          repeated: false,
+          skipped: true,
+        },
+      };
     }
 
     await tx.attemptAnswer.create({
@@ -143,6 +175,7 @@ export async function submitAnswer(
         answeredCount: await answeredCount(),
         totalCount: attempt.totalCount,
         repeated: false,
+        skipped: false,
       },
     };
   }, TX_OPTIONS);
@@ -182,13 +215,15 @@ export async function completeAttempt(
     }
 
     const hintsUsed = new Set(attempt.hintedExerciseIds).size;
+    const skippedCount = await tx.attemptAnswer.count({ where: { attemptId, skipped: true } });
     const xp = lessonXp({
       correctCount: attempt.correctCount,
       totalCount: attempt.totalCount,
       xpReward: attempt.lesson.xpReward,
       hintsUsed,
+      skippedCount,
     });
-    const lessonAccuracy = accuracy(attempt.correctCount, attempt.totalCount);
+    const lessonAccuracy = accuracy(attempt.correctCount, attempt.totalCount - skippedCount);
 
     await tx.lessonAttempt.update({
       where: { id: attempt.id },
@@ -250,6 +285,7 @@ export async function completeAttempt(
         accuracy: lessonAccuracy,
         correctCount: attempt.correctCount,
         totalCount: attempt.totalCount,
+        skippedCount,
         streak: { current: streak.currentStreak, longest: streak.longestStreak, extendedToday: streak.extendedToday },
         dailyGoal: goal,
       },

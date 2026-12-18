@@ -66,6 +66,12 @@
       "type": "WORD_BANK",
       "prompt": "Translate: “I don’t understand that.”",
       "data": { "words": ["Ich", "verstehe", "das", "nicht", "bin", "kein"], "answer": ["Ich", "verstehe", "das", "nicht"] }
+    },
+    {
+      "id": "de-u1-l3-e9",
+      "type": "SPEAKING",
+      "prompt": "Say this in German.",
+      "data": { "text": "Mir geht es gut, danke.", "translation": "I’m fine, thanks." }
     }
   ]
 }

@@ -13,6 +13,7 @@ export const TYPE_STYLES: Record<ExerciseTypeName, TypeStyle> = {
   WORD_BANK: { label: "Word bank", tint: "bg-sky-50 text-sky-800" },
   FILL_BLANK: { label: "Fill in the blank", tint: "bg-pink-50 text-pink-800" },
   LISTENING: { label: "Listening", tint: "bg-cyan-50 text-cyan-800" },
+  SPEAKING: { label: "Speaking", tint: "bg-fuchsia-50 text-fuchsia-800" },
 };
 
 /** Just the coloured icon tile, for the lesson cards. */

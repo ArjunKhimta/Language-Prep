@@ -16,6 +16,7 @@ enum ExerciseType {
   WORD_BANK
   FILL_BLANK
   LISTENING
+  SPEAKING
 }
 
 enum AttemptStatus {
@@ -149,8 +150,10 @@ model LessonAttempt {
 model AttemptAnswer {
   attemptId  String
   exerciseId String
-  answer     Json // string or ordered list of words
+  answer     Json // string or ordered list of words ("" when skipped)
   correct    Boolean
+  // "Can't speak now" on a speaking exercise: neither right nor wrong (DECISIONS.md §8).
+  skipped    Boolean  @default(false)
   answeredAt DateTime @default(now())
 
   attempt  LessonAttempt @relation(fields: [attemptId], references: [id], onDelete: Cascade)

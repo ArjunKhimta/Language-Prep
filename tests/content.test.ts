@@ -15,9 +15,9 @@ describe("the real content in content/", () => {
     expect(german!.lessons.length).toBeGreaterThanOrEqual(3);
   });
 
-  it("uses all four exercise types", () => {
+  it("uses all five exercise types", () => {
     const types = new Set(german!.lessons.flatMap((l) => l.exercises.map((e) => e.type)));
-    expect(types).toEqual(new Set(["MULTIPLE_CHOICE", "WORD_BANK", "FILL_BLANK", "LISTENING"]));
+    expect(types).toEqual(new Set(["MULTIPLE_CHOICE", "WORD_BANK", "FILL_BLANK", "LISTENING", "SPEAKING"]));
   });
 
   it("orders lessons by unit, then lesson", () => {

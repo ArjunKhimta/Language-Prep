@@ -62,9 +62,10 @@ export function ResultsScreen({ results, onContinue }: { results: CompleteRespon
         </div>
 
         <p className="mt-4 text-stone-600">
-          {results.correctCount} of {results.totalCount} correct
+          {results.correctCount} of {results.totalCount - results.skippedCount} correct
+          {results.skippedCount > 0 && ` · ${results.skippedCount} skipped`}
         </p>
-        {results.correctCount === results.totalCount && results.xp.hintsUsed > 0 && (
+        {results.correctCount === results.totalCount - results.skippedCount && results.xp.hintsUsed > 0 && (
           <p className="mt-2 text-stone-600">Perfect bonus skipped: you used a hint.</p>
         )}
 

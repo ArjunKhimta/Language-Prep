@@ -2,9 +2,10 @@ import { exerciseDataSchemas, type ExerciseTypeName } from "@/lib/content/schema
 
 // The only way exercises leave the server. Answer fields are removed here
 // (DECISIONS.md §3 and §7). Listening exercises keep their text, because the
-// browser has to read it aloud: the documented exception in §7.
+// browser has to read it aloud, and speaking exercises keep theirs, because the
+// learner has to read it out: the documented exceptions in §7.
 
-export const EXERCISE_TYPES: readonly ExerciseTypeName[] = ["MULTIPLE_CHOICE", "WORD_BANK", "FILL_BLANK", "LISTENING"];
+export const EXERCISE_TYPES: readonly ExerciseTypeName[] = ["MULTIPLE_CHOICE", "WORD_BANK", "FILL_BLANK", "LISTENING", "SPEAKING"];
 
 type Base = { id: string; order: number; prompt: string };
 
@@ -12,7 +13,8 @@ export type ClientExercise =
   | (Base & { type: "MULTIPLE_CHOICE"; data: { options: string[] } })
   | (Base & { type: "WORD_BANK"; data: { words: string[] } })
   | (Base & { type: "FILL_BLANK"; data: { sentence: string } })
-  | (Base & { type: "LISTENING"; data: { text: string } });
+  | (Base & { type: "LISTENING"; data: { text: string } })
+  | (Base & { type: "SPEAKING"; data: { text: string; translation: string } });
 
 export type StoredExercise = Base & { type: ExerciseTypeName; data: unknown };
 
@@ -45,6 +47,10 @@ export function toClientExercise(exercise: StoredExercise, random: () => number 
     case "LISTENING": {
       const { text } = exerciseDataSchemas.LISTENING.parse(exercise.data);
       return { ...base, type: "LISTENING", data: { text } };
+    }
+    case "SPEAKING": {
+      const { text, translation } = exerciseDataSchemas.SPEAKING.parse(exercise.data);
+      return { ...base, type: "SPEAKING", data: { text, translation } };
     }
   }
 }
