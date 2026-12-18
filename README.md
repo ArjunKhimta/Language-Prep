@@ -27,7 +27,7 @@ Built so far (milestones M1–M5):
   - Each right answer earns 1 XP and gives back a heart, and review never costs hearts. Anything you get wrong comes back once more at the end of the session.
   - The path shows how many are due, and the out-of-hearts screen goes straight to review.
 - A game-like look in warm gold and deep red on a warm cream, with Nunito headings:
-  - gold only for actions: buttons, links, the current lesson and the answer you've picked; everything else is calm wine and stone;
+  - gold for actions (buttons, links, the current lesson and the answer you've picked) and for completed lessons, which get a gold check; everything else is calm wine and stone;
   - big, soft cards with plenty of space, and a coloured header strip per unit;
   - each exercise type has its own soft colour, used on the lesson cards, the lesson intro and the label above every exercise in lessons and review;
   - flat paper-cutout shapes (circle, triangle, half circle, star) behind login, onboarding, the results screen, empty review and the out-of-hearts screen, never inside lessons or review practice;
@@ -36,7 +36,7 @@ Built so far (milestones M1–M5):
   - chunky buttons that press down, a pop on a right answer and a shake on a wrong one, a wobbling heart when you lose one, and XP that counts up on the results screen;
   - German feedback words with an English gloss ("Super! · Great!", "Fast perfekt! · Almost perfect!").
 
-  Body text is at least 16 px, and every text colour is at least 4.5:1 against its background (checked by `tests/palette.test.ts`). Green and red are kept for right and wrong answers.
+  Body text is at least 16 px, and every text colour is at least 4.5:1 against its background (checked by `tests/palette.test.ts`). Green and red are kept for right and wrong answers, and a met daily goal turns green.
 
   With the device's "reduce motion" setting on, nothing moves, and right and wrong still show through colour, ✓ / ✕ and the words.
 

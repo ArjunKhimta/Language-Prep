@@ -106,11 +106,30 @@ const PAIRS: [string, string, string, number?][] = [
   ["green-800", "green-50", "right answer sheet"],
   ["red-800", "red-50", "wrong answer sheet"],
   ["red-700", "red-50", "error messages"],
+  // A met daily goal is a win, so it's green
+  ["stone-700", "green-50", "goal met: XP count"],
+  ["stone-600", "green-50", "goal met: note"],
+  ["stone-900", "green-50", "goal met: heading"],
+];
+
+// Icons and bars need 3:1 against what's next to them (WCAG 1.4.11).
+const GRAPHICS: [string, string, string][] = [
+  ["white", "green-600", "check in the goal-met circle"],
+  // Met means 100% (src/lib/game/daily-goal.ts), so no track shows: the bar sits on the green card.
+  ["green-600", "green-50", "full goal bar on the goal-met card"],
+  ["wine-500", "stone-100", "goal bar on its track"],
+  ["wine-500", "stone-200", "lesson progress bar on its track"],
+  ["wine-900", "gold-500", "check on a completed lesson"],
+  ["gold-700", "white", "play icon on the current lesson"],
 ];
 
 describe("palette contrast (WCAG AA, 4.5:1 for text)", () => {
   it.each(PAIRS)("%s on %s (%s)", (text, background, _where, alpha = 1) => {
     expect(contrast(text, background, alpha)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it.each(GRAPHICS)("graphic: %s on %s (%s) is at least 3:1", (fg, bg) => {
+    expect(contrast(fg, bg)).toBeGreaterThanOrEqual(3);
   });
 
   it("knows why grey text on the cream must be stone-600, not stone-500", () => {

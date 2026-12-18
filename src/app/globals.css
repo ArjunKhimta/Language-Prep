@@ -4,10 +4,10 @@
 @source not "../../ai-chat-history";
 
 /*
- * Palette: gold is the only accent, for buttons, links, the current lesson and
- * selected choices. Everything else is calm: wine for the brand and progress,
- * warm stone greys on cream. Correct answers stay green and wrong ones red:
- * those are feedback, not actions. Each exercise type has its own soft tint
+ * Palette: gold is the accent, for buttons, links, the current lesson and
+ * selected choices, plus completed lessons (a reward). Everything else is
+ * calm: wine for the brand and progress, warm stone greys on cream. Green and
+ * red are feedback: right and wrong answers, and green for a met daily goal. Each exercise type has its own soft tint
  * (src/components/exercise-types.tsx). Every text pair is checked to be at
  * least 4.5:1 in tests/palette.test.ts. White on gold is 1.85:1, so gold
  * buttons use wine text, and gold text never sits on the cream.

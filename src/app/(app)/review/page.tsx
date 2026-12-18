@@ -33,7 +33,8 @@ async function ReviewIntro() {
   return (
     <div className="space-y-6">
       <StatsBar summary={summary} />
-      <section className={`${card} relative isolate overflow-hidden p-6 sm:p-8 ${empty ? "pt-16 text-center sm:pt-16" : ""}`}>
+      {/* Only the empty states get `isolate` (for the paper shapes): the review player renders inside this card. */}
+      <section className={`${card} p-6 sm:p-8 ${empty ? "relative isolate overflow-hidden pt-16 text-center sm:pt-16" : ""}`}>
         {/* Paper shapes on the empty states only; the practice screens stay calm. */}
         {empty && <PaperShapes placement="panel" />}
         <p className={eyebrow}>Review</p>

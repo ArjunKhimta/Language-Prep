@@ -30,7 +30,7 @@ export function GoalBar({ percent, met, fromPercent, delayMs, label }: Props) {
     >
       <div
         style={style}
-        className={`goal-fill relative h-full overflow-hidden rounded-full ${met ? "bg-wine-600" : "bg-wine-500"} ${fromPercent !== undefined ? "goal-fill-animate" : ""}`}
+        className={`goal-fill relative h-full overflow-hidden rounded-full ${met ? "bg-green-600" : "bg-wine-500"} ${fromPercent !== undefined ? "goal-fill-animate" : ""}`}
       >
         <span className="absolute inset-x-2 top-1 h-1 rounded-full bg-white/40" aria-hidden="true" />
       </div>

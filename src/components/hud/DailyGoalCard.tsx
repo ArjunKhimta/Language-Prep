@@ -11,12 +11,12 @@ export function DailyGoalCard({ goal }: { goal: ProgressSummary["dailyGoal"] }) 
   return (
     <section
       aria-labelledby="daily-goal-title"
-      className={`${card} p-6 ${goal.met ? "bg-wine-50!" : ""}`}
+      className={`${card} p-6 ${goal.met ? "bg-green-50! ring-2 ring-green-200" : ""}`}
     >
       <div className="mb-4 flex items-center justify-between gap-4">
         <h2 id="daily-goal-title" className="flex items-center gap-2 text-lg">
           {goal.met ? (
-            <span className="flex size-6 items-center justify-center rounded-full bg-wine-600 text-white">
+            <span className="flex size-6 items-center justify-center rounded-full bg-green-600 text-white">
               <CheckIcon className="size-4" />
             </span>
           ) : (

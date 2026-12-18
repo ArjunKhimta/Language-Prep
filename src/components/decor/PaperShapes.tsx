@@ -4,8 +4,8 @@
 //
 // Use inside a parent with `relative isolate overflow-hidden`: the shapes sit
 // at -z-10, behind everything in that parent, and can't widen the page.
-// On a phone only two small shapes show, mostly off-screen in the top corners,
-// above the content's top padding. The rest appear from lg (1024 px), where
+// On a phone only two shapes show, half off-screen in the top corners (about
+// 88 px of each is visible), clear of the content. The rest appear from lg (1024 px), where
 // the content column leaves wide empty sides. "panel" is for inside a card
 // that clips them, so it has only the two corner pieces.
 
@@ -49,9 +49,9 @@ function ShapeSvg({ shape, className }: { shape: Shape; className: string }) {
   }
 }
 
-// Phone corners: the visible part is at most about 56 px square.
-const CORNER_LEFT = "-left-12 -top-12 size-26 sm:-left-16 sm:-top-16 sm:size-40";
-const CORNER_RIGHT = "-right-7 top-3 size-18 rotate-12 sm:-right-8 sm:top-8 sm:size-28";
+// Phone corners: the visible part is about 88 px square.
+const CORNER_LEFT = "-left-14 -top-14 size-36 sm:-left-16 sm:-top-16 sm:size-40";
+const CORNER_RIGHT = "-right-8 top-2 size-26 rotate-12 sm:-right-8 sm:top-8 sm:size-28";
 // Wide screens only.
 const WIDE = "hidden lg:block";
 
@@ -63,26 +63,26 @@ const PRESETS = {
     { shape: "half", colour: "blue", className: `${WIDE} -bottom-2 right-[6%] w-80` },
   ],
   onboarding: [
-    { shape: "half", colour: "blue", className: "-left-12 -top-1 w-24 rotate-180 sm:-left-16 sm:w-44" },
+    { shape: "half", colour: "blue", className: "-left-14 -top-1 w-36 rotate-180 sm:-left-16 sm:w-44" },
     { shape: "star", colour: "gold", className: CORNER_RIGHT },
     { shape: "circle", colour: "pink", className: `${WIDE} -left-24 bottom-16 size-72` },
     { shape: "triangle", colour: "wine", className: `${WIDE} -right-12 bottom-1/4 w-64 rotate-[20deg]` },
   ],
   celebrate: [
-    { shape: "star", colour: "gold", className: "-left-8 -top-8 size-24 sm:-left-10 sm:-top-10 sm:size-36" },
-    { shape: "circle", colour: "pink", className: "-right-10 -top-10 size-24 sm:-right-14 sm:-top-14 sm:size-40" },
+    { shape: "star", colour: "gold", className: "-left-10 -top-10 size-32 sm:size-36" },
+    { shape: "circle", colour: "pink", className: "-right-14 -top-14 size-36 sm:size-40" },
     { shape: "triangle", colour: "blue", className: `${WIDE} -left-10 bottom-1/4 w-64 rotate-[-18deg]` },
     { shape: "half", colour: "wine", className: `${WIDE} -bottom-2 right-[12%] w-72` },
   ],
   empty: [
-    { shape: "half", colour: "pink", className: "-left-10 -top-1 w-24 rotate-180 sm:w-40" },
-    { shape: "circle", colour: "blue", className: "-right-10 -top-10 size-24 sm:size-36" },
+    { shape: "half", colour: "pink", className: "-left-14 -top-1 w-36 rotate-180 sm:w-40" },
+    { shape: "circle", colour: "blue", className: "-right-14 -top-14 size-36" },
     { shape: "star", colour: "gold", className: `${WIDE} -left-6 bottom-20 size-44` },
     { shape: "triangle", colour: "wine", className: `${WIDE} -right-10 bottom-10 w-60 rotate-12` },
   ],
   panel: [
-    { shape: "half", colour: "pink", className: "-left-8 -top-1 w-24 rotate-180 sm:w-32" },
-    { shape: "circle", colour: "blue", className: "-right-10 -top-10 size-24 sm:size-28" },
+    { shape: "half", colour: "pink", className: "-left-8 -top-1 w-32 rotate-180" },
+    { shape: "circle", colour: "blue", className: "-right-10 -top-10 size-32" },
   ],
 } satisfies Record<string, Piece[]>;
 

@@ -46,7 +46,7 @@ export function FailedScreen({ nextHeartAt, onReview, onBack }: Props) {
           )}
         </div>
         <button type="button" onClick={onReview} className={`${primaryButton} mt-8`} autoFocus>
-          Practise review to earn hearts
+          Review to earn hearts
         </button>
         <p className="mt-2 text-base text-stone-600">Each right answer in review gives back a heart.</p>
         <button type="button" onClick={onBack} className={`${secondaryButton} mt-4 w-full`}>

@@ -6,9 +6,10 @@ import { CheckIcon, LockIcon, PlayIcon } from "./icons";
 
 const STATUS_TEXT = { completed: "Completed", unlocked: "Ready to start", locked: "Locked" } as const;
 
-// A soft card on the path. Gold is kept for the current lesson only: it gets a
-// gold ring, a gold play button and the chunky press-down edge. Completed
-// lessons have a calm wine check, and locked ones are flat grey.
+// A soft card on the path. The current lesson is the one action: a gold card
+// with a gold-ringed play button, a Start badge and the chunky press-down
+// edge. Completed lessons get a solid gold check (a reward, so gold is fine
+// there), and locked ones are flat grey.
 export function LessonCard({ lesson, isNext }: { lesson: PathLesson; isNext: boolean }) {
   const locked = lesson.status === "locked";
 
@@ -17,9 +18,9 @@ export function LessonCard({ lesson, isNext }: { lesson: PathLesson; isNext: boo
       <span
         className={`flex size-12 shrink-0 items-center justify-center rounded-full ${
           lesson.status === "completed"
-            ? "bg-wine-50 text-wine-700"
+            ? "bg-gold-500 text-wine-900"
             : lesson.status === "unlocked"
-              ? "bg-gold-500 text-wine-900"
+              ? "bg-white text-gold-700 ring-3 ring-gold-500"
               : "bg-stone-200 text-stone-600"
         }`}
       >

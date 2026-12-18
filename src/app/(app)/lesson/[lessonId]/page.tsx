@@ -90,7 +90,7 @@ async function LessonIntro({ params }: { params: PageProps<"/lesson/[lessonId]">
             {review.dueCount > 0 ? (
               // Review is how hearts come back (DECISIONS.md §8), so it's the main action here.
               <Link href="/review" className={`${primaryButton} mt-4`}>
-                Practise review to earn hearts
+                Review to earn hearts
               </Link>
             ) : (
               <button type="button" disabled className={`${primaryButton} mt-4`}>

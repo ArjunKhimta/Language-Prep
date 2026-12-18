@@ -99,7 +99,7 @@ export function ResultsScreen({ results, onContinue }: { results: CompleteRespon
         </div>
 
         <div
-          className={`anim-rise-in mt-4 ${card} p-6 text-left ${goal.met ? "bg-wine-50!" : ""}`}
+          className={`anim-rise-in mt-4 ${card} p-6 text-left ${goal.met ? "bg-green-50! ring-2 ring-green-200" : ""}`}
           style={{ animationDelay: "1100ms" }}
         >
           <div className="mb-4 flex items-center justify-between gap-4">
